@@ -70,6 +70,10 @@ func TestBuildParsesOnEveryPlatform(t *testing.T) {
 			} else if cfg.General.Tun.FileDescriptor != 42 || cfg.General.Tun.AutoRoute {
 				t.Fatalf("%s tun = %+v", platform, cfg.General.Tun)
 			}
+			// IPv6 connections from apps in the tun are carried (direct ones leave over the device's IPv6); names stay IPv4.
+			if !cfg.General.IPv6 || cfg.DNS.IPv6 {
+				t.Fatalf("%s ipv6 = %v, dns ipv6 = %v", platform, cfg.General.IPv6, cfg.DNS.IPv6)
+			}
 			// The AI set in both modes (it keeps AI on the tunnel and tells the apps AI is in use), plus 3 when smart.
 			if got, want := len(cfg.RuleProviders), map[bool]int{false: 1, true: 4}[smart]; got != want {
 				t.Fatalf("%s smart=%v rule providers = %d, want %d", platform, smart, got, want)

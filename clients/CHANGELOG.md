@@ -4,6 +4,17 @@
 发布时（CI 或 `npm run release:client`）这一节自动成为「更新说明」；客户端按自己的语言显示，更新横幅显示第一条，点开看全部。
 格式固定：`## 版本号`，下面 `### zh` / `### en` / `### ru`，每条以 `- ` 开头。
 
+## 1.0.53
+
+### zh
+- 修复开着 VPN 时微信发图片、发文件很慢：在有 IPv6 的网络里，微信走 IPv6 的连接之前会被拒绝，只能一次次退回 IPv4，现在可以正常直连
+
+### en
+- Fixed slow photo and file sending in WeChat while connected: on networks with IPv6, WeChat's IPv6 connections were refused and had to fall back to IPv4 one by one; they now go direct
+
+### ru
+- Исправлена медленная отправка фото и файлов в WeChat при подключении: в сетях с IPv6 соединения WeChat по IPv6 отклонялись и по одному переходили на IPv4; теперь они идут напрямую
+
 ## 1.0.52
 
 ### zh

@@ -580,7 +580,7 @@
   <string name="waiting_for_network">Waiting for network…</string>
   <string name="waiting_title">No network</string>
   <string name="whats_new">What\'s new</string>
-  <string name="whats_new_notes">Route globe: once connected, the path to your exit is measured and the straight arc unfolds into the cities it passes, with a light relaying hop by hop\nThe line under the state reads \&quot;Via Shanghai · 158 ms\&quot;; the connection check lists every hop\'s city, network and delay (estimated from IP, city level, silent hops never guessed)</string>
+  <string name="whats_new_notes">Fixed slow photo and file sending in WeChat while connected: on networks with IPv6, WeChat\'s IPv6 connections were refused and had to fall back to IPv4 one by one; they now go direct</string>
   <string name="whats_new_title">What\'s new in %1$s</string>
   <string name="where_would_you_like_to_connect">Where would you like to connect?</string>
   <string name="why_ai">AI service</string>
