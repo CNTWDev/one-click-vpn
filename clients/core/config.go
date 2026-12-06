@@ -34,7 +34,8 @@ var aiRuleSet = struct{ provider, kind, name, behavior string }{"ai", "geosite",
 
 func ruleSetPath(kind, name string) string { return "./rules/" + kind + "-" + name + ".mrs" }
 
-var privateNetworks = []string{"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16"}
+var privateNetworks = []string{"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16",
+	"fc00::/7", "fe80::/10", "::1/128"}
 
 // Options is what an app knows about one connection: the node's proxies in fallback order, the
 // routing mode and, on the phones, the tun the app already opened.
@@ -75,7 +76,11 @@ func Build(o Options) (string, error) {
 	filter := []string{"+.lan", "+.local", "time.*.com", "+.ntp.org.cn"}
 	var tun map[string]any
 	rules := []string{}
-	ipv6 := false
+	// IPv6 on in the core on every platform. The apps' tun takes the IPv6 default route, so an app that connects to an
+	// IPv6 address itself (WeChat gets its upload servers from its own DNS, and most mainland networks have IPv6)
+	// reaches the core; with IPv6 off the core refused every such connection, even direct ones, and the app only
+	// got through after falling back to IPv4, connection by connection. Names still resolve to IPv4 only (dns.ipv6).
+	ipv6 := true
 	findProcess := "off"
 	switch o.Platform {
 	case "android", "apple":
@@ -94,7 +99,6 @@ func Build(o Options) (string, error) {
 		filter = append(filter, "+.msftconnecttest.com", "+.msftncsi.com")
 		// The app's own requests (API, latency tests) and the core's stay outside the tunnel, as on the phones.
 		rules = append(rules, "PROCESS-NAME,Veilbird.exe,DIRECT")
-		ipv6 = true
 		findProcess = "strict"
 	default:
 		return "", fmt.Errorf("unknown platform %q", o.Platform)
