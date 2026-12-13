@@ -587,7 +587,7 @@ Valid until · </value></data>
   <data name="waiting_for_network" xml:space="preserve"><value>Waiting for network…</value></data>
   <data name="waiting_title" xml:space="preserve"><value>No network</value></data>
   <data name="whats_new" xml:space="preserve"><value>What's new</value></data>
-  <data name="whats_new_notes" xml:space="preserve"><value>Fixed slow photo and file sending in WeChat while connected: on networks with IPv6, WeChat's IPv6 connections were refused and had to fall back to IPv4 one by one; they now go direct</value></data>
+  <data name="whats_new_notes" xml:space="preserve"><value>Mac: fixed WeChat photos spinning for minutes before sending while connected on networks without IPv6 (many home and office Wi‑Fi networks): the tunnel no longer takes IPv6 there, so WeChat goes straight to IPv4</value></data>
   <data name="whats_new_title" xml:space="preserve"><value>What's new in {0}</value></data>
   <data name="where_would_you_like_to_connect" xml:space="preserve"><value>Where would you like to connect?</value></data>
   <data name="why_ai" xml:space="preserve"><value>AI service</value></data>

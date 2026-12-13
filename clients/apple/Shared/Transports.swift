@@ -30,6 +30,28 @@ enum Transports {
         guard let path,path.status == .satisfied else {return false}
         return path.availableInterfaces.contains {[.wifi,.cellular,.wiredEthernet].contains($0.type)}
     }
+    /// Whether the network outside the VPN has IPv6: a global address (2000::/3) on its Wi-Fi, mobile data or Ethernet.
+    /// The tunnel takes IPv6 only then. Its tun accepts every connection before the core dials out, so on a network
+    /// without IPv6 an IPv6 route into the tunnel tells apps they have IPv6 and then swallows what they send there:
+    /// WeChat sent photos to the IPv6 upload servers its own DNS gives and kept retrying them for minutes.
+    /// The path alone cannot tell: its supportsIPv6 can count the tunnel's own IPv6 route. Link-local and ULA (fc00::/7)
+    /// addresses do not count; many routers hand them out without any IPv6 to the internet.
+    static func ipv6(_ path:NWPath?) -> Bool {
+        guard let path,path.status == .satisfied,path.supportsIPv6 else {return false}
+        let physical=Set(path.availableInterfaces.filter {[.wifi,.cellular,.wiredEthernet].contains($0.type)}.map {$0.name})
+        // Nothing to look at: keep IPv6 in the tunnel, as before, rather than let it go around.
+        guard !physical.isEmpty else {return true}
+        var list:UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&list) == 0,let first=list else {return true}
+        defer {freeifaddrs(list)}
+        for entry in sequence(first:first,next:{$0.pointee.ifa_next}) {
+            guard let address=entry.pointee.ifa_addr,address.pointee.sa_family == sa_family_t(AF_INET6),
+                  physical.contains(String(cString:entry.pointee.ifa_name)) else {continue}
+            let top=address.withMemoryRebound(to:sockaddr_in6.self,capacity:1) {$0.pointee.sin6_addr.__u6_addr.__u6_addr8.0}
+            if top & 0xe0 == 0x20 {return true}
+        }
+        return false
+    }
     private static var memory:UserDefaults {Shared.defaults}
     /// Transports that failed on this network within the last week, while another one worked.
     static func blocked(_ network:String) -> Set<String> {

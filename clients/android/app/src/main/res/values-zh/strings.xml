@@ -580,7 +580,7 @@
   <string name="waiting_for_network">等待网络恢复…</string>
   <string name="waiting_title">等待网络</string>
   <string name="whats_new">本版更新</string>
-  <string name="whats_new_notes">修复开着 VPN 时微信发图片、发文件很慢：在有 IPv6 的网络里，微信走 IPv6 的连接之前会被拒绝，只能一次次退回 IPv4，现在可以正常直连</string>
+  <string name="whats_new_notes">Mac：修复在没有 IPv6 的网络里（很多家用和办公 Wi‑Fi）开着 VPN 时，微信发图片一直转圈、几分钟才发出去：这种网络里隧道不再接管 IPv6，微信直接走 IPv4</string>
   <string name="whats_new_title">%1$s 更新内容</string>
   <string name="where_would_you_like_to_connect">你想从哪里连接？</string>
   <string name="why_ai">AI 服务</string>

@@ -13324,19 +13324,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fixed slow photo and file sending in WeChat while connected: on networks with IPv6, WeChat's IPv6 connections were refused and had to fall back to IPv4 one by one; they now go direct"
+            "value": "Mac: fixed WeChat photos spinning for minutes before sending while connected on networks without IPv6 (many home and office Wi‑Fi networks): the tunnel no longer takes IPv6 there, so WeChat goes straight to IPv4"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "修复开着 VPN 时微信发图片、发文件很慢：在有 IPv6 的网络里，微信走 IPv6 的连接之前会被拒绝，只能一次次退回 IPv4，现在可以正常直连"
+            "value": "Mac：修复在没有 IPv6 的网络里（很多家用和办公 Wi‑Fi）开着 VPN 时，微信发图片一直转圈、几分钟才发出去：这种网络里隧道不再接管 IPv6，微信直接走 IPv4"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Исправлена медленная отправка фото и файлов в WeChat при подключении: в сетях с IPv6 соединения WeChat по IPv6 отклонялись и по одному переходили на IPv4; теперь они идут напрямую"
+            "value": "Mac: исправлено: в сетях без IPv6 (многие домашние и офисные Wi‑Fi) при подключении фото в WeChat отправлялись по несколько минут; теперь туннель не забирает IPv6 в таких сетях, и WeChat сразу идёт по IPv4"
           }
         }
       }
