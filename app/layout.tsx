@@ -26,8 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
       images: ["/og.png"],
     },
     icons: {
-      icon: "/favicon.svg?v=tracknothing-1",
-      shortcut: "/favicon.svg?v=tracknothing-1",
+      icon: "/favicon.svg?v=tracknothing-2",
+      shortcut: "/favicon.svg?v=tracknothing-2",
     },
   };
 }
