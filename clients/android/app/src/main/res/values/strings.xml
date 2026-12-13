@@ -584,7 +584,7 @@
   <string name="waiting_for_network">Waiting for network…</string>
   <string name="waiting_title">No network</string>
   <string name="whats_new">What\'s new</string>
-  <string name="whats_new_notes">Cleaner Mac menu bar and Windows tray panels. Open the gear for quick settings.\nClearer VPN status. Android now shows route changes separately, highlights the last location and lets you hold a location to favorite it.</string>
+  <string name="whats_new_notes">Dusk replaces Amber and Moon halo with a deep blue background, coral accents and a gentler pulse.\nOnce connected, see your last 40 download and upload speed readings in two live charts.</string>
   <string name="whats_new_title">What\'s new in %1$s</string>
   <string name="where_would_you_like_to_connect">Where would you like to connect?</string>
   <string name="why_ai">AI service</string>

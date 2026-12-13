@@ -8,6 +8,11 @@ import (
 
 // The person's rules change while connected: the running configuration takes them at once.
 func TestSetRulesWhileRunning(t *testing.T) {
+	t.Cleanup(func() {
+		liveRun.Lock()
+		defer liveRun.Unlock()
+		liveRun.options, liveRun.mine = nil, nil
+	})
 	if err := SetRules(`["example.com, direct"]`); err == nil {
 		t.Fatal("SetRules before a connection should fail")
 	}

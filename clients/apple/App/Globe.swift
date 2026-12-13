@@ -122,7 +122,7 @@ final class SphereCache {
         guard let ctx=CGContext(data:nil,width:s,height:s,bitsPerComponent:8,bytesPerRow:0,space:CGColorSpaceCreateDeviceRGB(),bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue) else {return nil}
         // CoreGraphics counts y up; the lattice is laid out top-down like the other clients, then flipped.
         ctx.translateBy(x:0,y:CGFloat(s));ctx.scaleBy(x:1,y:-1)
-        let rgb:(CGFloat,CGFloat,CGFloat)=theme=="moon" ? (248,226,230):(255,214,160)
+        let rgb:(CGFloat,CGFloat,CGFloat)=(255,210,184)
         let size=Double(s),pitch=size*6/320,r=size*1.15/320,radius=size/2,lx=size*0.42,ly=size*0.34
         var y=pitch/2
         while y<size {
@@ -176,7 +176,7 @@ private struct Frame {
     var on:Bool {state != .idle && state != .failed}
     var busy:Bool {state == .connecting || state == .switching}
     var connected:Bool {state == .connected}
-    var breath:Double {0.5-0.5*cos(clock/3*Double.pi*2)}
+    var breath:Double {0.5-0.5*cos(clock/5.6*Double.pi*2)}
     func screen(_ p:(x:Double,y:Double,z:Double))->(x:Double,y:Double,shown:Bool) {
         (cx+p.x*radius,cy-p.y*radius,p.z>0 || (p.x*p.x+p.y*p.y).squareRoot()>1)
     }
@@ -208,7 +208,7 @@ struct PortraitView:View {
     var route:RoutePath?=nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.displayScale) private var displayScale
-    @AppStorage(VeilbirdStyle.themeKey) private var theme="amber"
+    private let theme=VeilbirdStyle.theme
     @State private var stateAt=Date()
     @State private var from:(lat:Double,lon:Double)?=nil
     @State private var to:(lat:Double,lon:Double)?=nil
@@ -647,6 +647,14 @@ struct LivePortrait:View {
     /// The menu bar's: no distance, no time inside.
     var small=false
     var body:some View {
+        VStack(spacing:0) {
+            clock
+            if !small && state == .connected {
+                RateBars(down:live.rxHistory,up:live.txHistory).frame(height:22)
+            }
+        }
+    }
+    private var clock:some View {
         TimelineView(.periodic(from:.now,by:1)) {context in
             PortraitView(hidden:model.connected || state == .reconnecting,invite:"",since:since,
                 sub:model.portraitSub(state,rates:L10n.text("connection_rates",Self.mbps(live.rxRate),Self.mbps(live.txRate))),state:state,lines:model.lines,

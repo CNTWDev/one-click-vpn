@@ -78,15 +78,16 @@ export function VisitorFile() {
     timer.current = window.setTimeout(() => setSweep(""), DURATION + 100);
   }
   const delay = (index: number) => 120 + (sealed ? index : rows.length - 1 - index) * STEP;
-  return <section className={`visitor-file${sealed ? " is-sealed" : ""}`} aria-label={t("访客档案")}>
-    <div className="file-head"><span className="file-label">{t("§ 访客档案 · 此刻")}</span>
-      <b className="file-state"><span className="when-off">{t("未隐身")}</span><span className="when-on">{t("隐身中")}<span className="stamp">SEALED</span></span></b></div>
+  return <section className={`visitor-file${sealed ? " is-sealed" : ""}`} aria-label={t("浏览器信息")}>
+    <div className="file-head"><span className="file-label">{t("浏览器信息")}</span>
+      <button type="button" className="file-action" onClick={toggle} aria-pressed={sealed}>{sealed ? t("恢复可见") : t("隐藏详情")}</button>
+    </div>
     <div className="file-rows">
       {sweep && <span className={`file-scan ${sweep}`} aria-hidden="true" />}
       {rows.map((row, index) => <div key={row.key} className="file-row"><span className="file-key">{row.label}</span><SealedText text={row.value} sealed={sealed} delay={delay(index)} /></div>)}
     </div>
-    <div className="file-foot"><span className="file-label">{sealed ? t("装上客户端之后，就是这样。") : t("这些信息此刻就能被任何网站读取。")}</span>
-      <button type="button" className="file-action" onClick={toggle} aria-pressed={sealed}>{sealed ? t("恢复可见") : t("试试隐身")} →</button></div>
+    <div className="file-foot"><span className="file-label">{sealed ? t("仅在本页隐藏，未更改 VPN 状态。") : t("网站仍可能读取浏览器信息。")}</span>
+    </div>
   </section>;
 }
 

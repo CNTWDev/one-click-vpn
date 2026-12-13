@@ -15,7 +15,6 @@ import ServiceManagement
 struct MenuBarView:View {
     @EnvironmentObject private var model:ClientModel
     @Environment(\.openWindow) private var openWindow
-    @AppStorage(VeilbirdStyle.themeKey) private var appearance="amber"
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The location list is open in place of the portrait, so a location is picked without opening the window.
     @State private var picking=false
@@ -61,7 +60,7 @@ struct MenuBarView:View {
             }.padding(.top,6)
         }.padding(.horizontal,12).padding(.top,10).padding(.bottom,8).frame(width:320)
         .background(VeilbirdStyle.ground).foregroundStyle(VeilbirdStyle.text).preferredColorScheme(.dark)
-        .environment(\.locale, L10n.locale).id(appearance).task {try? await model.loadAccount()}
+        .environment(\.locale, L10n.locale).task {try? await model.loadAccount()}
         .onExitCommand {if picking {setPicking(false)} else if preferences {preferences=false}}
         .onAppear {model.showing(true)}
         .onDisappear {picking=false;preferences=false;model.showing(false)}
@@ -136,7 +135,7 @@ struct MenuBarView:View {
         return VStack(spacing:4) {
             HStack(spacing:8) {
                 if state == .connected {
-                    Circle().fill(VeilbirdStyle.connected).frame(width:7,height:7)
+                    BreathingDot(on:true)
                 } else if state == .connecting || state == .switching || state == .reconnecting {
                     ProgressView().controlSize(.small)
                 }

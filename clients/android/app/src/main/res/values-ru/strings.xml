@@ -584,7 +584,7 @@
   <string name="waiting_for_network">Ожидание сети…</string>
   <string name="waiting_title">Нет сети</string>
   <string name="whats_new">Что нового</string>
-  <string name="whats_new_notes">Упрощены панели macOS и Windows. Быстрые настройки доступны по значку шестерёнки.\nСтатус VPN стал понятнее. На Android отдельно видна смена маршрута и последняя локация. Удерживайте локацию, чтобы добавить её в избранное.</string>
+  <string name="whats_new_notes">Новая тема «Сумерки» с тёмно-синим фоном, коралловыми акцентами и плавной пульсацией заменила темы «Янтарь» и «Лунный ореол».\nПосле подключения на графиках видны последние 40 замеров скорости загрузки и отправки данных.</string>
   <string name="whats_new_title">Что нового в %1$s</string>
   <string name="where_would_you_like_to_connect">Откуда вы хотите подключиться?</string>
   <string name="why_ai">AI-сервис</string>

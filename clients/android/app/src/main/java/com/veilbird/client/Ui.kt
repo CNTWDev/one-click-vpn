@@ -17,32 +17,25 @@ import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.sqrt
 
-/**
- * The one palette of the app, shared with the Portal: warm near-black under one lamp, hairlines, and one light colour
- * only for the signal (brand, main action, scan light, "now"). Two looks, chosen in Account → Appearance and the same
- * on every client: "amber" (the default) and "moon", a softer one where the light is pearl to rose.
- */
+/** Dusk palette shared by the connection screen, account and globe. */
 object Palette {
-    val connected = Color.rgb(142, 214, 188)
-    /** "amber" or "moon"; set before the first render and on change (MainActivity re-renders). */
-    var theme = "amber"
-    private val moon get() = theme == "moon"
-    val ground get() = if (moon) Color.rgb(10, 8, 9) else Color.rgb(8, 7, 6)
-    val surface get() = if (moon) Color.rgb(24, 20, 22) else Color.rgb(23, 21, 19)
-    val raised get() = if (moon) Color.rgb(34, 29, 31) else Color.rgb(33, 31, 28)
-    val selected get() = if (moon) Color.rgb(48, 41, 44) else Color.rgb(46, 43, 38)
-    val text get() = if (moon) Color.rgb(244, 238, 232) else Color.rgb(237, 231, 223)
-    val secondary get() = if (moon) Color.rgb(172, 160, 162) else Color.rgb(163, 155, 145)
-    val faint get() = if (moon) Color.rgb(152, 138, 142) else Color.rgb(149, 139, 124)
-    val accent get() = if (moon) Color.rgb(235, 184, 195) else Color.rgb(224, 164, 88)
-    // Buttons and cards are filled, never outlined: text on an amber (or pink) control is the ground's near-black.
-    val onAccent get() = if (moon) Color.rgb(38, 20, 26) else Color.rgb(28, 19, 7)
+    const val theme = "dusk"
+    val connected = Color.rgb(184, 201, 255)
+    val ground = Color.rgb(22, 25, 51)
+    val surface = Color.rgb(36, 41, 67)
+    val raised = Color.rgb(43, 49, 82)
+    val selected = Color.rgb(56, 63, 99)
+    val text = Color.rgb(248, 247, 255)
+    val secondary = Color.rgb(194, 197, 223)
+    val faint = Color.rgb(165, 172, 206)
+    val accent = Color.rgb(255, 174, 140)
+    val onAccent = Color.rgb(36, 24, 49)
     val danger = Color.rgb(240, 103, 90)
-    val fair get() = if (moon) Color.rgb(226, 150, 120) else Color.rgb(232, 134, 106)
+    val fair = Color.rgb(255, 162, 139)
     /** The lamp, crop marks and sealed dots. */
-    val light get() = if (moon) Color.rgb(248, 226, 230) else Color.rgb(255, 214, 160)
+    val light = Color.rgb(255, 210, 184)
     /** Past figures in charts (the accent, dimmed). */
-    val past get() = if (moon) Color.rgb(112, 86, 94) else Color.rgb(111, 90, 63)
+    val past = Color.rgb(121, 132, 187)
     val hairline get() = alpha(text, 16)
     fun alpha(color: Int, alpha: Int) = Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
 }
@@ -194,38 +187,36 @@ class LineCells(context: Context) : View(context) {
     }
 }
 
-/**
- * The last 40 seconds of the connection: download as columns of square dots rising from a hairline, upload as
- * dimmer columns hanging below it. Both scale to the busiest second shown, so the shape stays readable at any speed.
- */
+/** Receive and send histories share one scale, newest sample on the right. */
 class RateBars(context: Context) : View(context) {
     companion object { const val COUNT = 40 }
     private var down: List<Long> = emptyList()
     private var up: List<Long> = emptyList()
     private val density = resources.displayMetrics.density
-    private val paint = Paint()
+    private val line = android.graphics.Path()
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1.5f * density
+        strokeJoin = Paint.Join.ROUND
+    }
     init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
     fun set(down: List<Long>, up: List<Long>) { this.down = down; this.up = up; invalidate() }
     override fun onDraw(canvas: Canvas) {
-        val block = 4 * density; val pitch = 6 * density
-        val pitchX = width.toFloat() / COUNT; val w = minOf(block, pitchX - 1 * density)
-        val axis = height * 0.64f
-        val topRows = maxOf(1, ((axis - 2 * density + pitch - block) / pitch).toInt())
-        val bottomRows = maxOf(1, ((height - axis - 2 * density + pitch - block) / pitch).toInt())
-        paint.color = Color.rgb(44, 41, 36)
-        canvas.drawRect(0f, axis, width.toFloat(), axis + density, paint)
-        val max = maxOf(1L, (down + up).maxOrNull() ?: 1L)
-        // Newest on the right; an empty start before the first samples.
-        val offset = COUNT - down.size
-        for (i in down.indices) {
-            val left = (offset + i) * pitchX + (pitchX - w) / 2
-            val lit = if (down[i] <= 0) 1 else maxOf(1, Math.round(topRows * down[i].toFloat() / max))
-            paint.color = Palette.accent
-            for (r in 0 until lit) canvas.drawRect(left, axis - 2 * density - r * pitch - block, left + w, axis - 2 * density - r * pitch, paint)
-            val litUp = if (up.getOrElse(i) { 0 } <= 0) 0 else maxOf(1, Math.round(bottomRows * up[i].toFloat() / max))
-            paint.color = Palette.past
-            for (r in 0 until litUp) canvas.drawRect(left, axis + 3 * density + r * pitch, left + w, axis + 3 * density + r * pitch + block, paint)
+        val peak = maxOf(1L, down.maxOrNull() ?: 0L, up.maxOrNull() ?: 0L).toFloat()
+        val gap = 20f * density
+        val step = (width - gap) / 2f / (COUNT - 1)
+        fun drawSeries(values: List<Long>, x0: Float, ink: Int) {
+            line.reset()
+            values.forEachIndexed { i, value ->
+                val x = x0 + (COUNT - values.size + i) * step
+                val y = height - 2 * density - value / peak * (height - 4 * density)
+                if (i == 0) line.moveTo(x, y) else line.lineTo(x, y)
+            }
+            paint.color = ink
+            canvas.drawPath(line, paint)
         }
+        drawSeries(down, 0f, Palette.connected)
+        drawSeries(up, (width + gap) / 2f, Palette.accent)
     }
 }
 
@@ -239,7 +230,7 @@ class DotBar(context: Context, private val share: Double, private val color: Int
         val count = maxOf(1, ((width + pitch - block) / pitch).toInt())
         val lit = if (share <= 0) 0 else maxOf(1, Math.round(count * share.coerceAtMost(1.0)).toInt())
         for (i in 0 until count) {
-            paint.color = if (i < lit) color else Color.rgb(33, 31, 28)
+            paint.color = if (i < lit) color else Color.rgb(43, 49, 82)
             canvas.drawRect(i * pitch, 0f, i * pitch + block, minOf(block, height.toFloat()), paint)
         }
     }
@@ -264,7 +255,7 @@ class HourBars(context: Context) : View(context) {
             val total = if (p + d <= 0) 0 else maxOf(1, Math.round(rows * (p + d).toFloat() / max))
             val proxied = if (p <= 0) 0 else maxOf(1, minOf(total, Math.round(total * p.toFloat() / (p + d))))
             val bottom = height - 4 * density
-            if (total == 0) { paint.color = Color.rgb(33, 31, 28); canvas.drawRect(left, bottom - block, left + w, bottom, paint) }
+            if (total == 0) { paint.color = Color.rgb(43, 49, 82); canvas.drawRect(left, bottom - block, left + w, bottom, paint) }
             for (r in 0 until total) {
                 paint.color = if (r < proxied) Palette.accent else Color.rgb(97, 90, 80)
                 canvas.drawRect(left, bottom - r * pitch - block, left + w, bottom - r * pitch, paint)

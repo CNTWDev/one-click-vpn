@@ -132,19 +132,20 @@ struct SectionLabel:View {
     var body:some View {EmptyView()}
 }
 
-/// The action's dot: dim while exposed; amber and slowly breathing while sealed (still under Reduce Motion).
+/// The action's dot: dim while exposed; periwinkle and slowly breathing while sealed (still under Reduce Motion).
 struct BreathingDot:View {
     let on:Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var low=false
     init(on:Bool) {self.on=on}
     var body:some View {
-        Circle().fill(on ? VeilbirdStyle.accent:VeilbirdStyle.text.opacity(0.35)).frame(width:6,height:6)
-            .shadow(color:on ? VeilbirdStyle.accent.opacity(0.8):.clear,radius:4)
-            .opacity(on && low ? 0.35:1)
-            .animation(on && !reduceMotion ? .easeInOut(duration:1.8).repeatForever(autoreverses:true):.default,value:low)
+        Circle().fill(on ? VeilbirdStyle.connected:VeilbirdStyle.text.opacity(0.35)).frame(width:7,height:7)
+            .shadow(color:on ? VeilbirdStyle.connected.opacity(0.8):.clear,radius:4)
+            .opacity(on && low && !reduceMotion ? 0.55:1)
+            .animation(on && !reduceMotion ? .easeInOut(duration:2.8).repeatForever(autoreverses:true):.default,value:low)
             .onAppear {low=on && !reduceMotion}
             .onChange(of:on) {value in low=value && !reduceMotion}
+            .onChange(of:reduceMotion) {value in low=on && !value}
             .accessibilityHidden(true)
     }
 }

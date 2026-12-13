@@ -584,7 +584,7 @@
   <string name="waiting_for_network">等待网络恢复…</string>
   <string name="waiting_title">等待网络</string>
   <string name="whats_new">本版更新</string>
-  <string name="whats_new_notes">精简 Mac 菜单栏和 Windows 托盘，点齿轮即可打开快捷设置。\n更清楚地显示 VPN 连接状态。Android 现在单独显示线路切换，长按位置即可收藏，最近连接的位置更容易找到。</string>
+  <string name="whats_new_notes">新的暮色界面采用深蓝底色、珊瑚色点缀和更柔和的呼吸动效，取代原来的琥珀和月晕两种外观。\n连接后可查看最近 40 个采样点的下载与上传速率曲线。</string>
   <string name="whats_new_title">%1$s 更新内容</string>
   <string name="where_would_you_like_to_connect">你想从哪里连接？</string>
   <string name="why_ai">AI 服务</string>

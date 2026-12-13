@@ -1,40 +1,33 @@
 import SwiftUI
 import CoreText
 
-/// The one palette of the app, shared with the Portal and the other clients: a warm near-black ground lit by one lamp,
-/// soft filled cards (never outlines), and amber only for the light of the connect moment (scan line, seal, live state). Same values on
-/// every platform.
+/// Dusk. Keep colors semantic so the globe, controls and widgets share a single palette.
 enum VeilbirdStyle {
-    /// "amber" (the default) or "moon", a softer look where the light is pearl to rose; chosen in Account → Appearance.
-    /// Views that should follow a change read `@AppStorage(VeilbirdStyle.themeKey)` and re-render (see ClientView).
-    static let themeKey = "appearance"
-    static var theme:String {UserDefaults.standard.string(forKey:themeKey) ?? "amber"}
-    private static var moon:Bool {theme == "moon"}
+    static let theme="dusk"
     private static func rgb(_ r:Double,_ g:Double,_ b:Double)->Color {Color(red:r/255,green:g/255,blue:b/255)}
-    static var ground:Color {moon ? rgb(10,8,9):rgb(8,7,6)}
-    static var surface:Color {moon ? rgb(24,20,22):rgb(23,21,19)}
-    static var raised:Color {moon ? rgb(34,29,31):rgb(33,31,28)}
-    static var selected:Color {moon ? rgb(48,41,44):rgb(46,43,38)}
-    static var text:Color {moon ? rgb(244,238,232):rgb(237,231,223)}
-    static var secondary:Color {moon ? rgb(172,160,162):rgb(163,155,145)}
-    static var faint:Color {moon ? rgb(152,138,142):rgb(149,139,124)}
-    static var accent:Color {moon ? rgb(235,184,195):rgb(224,164,88)}
-    /// Buttons and cards are filled, never outlined: text on an amber (or pink) control is near-black.
-    static var onAccent:Color {moon ? rgb(38,20,26):rgb(28,19,7)}
+    static var ground:Color {rgb(22,25,51)}
+    static var surface:Color {rgb(36,41,67)}
+    static var raised:Color {rgb(43,49,82)}
+    static var selected:Color {rgb(56,63,99)}
+    static var text:Color {rgb(248,247,255)}
+    static var secondary:Color {rgb(194,197,223)}
+    static var faint:Color {rgb(165,172,206)}
+    static var accent:Color {rgb(255,174,140)}
+    static var onAccent:Color {rgb(36,24,49)}
     static func actionFill(_ on:Bool)->LinearGradient {
         let top=on ? VeilbirdStyle.selected:VeilbirdStyle.light
         let bottom=on ? VeilbirdStyle.raised:VeilbirdStyle.accent
         return LinearGradient(colors:[top,bottom],startPoint:.top,endPoint:.bottom)
     }
 
-    static let connected = Color(red:142/255,green:214/255,blue:188/255)
+    static let connected = rgb(184,201,255)
     static let danger = Color(red:240/255,green:103/255,blue:90/255)
-    static var fair:Color {moon ? rgb(226,150,120):rgb(232,134,106)}
+    static var fair:Color {rgb(255,162,139)}
     static var hairline:Color {text.opacity(0.063)}
     /// Lamp light and sealed dots.
-    static var light:Color {moon ? rgb(248,226,230):rgb(255,214,160)}
+    static var light:Color {rgb(255,210,184)}
     /// Past figures in charts (the accent, dimmed).
-    static var past:Color {moon ? rgb(112,86,94):rgb(111,90,63)}
+    static var past:Color {rgb(121,132,187)}
     #if os(macOS)
     static let mac = true
     #else
@@ -265,25 +258,26 @@ struct QuotaBar:View {
     }
 }
 
-/// The last 40 seconds of the connection: download as columns of square dots rising from a hairline, upload as dimmer
-/// columns hanging below it. Both scale to the busiest second shown.
+/// Receive and send histories share one scale. Keep the newest sample at the right edge.
 struct RateBars:View {
     static let count=40
     let down:[Int], up:[Int]
     var body:some View {
         Canvas {context,area in
-            let block:CGFloat=4, pitch:CGFloat=6, step=area.width/CGFloat(RateBars.count), width=min(block,step-1)
-            let axis=(area.height*0.64).rounded()
-            let topRows=max(1,Int((axis-2+pitch-block)/pitch)), bottomRows=max(1,Int((area.height-axis-2+pitch-block)/pitch))
-            context.fill(Path(CGRect(x:0,y:axis,width:area.width,height:1)),with:.color(Color(red:44/255,green:41/255,blue:36/255)))
-            let top=max(1,(down+up).max() ?? 1), offset=RateBars.count-down.count
-            for (i,value) in down.enumerated() {
-                let left=CGFloat(offset+i)*step+(step-width)/2
-                let lit=value<=0 ? 1:max(1,Int((Double(topRows)*Double(value)/Double(top)).rounded()))
-                for r in 0..<lit {context.fill(Path(CGRect(x:left,y:axis-2-CGFloat(r)*pitch-block,width:width,height:block)),with:.color(VeilbirdStyle.accent))}
-                let sent=i<up.count ? up[i]:0
-                let litUp=sent<=0 ? 0:max(1,Int((Double(bottomRows)*Double(sent)/Double(top)).rounded()))
-                for r in 0..<litUp {context.fill(Path(CGRect(x:left,y:axis+3+CGFloat(r)*pitch,width:width,height:block)),with:.color(VeilbirdStyle.past))}
+            let peak=CGFloat(max(1,(down+up).max() ?? 1))
+            let width=max(0,(area.width-20)/2)
+            let step=width/CGFloat(Self.count-1)
+            for (index,samples) in [down,up].enumerated() where samples.count>1 {
+                var path=Path()
+                let start=CGFloat(index)*(width+20)
+                for (i,value) in samples.enumerated() {
+                    let x=start+CGFloat(Self.count-samples.count+i)*step
+                    let y=area.height-2-CGFloat(value)/peak*max(0,area.height-4)
+                    let point=CGPoint(x:x,y:y)
+                    if i==0 {path.move(to:point)} else {path.addLine(to:point)}
+                }
+                let ink=index==0 ? VeilbirdStyle.connected:VeilbirdStyle.accent
+                context.stroke(path,with:.color(ink),style:StrokeStyle(lineWidth:1.5,lineJoin:.round))
             }
         }.accessibilityHidden(true)
     }

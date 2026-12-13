@@ -1,4 +1,16 @@
 {
+  "速率趋势": [
+    "Network traffic",
+    "Скорость сети"
+  ],
+  "出站 {0}": [
+    "Outbound {0}",
+    "Исходящий {0}"
+  ],
+  "入站 {0}": [
+    "Inbound {0}",
+    "Входящий {0}"
+  ],
   "API 返回了非 JSON 响应（HTTP {0}），请检查 Console 的 /api/ 反向代理。": [
     "Non-JSON API response (HTTP {0}). Check the Console /api/ reverse proxy.",
     "API вернул не JSON (HTTP {0}). Проверьте обратный прокси Console /api/."
@@ -2366,10 +2378,6 @@
   "还没有授权设备上报版本。": [
     "No authorized device has reported a version yet.",
     "Ни одно авторизованное устройство пока не сообщило версию."
-  ],
-  "客户端": [
-    "Clients",
-    "Клиенты"
   ],
   "灰度比例必须是 1 到 100 之间的整数。": [
     "Rollout must be a whole number from 1 to 100.",

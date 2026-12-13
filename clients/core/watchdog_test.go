@@ -95,10 +95,16 @@ func TestUploadIsNotStalledAndDirectSurvivesReset(t *testing.T) {
 	direct := tunnelConn(t, inbound, mainland)
 	chunk := make([]byte, 16<<10)
 	deadline := time.Now().Add(time.Second)
-	for time.Now().Before(deadline) {
+	for sent := int64(0); time.Now().Before(deadline); {
 		for _, conn := range append(uploads, direct) {
-			_, _ = conn.Write(chunk)
+			if _, err := conn.Write(chunk); err != nil {
+				t.Fatal(err)
+			}
 		}
+		// A successful socket write only queues bytes. Sample health once both
+		// asynchronous trackers have accounted for this round of uploads.
+		sent += int64(len(chunk))
+		waitForUploads(t, len(uploads), sent)
 		if got := Health("Line"); got != "ok" {
 			t.Fatalf("uploads counted as a stall: %q", got)
 		}
@@ -125,5 +131,27 @@ func TestUploadIsNotStalledAndDirectSurvivesReset(t *testing.T) {
 	time.Sleep(100 * time.Millisecond)
 	if n := openConnections(); n != 0 {
 		t.Fatalf("%d connections after a network change reset", n)
+	}
+}
+
+func waitForUploads(t *testing.T, count int, sent int64) {
+	t.Helper()
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		ready := 0
+		statistic.DefaultManager.Range(func(c statistic.Tracker) bool {
+			info := c.Info()
+			if !direct(info) && info.UploadTotal.Load() >= sent {
+				ready++
+			}
+			return true
+		})
+		if ready == count {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("%d of %d tunnel uploads reached %d bytes", ready, count, sent)
+		}
+		time.Sleep(time.Millisecond)
 	}
 }
