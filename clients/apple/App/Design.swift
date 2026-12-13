@@ -21,6 +21,13 @@ enum VeilbirdStyle {
     static var accent:Color {moon ? rgb(235,184,195):rgb(224,164,88)}
     /// Buttons and cards are filled, never outlined: text on an amber (or pink) control is near-black.
     static var onAccent:Color {moon ? rgb(38,20,26):rgb(28,19,7)}
+    static func actionFill(_ on:Bool)->LinearGradient {
+        let top=on ? VeilbirdStyle.selected:VeilbirdStyle.light
+        let bottom=on ? VeilbirdStyle.raised:VeilbirdStyle.accent
+        return LinearGradient(colors:[top,bottom],startPoint:.top,endPoint:.bottom)
+    }
+
+    static let connected = Color(red:142/255,green:214/255,blue:188/255)
     static let danger = Color(red:240/255,green:103/255,blue:90/255)
     static var fair:Color {moon ? rgb(226,150,120):rgb(232,134,106)}
     static var hairline:Color {text.opacity(0.063)}

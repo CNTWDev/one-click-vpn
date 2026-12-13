@@ -1,3 +1,4 @@
+import { needsAttention, serving } from "../fleet-health";
 import { consoleLanguage, t, useConsoleLanguage } from "../i18n";
 /* eslint-disable react-hooks/set-state-in-effect */
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
@@ -5,7 +6,7 @@ import { api } from "../api";
 import { useConfirm } from "../confirm-dialog";
 import { Icon } from "../icons";
 import { setQuery, useQueryParam, useRoute } from "../router";
-import { protocolName, statusLabel, statusTone } from "../status";
+import { statusLabel, statusTone } from "../status";
 import { useToast } from "../toast";
 import type { NodeDiagnostics, NodeRecord, Region } from "../types";
 import { liveRate, NodeDiagnosticsView } from "./node-diagnostics";
@@ -25,6 +26,7 @@ type NodeForm = {
   method: "command" | "ssh"; forgetCredential: boolean;
 };
 type Install = { nodeName: string; command: string; expiresAt: string };
+type BatchResult = { nodeId: string; status: string; actionId?: string; reason?: string; progress?: number };
 type NodeAction = "status-agent" | "restart-agent" | "upgrade-agent" | "bootstrap" | "delete" | "pause" | "resume" | "restore" | "auto-drain-on" | "auto-drain-off";
 
 /** Public-interface rate from the latest heartbeat; hidden once the heartbeat goes stale. */
@@ -54,7 +56,7 @@ export function NodesPage({ nodes, regions, loading, onRefresh }: { nodes: NodeR
   const diagnosticRequestRef = useRef<string | null>(null);
   const [testedFingerprint, setTestedFingerprint] = useState("");
   const [targetVersion, setTargetVersion] = useState("");
-  const [batchResults, setBatchResults] = useState<Array<{ nodeId: string; status: string; reason?: string }>>([]);
+  const [batchResults, setBatchResults] = useState<BatchResult[]>([]);
   const [install, setInstall] = useState<Install | null>(null);
   const confirm = useConfirm();
   const toast = useToast();
@@ -70,18 +72,18 @@ export function NodesPage({ nodes, regions, loading, onRefresh }: { nodes: NodeR
 
   const needsUpgrade = (node: NodeRecord) => Boolean(targetVersion && node.version && node.version !== "unknown" && compareVersions(node.version, targetVersion) < 0);
   const matchers: Record<string, (node: NodeRecord) => boolean> = {
-    all: () => true, online: (node) => node.status === "online", attention: (node) => node.status !== "online",
+    all: () => true, online: (node) => node.status === "online", attention: needsAttention, serving,
     offline: (node) => node.status === "offline", provisioning: (node) => node.status === "provisioning", upgrade: needsUpgrade,
     paused: (node) => Boolean(node.paused_at),
     drained: (node) => Boolean(node.drained_at),
   };
-  const chips = [["all", t("全部")], ["online", t("在线")], ["attention", t("需关注")], ["offline", t("离线")], ["provisioning", t("部署中")], ["upgrade", t("需升级")], ["paused", t("已暂停")], ["drained", t("已自动摘除")]]
+  const chips = [["all", t("全部")], ["online", t("心跳在线")], ["serving", t("在服")], ["attention", t("需关注")], ["offline", t("离线")], ["provisioning", t("部署中")], ["upgrade", t("需升级")], ["paused", t("已暂停")], ["drained", t("已自动摘除")]]
     .map(([value, label]) => ({ value, label, count: nodes.filter(matchers[value]).length }))
     .filter((chip) => chip.value === "all" || chip.value === filter || chip.count > 0);
   const regionName = useMemo(() => new Map(regions.map((region) => [region.id, region.name])), [regions]);
   const visible = nodes
     .filter((node) => (matchers[filter] || matchers.all)(node) && includesText(search, node.name, node.ip, node.place, regionName.get(node.region_id)))
-    .sort((left, right) => sort === "status" ? statusRank[statusTone(left.status)] - statusRank[statusTone(right.status)] || left.name.localeCompare(right.name)
+    .sort((left, right) => sort === "status" ? Number(needsAttention(right)) - Number(needsAttention(left)) || statusRank[statusTone(left.status)] - statusRank[statusTone(right.status)] || left.name.localeCompare(right.name)
       : sort === "cpu" ? (right.metrics?.cpuPercent ?? -1) - (left.metrics?.cpuPercent ?? -1)
         : sort === "rate" ? (liveRate(right)?.tx ?? -1) - (liveRate(left)?.tx ?? -1)
         : sort === "traffic" ? (right.monthlyTraffic?.txBytes ?? -1) - (left.monthlyTraffic?.txBytes ?? -1)
@@ -100,6 +102,35 @@ export function NodesPage({ nodes, regions, loading, onRefresh }: { nodes: NodeR
   const visibleIds = new Set(visible.map((node) => node.id));
   const selectedIds = [...selected].filter((id) => visibleIds.has(id));
   // Results for nodes that no longer exist (deleted) are dropped instead of showing raw ids.
+  const [progressError, setProgressError] = useState(false);
+  const pending = batchResults.flatMap(row => row.actionId && ["queued", "running"].includes(row.status) ? [row.actionId] : []).join(",");
+  useEffect(() => {
+    setProgressError(false);
+    if (!pending) return;
+    const controller = new AbortController();
+    const params = new URLSearchParams();
+    for (const id of pending.split(",")) params.append("id", id);
+    let timer: number;
+    async function poll() {
+      try {
+        const { actions } = await api<{actions: { id: string; status: string; progress: number }[]}>(
+          `/api/nodes/batch-actions?${params}`, { signal: controller.signal });
+        if (controller.signal.aborted) return;
+        const updates = new Map(actions.map(a => [a.id, a]));
+        setProgressError(false);
+        setBatchResults(rows => rows.map(row => {
+          if (!row.actionId || !params.has("id", row.actionId)) return row;
+          const update = updates.get(row.actionId);
+          return { ...row, status: update?.status ?? "unknown", progress: update?.progress };
+        }));
+      } catch {
+        if (!controller.signal.aborted) setProgressError(true);
+      }
+      if (!controller.signal.aborted) timer = window.setTimeout(poll, 4000);
+    }
+    void poll();
+    return () => { controller.abort(); window.clearTimeout(timer); };
+  }, [pending]);
   const shownResults = batchResults.filter((result) => nodes.some((node) => node.id === result.nodeId));
 
   function openCreate() {
@@ -262,7 +293,7 @@ export function NodesPage({ nodes, regions, loading, onRefresh }: { nodes: NodeR
     })) return;
     setBusy(`batch:${action}`); setNotice(null); setBatchResults([]);
     try {
-      const result = await api<{ accepted: string[]; skipped: string[]; queued: number; results: Array<{ nodeId: string; status: string; reason?: string }> }>("/api/nodes/batch-actions", { method: "POST", body: JSON.stringify({ action, nodeIds: ids }) });
+      const result = await api<{ accepted: string[]; skipped: string[]; queued: number; results: BatchResult[] }>("/api/nodes/batch-actions", { method: "POST", body: JSON.stringify({ action, nodeIds: ids }) });
       setBatchResults(result.results || []);
       toast(t("已加入队列 {0} 个，未提交 {1} 个；逐台结果见列表上方。", [result.queued, result.skipped.length]), result.skipped.length ? "info" : "success");
       setSelected(new Set(result.skipped)); await onRefresh();
@@ -336,10 +367,10 @@ export function NodesPage({ nodes, regions, loading, onRefresh }: { nodes: NodeR
   const formDirty = showForm && JSON.stringify(form) !== JSON.stringify(initialForm);
   const byCommand = !editing && form.method === "command";
   return <>
-    <PageHeader title={t("节点运维")} description={<>{t("部署、修复和诊断 Agent。Controller 当前提供 Agent")} <b className="mono">{targetVersion || "…"}</b>{t("，升级保留身份和 VPN 配置。")}</>} actions={<><button className="button ghost" onClick={() => void onRefresh()}><Icon name="refresh" size={16} />{t("刷新")}</button><button className="button primary" onClick={openCreate} disabled={!regions.length}><Icon name="plus" size={16} />{t("添加节点")}</button></>} />
+    <PageHeader title={t("节点运维")} description={<>Agent <b className="mono">{targetVersion || "…"}</b></>} actions={<><button className="button ghost" onClick={() => void onRefresh()}><Icon name="refresh" size={16} />{t("刷新")}</button><button className="button primary" onClick={openCreate} disabled={!regions.length}><Icon name="plus" size={16} />{t("添加节点")}</button></>} />
     {!regions.length && <InlineNotice notice={{ tone: "info", message: t("添加节点前，请先在“区域管理”中创建至少一个区域。") }} />}
     <InlineNotice notice={notice} />
-    {shownResults.length > 0 && <section className="panel result-panel"><div className="panel-head"><h2>{t("逐台提交结果")}</h2><button className="text-button" onClick={() => setBatchResults([])}>{t("关闭")}</button></div><div className="compact-list">{shownResults.map((result) => { const node = nodes.find((item) => item.id === result.nodeId)!; return <div key={result.nodeId}><StateDot value={result.reason ? "attention" : "queued"} /><span><b>{node.name}</b><small>{result.reason || t("已排队，不代表执行完成；请在详情中查看进度。")}</small></span><button className="button ghost small" onClick={() => openDetail(node)}>{t("查看进度")}</button></div>; })}</div></section>}
+    {shownResults.length > 0 && <section className="panel result-panel"><div className="panel-head"><h2>{t("批量任务")} · {t("成功 {0} / {1}", [shownResults.filter(row => row.status === "succeeded").length, shownResults.length])}</h2><button className="text-button" onClick={() => setBatchResults([])}>{t("关闭")}</button></div>{progressError && <p role="status">{t("进度更新失败，正在重试。")}</p>}<div className="compact-list">{shownResults.map((result) => { const node = nodes.find((item) => item.id === result.nodeId)!; return <div key={result.nodeId}><StateDot value={result.reason ? "attention" : result.status} /><span><b>{node.name}</b><small>{result.reason || statusLabel(result.status)}{result.status === "running" && result.progress !== undefined && ` · ${result.progress}%`}</small></span><button className="button ghost small" onClick={() => openDetail(node)}>{t("查看进度")}</button></div>; })}</div></section>}
     <section ref={tablePanel} className="panel flush table-panel">
       <TableToolbar search={search} onSearch={setSearch} placeholder={t("搜索名称、IP 或区域")} chips={chips} chip={filter} onChip={setFilter} sort={sort} onSort={setSort} sortOptions={[["name", t("名称")], ["status", t("状态（异常优先）")], ["cpu", t("CPU 负载")], ["rate", t("实时出站网速")], ["traffic", t("本月出站流量")], ["region", t("区域")]]} />
       <BatchBar count={selectedIds.length} unit={t("个节点")} onClear={() => setSelected(new Set())}>
@@ -352,8 +383,8 @@ export function NodesPage({ nodes, regions, loading, onRefresh }: { nodes: NodeR
       <div className="table-wrap"><table className="data-table cards node-table"><thead><tr><th className="check"><input type="checkbox" aria-label={t("选择全部节点")} checked={allSelected} onChange={(event) => setSelected((current) => { const next = new Set(current); for (const node of paged.items) { if (event.target.checked) next.add(node.id); else next.delete(node.id); } return next; })} /></th><th>{t("节点")}</th><th>{t("状态")}</th><th>Agent</th><th>{t("负载")}</th><th>{t("流量")}</th><th>{t("策略")}</th><th className="align-right">{t("操作")}</th></tr></thead><tbody>{paged.items.map((node) => <tr key={node.id} className={selected.has(node.id) ? "selected" : ""}>
         <td className="check"><input type="checkbox" aria-label={t("选择 {0}", [node.name])} checked={selected.has(node.id)} onChange={(event) => setSelected((current) => { const next = new Set(current); if (event.target.checked) next.add(node.id); else next.delete(node.id); return next; })} /></td>
         <td className="cell-main"><button className="node-detail-trigger" onClick={() => openDetail(node)}><StateDot value={node.status} /><span><b>{breakAfterAt(node.name)}</b><small>{node.ip} · {node.place}</small></span></button></td>
-        <td className="cell-status">{node.drained_at && !node.paused_at ? <><Pill value="drained" tone="danger" label={t("已摘除")} /><small><Time value={node.drained_at} /></small></>
-          : node.paused_at && node.status === "online" ? <><Pill value="paused" /><small>{statusLabel(node.status)} · {node.latency}</small></> : <><Pill value={node.status} /><small>{node.latency} · {node.last_seen}</small></>}</td>
+        <td className="cell-status">{node.drained_at && !node.paused_at ? <><Pill value="drained" tone="danger" label={t("已摘除")} /><small>{statusLabel(node.status)} · <Time value={node.drained_at} /></small></>
+          : node.paused_at && node.status === "online" ? <><Pill value="paused" /><small>{statusLabel(node.status)} · {node.latency}</small></> : <><Pill value={node.status} /><small>{node.status === "online" && node.healthyServices === 0 ? t("无健康服务") : node.latency} · {node.last_seen}</small></>}</td>
         <td className="m-hide"><b className="mono">{node.version || "—"}</b>{needsUpgrade(node) ? <button className="upgrade-chip" disabled={Boolean(busy)} onClick={() => void operate(node, "upgrade-agent")} title={t("点击升级 Agent")}>{t("升级到 {0}", [targetVersion])}</button> : <small>{node.ssh_user || "root"}@{node.ssh_port || 22}</small>}</td>
         <td className="m-hide">{node.metrics ? <div className="meters"><Meter label="CPU" value={node.metrics.cpuPercent} /><Meter label={t("内存")} value={node.metrics.memory.percent} /><Meter label={t("磁盘")} value={node.metrics.disk.percent} /></div> : <span className="muted">{t("暂无指标")}</span>}</td>
         <td className="m-hide nowrap" title={trafficTitle(node)}>{trafficCell(node)}</td>
@@ -392,7 +423,15 @@ export function NodesPage({ nodes, regions, loading, onRefresh }: { nodes: NodeR
       <p className="form-note">{t("运行后节点自动安装 Agent 并出现在列表中，部署进度可在节点详情查看。需要能访问本 Controller 的 HTTPS 域名，不需要开放 SSH。")}</p>
     </Modal>}
 
-    {diagnosticNode && <Modal wide title={t("{0} · 节点详情", [diagnosticNode.name])} description={`${diagnosticNode.ip} · ${diagnosticNode.place} · ${diagnosticNode.version || "—"}`} onClose={closeDetail}>
+    {diagnosticNode && <Modal drawer wide title={t("{0} · 节点详情", [diagnosticNode.name])} description={`${diagnosticNode.ip} · ${diagnosticNode.place} · ${diagnosticNode.version || "—"}`} onClose={closeDetail}>
+      <div className="detail-switch">
+        <span>{t("状态")} · {statusLabel(diagnosticNode.status)}</span>
+        <b>{diagnosticNode.paused_at ? t("已暂停") : diagnosticNode.drained_at ? t("已摘除") : serving({ ...diagnosticNode, healthyServices: nodes.find(n => n.id === diagnosticNode.id)?.healthyServices }) ? t("在服") : t("未确认在服")}</b>
+        {visible.length > 1 && <select aria-label={t("切换节点")} value={diagnosticNode.id} onChange={e => setQuery({ focus: e.target.value })}>
+          {!visible.some(item => item.id === diagnosticNode.id) && <option value={diagnosticNode.id}>{diagnosticNode.name}</option>}
+          {visible.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select>}
+      </div>
       <InlineNotice notice={notice} />
       {diagnosticNode.drained_at && <InlineNotice notice={{ tone: "error", message: diagnosticNode.drain_locked
         ? t("已自动摘除：控制面从外部连不上它的任何线路，15 分钟内也没有用户连上过。6 小时内已摘除 3 次，不会再自动放回，确认没问题后在「更多操作」里点「立即恢复」。")

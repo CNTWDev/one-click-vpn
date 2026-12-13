@@ -392,12 +392,12 @@ struct ClientView:View {
         return min(300,UIScreen.main.bounds.height*0.36)
         #endif
     }
-    private func titleTint(_ state:RingState)->Color {state == .failed ? VeilbirdStyle.fair:(state == .connected ? VeilbirdStyle.accent:VeilbirdStyle.text)}
+    private func titleTint(_ state:RingState)->Color {state == .failed ? VeilbirdStyle.fair:(state == .connected ? VeilbirdStyle.connected:VeilbirdStyle.text)}
     /// The state (or the cause of a failure) and two lines held for its detail (or the next step): one height in every
     /// state, so nothing below moves when a connection comes up, drops or fails.
     private func stateLine(_ state:RingState)->some View {
         VStack(alignment:.leading,spacing:4) {
-            Text(model.stateTitle).font(.system(size:mac ? 22:26,weight:.light))
+            Text(model.stateTitle).font(.system(size:mac ? 22:26,weight:.medium))
                 .foregroundStyle(titleTint(state)).lineLimit(1).contentTransition(.opacity)
             Text(model.stateDetail).font(.system(size:mac ? 13:14)).foregroundStyle(VeilbirdStyle.secondary).lineLimit(2, reservesSpace:true)
                 .id(stateDetailKey(state)).transition(.opacity)
@@ -434,11 +434,11 @@ struct ClientView:View {
             Button {act(state == .failed ? model.trouble?.primaryDo:nil)} label:{
                 // Filled, no outline: solid amber while exposed; a quiet dark fill with a breathing dot while hidden.
                 HStack(spacing:10) {
-                    if on {BreathingDot(on:true)}
+                    if state == .connected {Circle().fill(VeilbirdStyle.connected).frame(width:7,height:7)}
                     Text(model.actionLabel).font(.system(size:mac ? 14:16,weight:.semibold)).lineLimit(1).contentTransition(.opacity)
                 }.padding(.horizontal,18).frame(maxWidth:.infinity).frame(height:mac ? 44:54).contentShape(Rectangle())
                 .foregroundStyle(on ? VeilbirdStyle.text:VeilbirdStyle.onAccent)
-                .background(on ? VeilbirdStyle.raised:VeilbirdStyle.accent,in:RoundedRectangle(cornerRadius:VeilbirdStyle.radius))
+                .background(VeilbirdStyle.actionFill(on),in:RoundedRectangle(cornerRadius:VeilbirdStyle.radius))
             }.buttonStyle(.plain)
             .accessibilityLabel(state == .idle ? L10n.text("connect_action"):(state == .failed ? model.actionLabel:L10n.text(state == .connecting ? "cancel":"disconnect_action")))
             if let trouble=model.trouble,let second=trouble.secondary {

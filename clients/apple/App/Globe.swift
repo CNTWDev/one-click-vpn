@@ -202,7 +202,7 @@ struct PortraitView:View {
     var exit:Spot?=nil
     /// Under the location's name, e.g. "1 760 km"; empty without an origin.
     var distance=""
-    /// The menu bar's small globe: only the location's name, no distance and no time inside.
+    /// The menu bar's small globe: leave labels to the location row.
     var small=false
     /// The measured path (RouteHops) once connected: the straight arc unfolds into its stops, then a light relays along it.
     var route:RoutePath?=nil
@@ -302,6 +302,11 @@ struct PortraitView:View {
         var layer=g
         layer.opacity=dimming(f)
         let rect=CGRect(x:f.cx-f.radius,y:f.cy-f.radius,width:f.s,height:f.s)
+        if !small {
+            var daylight=g
+            daylight.clip(to:Path(ellipseIn:rect))
+            glow(daylight,f.cx-0.44*f.radius,f.cy-0.88*f.radius,1.55*f.radius,VeilbirdStyle.accent,0.26)
+        }
         layer.draw(Image(decorative:image,scale:1),in:rect)
         // A faint rim of light just outside the globe.
         let rim=Path(ellipseIn:rect.insetBy(dx:-0.045*f.s,dy:-0.045*f.s))
@@ -589,7 +594,7 @@ struct PortraitView:View {
                 put(g,f,text,a.x+(left ? -9:9)*f.u,a.y+fs*0.9,left ? 1:-1)
             }
         }
-        guard f.on || f.state == .failed,let exit,let b,b.shown,!exit.label.isEmpty else {return}
+        guard !small, f.on || f.state == .failed,let exit,let b,b.shown,!exit.label.isEmpty else {return}
         let left=a.map {b.x<$0.x} ?? false
         let bx=b.x+(left ? -14:14)*f.u,side=left ? 1:-1
         let color:Color=f.connected ? VeilbirdStyle.accent:(f.state == .failed ? VeilbirdStyle.fair:VeilbirdStyle.text.opacity(0.8))

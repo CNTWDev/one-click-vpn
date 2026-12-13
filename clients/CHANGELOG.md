@@ -4,6 +4,20 @@
 发布时（CI 或 `npm run release:client`）这一节自动成为「更新说明」；客户端按自己的语言显示，更新横幅显示第一条，点开看全部。
 格式固定：`## 版本号`，下面 `### zh` / `### en` / `### ru`，每条以 `- ` 开头。
 
+## 1.0.55
+
+### zh
+- 精简 Mac 菜单栏和 Windows 托盘，点齿轮即可打开快捷设置。
+- 更清楚地显示 VPN 连接状态。Android 现在单独显示线路切换，长按位置即可收藏，最近连接的位置更容易找到。
+
+### en
+- Cleaner Mac menu bar and Windows tray panels. Open the gear for quick settings.
+- Clearer VPN status. Android now shows route changes separately, highlights the last location and lets you hold a location to favorite it.
+
+### ru
+- Упрощены панели macOS и Windows. Быстрые настройки доступны по значку шестерёнки.
+- Статус VPN стал понятнее. На Android отдельно видна смена маршрута и последняя локация. Удерживайте локацию, чтобы добавить её в избранное.
+
 ## 1.0.54
 
 ### zh

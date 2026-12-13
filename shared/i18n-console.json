@@ -172,7 +172,7 @@
     "Мониторинг"
   ],
   "运维总览": [
-    "Operations overview",
+    "Overview",
     "Обзор эксплуатации"
   ],
   "全球拓扑": [
@@ -188,7 +188,7 @@
     "Инфраструктура"
   ],
   "节点运维": [
-    "Node operations",
+    "Nodes",
     "Управление узлами"
   ],
   "VPN 服务": [
@@ -792,7 +792,7 @@
     "; при обновлении сохраняются идентификатор и настройки VPN."
   ],
   "添加节点": [
-    "Add server",
+    "Add node",
     "Добавить сервер"
   ],
   "添加节点前，请先在“区域管理”中创建至少一个区域。": [
@@ -1572,7 +1572,7 @@
     "Настройки REALITY"
   ],
   "管理各节点的协议服务与标准部署策略。Agent 程序升级请到“节点运维”。": [
-    "Manage server protocols and standard deployment policies. To upgrade Agent, open Server operations.",
+    "Set protocols and deployment defaults here. Upgrade agents under Nodes.",
     "Управляйте протоколами серверов и стандартными политиками развёртывания. Для обновления Agent откройте «Обслуживание серверов»."
   ],
   "搜索节点名称或 IP": [
@@ -1772,7 +1772,7 @@
     "Снять выделение"
   ],
   "Controller 与各区域 Agent 的管理通道、节点状态和覆盖空白；点击节点标记打开节点详情。": [
-    "Management channels, server health and coverage gaps across regions. Select a server marker to open its details.",
+    "Select a node to inspect its health and connection to the controller.",
     "Каналы управления, состояние серверов и пробелы покрытия по регионам. Нажмите на маркер сервера для просмотра сведений."
   ],
   "Controller 控制面": [
@@ -2524,7 +2524,7 @@
     "Вх. {0}"
   ],
   "记录用户关键操作和系统事件。点请求或任务 ID，可查看同一次操作的全部日志。": [
-    "Key user actions and system events. Select a request or task ID to see every line from that operation.",
+    "Select a request or task ID to see related events.",
     "Ключевые действия пользователей и системные события. Нажмите ID запроса или задачи, чтобы увидеть все записи этой операции."
   ],
   "日志服务（Loki）当前不可用。在服务器上运行 sudo ./one-click-update.sh 可自动修复；节点恢复操作不受影响。": [
@@ -2764,7 +2764,7 @@
     "Сайты"
   ],
   "同一套账号和节点，按访问域名显示不同的名称和 Logo。": [
-    "One set of accounts and nodes, shown under a different name and logo per domain.",
+    "Each domain can have its own name and logo. All domains share accounts and nodes.",
     "Одни и те же аккаунты и узлы под разными названиями и логотипами для каждого домена."
   ],
   "站点列表": [
@@ -3200,7 +3200,7 @@
     "Тариф создан."
   ],
   "套餐是给账号增加权益时的模板。修改套餐只影响之后的发放，已发放的权益保持不变。": [
-    "Plans are templates for granting access. Editing a plan only affects future grants.",
+    "Changes apply only to new grants.",
     "Тарифы — шаблоны для выдачи доступа. Изменения действуют только на новые выдачи."
   ],
   "新建套餐": [
@@ -3248,7 +3248,7 @@
     "Закончился"
   ],
   "账号能否连接由权益决定：有效期和流量按全部节点合计。停用账号或撤销凭据会立即终止使用。": [
-    "Access decides whether an account can connect: period and traffic are counted across all nodes. Suspending an account or revoking credentials stops use immediately.",
+    "Time and data limits apply across all nodes. Suspending an account or revoking its credentials cuts off access immediately.",
     "Подключение зависит от доступа: срок и трафик считаются по всем узлам. Блокировка аккаунта или отзыв учётных данных сразу прекращают доступ."
   ],
   "到期时间（最近）": [
@@ -3984,7 +3984,7 @@
     "Для тестовых узлов"
   ],
   "已自动摘除": [
-    "Removed automatically",
+    "Auto-removed",
     "Исключён автоматически"
   ],
   "已自动摘除：控制面从外部连不上它的任何线路，15 分钟内也没有用户连上过。6 小时内已摘除 3 次，不会再自动放回，确认没问题后在「更多操作」里点「立即恢复」。": [
@@ -4318,5 +4318,41 @@
   "节点自动摘除": [
     "Automatic node removal",
     "Автоисключение узлов"
+  ],
+  "心跳在线": [
+    "Online agents",
+    "Агенты в сети"
+  ],
+  "有健康服务且未暂停或摘除：{0}": [
+    "Serving nodes: {0}",
+    "Обслуживают трафик: {0}"
+  ],
+  "在服": [
+    "Serving",
+    "В работе"
+  ],
+  "无健康服务": [
+    "No healthy services",
+    "Нет исправных служб"
+  ],
+  "未确认在服": [
+    "Service unconfirmed",
+    "Работа не подтверждена"
+  ],
+  "切换节点": [
+    "Switch node",
+    "Сменить узел"
+  ],
+  "批量任务": [
+    "Batch tasks",
+    "Задачи группы"
+  ],
+  "成功 {0} / {1}": [
+    "Succeeded {0} / {1}",
+    "Успешно {0} / {1}"
+  ],
+  "进度更新失败，正在重试。": [
+    "Could not refresh progress. Retrying…",
+    "Не удалось обновить ход выполнения. Повторяем…"
   ]
 }

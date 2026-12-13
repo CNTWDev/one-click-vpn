@@ -19,37 +19,80 @@ struct MenuBarView:View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The location list is open in place of the portrait, so a location is picked without opening the window.
     @State private var picking=false
+    @State private var preferences=false
     @AppStorage(MenuBarLabel.preferenceKey) private var menuBarSpeed=false
     @State private var openAtLogin=SMAppService.mainApp.status == .enabled
     @State private var checking=false
     var body:some View {
-        let on=model.connected && model.since != nil
         VStack(alignment:.leading,spacing:0) {
             HStack(spacing:8) {
                 PixelMark(size:16)
                 Wordmark(size:14)
                 Spacer()
+                if model.signedIn {
+                    Button {
+                        picking=false
+                        preferences.toggle()
+                    } label:{
+                        Image(systemName:preferences ? "xmark":"gearshape")
+                            .font(.system(size:15,weight:.medium)).frame(width:30,height:30)
+                            .contentShape(Rectangle())
+                    }.buttonStyle(.plain).foregroundStyle(VeilbirdStyle.secondary)
+                    .help(L10n.text(preferences ? "close":"quick_preferences"))
+                    .accessibilityLabel(L10n.text(preferences ? "close":"quick_preferences"))
+                }
             }.padding(.horizontal,4)
             if model.signedIn {
-                // The connect page in small: the state with its seal, one slot for time and rates or a message, one action.
-                VStack(alignment:.leading,spacing:8) {
-                    SectionRow(key:"section_portrait",step:model.onboarded ? nil:StepMarks.count)
+                if preferences {
+                    preferencesPanel
+                } else {
+                    connectionPanel
+                }
+            } else {
+                Text(L10n.text("sign_in_tagline")).font(.system(size:12)).foregroundStyle(VeilbirdStyle.secondary).padding(.vertical,16).padding(.horizontal,4)
+            }
+            Rectangle().fill(VeilbirdStyle.hairline).frame(height:0.5).padding(.horizontal,4)
+            HStack(spacing:4) {
+                menuItem(L10n.text("open_app"),shortcut:"⌘O") {openMain()}.keyboardShortcut("o")
+                Button {NSApp.terminate(nil)} label:{
+                    Image(systemName:"power").frame(width:32,height:30).contentShape(Rectangle())
+                }.buttonStyle(RowButton()).keyboardShortcut("q")
+                .help(L10n.text("quit_app")+" ⌘Q").accessibilityLabel(L10n.text("quit_app"))
+            }.padding(.top,6)
+        }.padding(.horizontal,12).padding(.top,10).padding(.bottom,8).frame(width:320)
+        .background(VeilbirdStyle.ground).foregroundStyle(VeilbirdStyle.text).preferredColorScheme(.dark)
+        .environment(\.locale, L10n.locale).id(appearance).task {try? await model.loadAccount()}
+        .onExitCommand {if picking {setPicking(false)} else if preferences {preferences=false}}
+        .onAppear {model.showing(true)}
+        .onDisappear {picking=false;preferences=false;model.showing(false)}
+    }
+
+    private var preferencesPanel:some View {
+        let figures=UsageFigures(model.account)
+        return VStack(alignment:.leading,spacing:14) {
+            Text(L10n.text("quick_preferences")).font(.headline)
+            quickSettings
+            HStack(spacing:12) {
+                cell(figures.trafficTitle,figures.traffic,figures.trafficTint,figures.trafficTitleTint)
+                cell(figures.untilTitle,figures.until,figures.untilTint,figures.untilTitleTint)
+            }
+            menuItem(L10n.text("check_for_updates"),shortcut:updateValue) {checkUpdate()}
+        }.padding(.horizontal,4).padding(.vertical,16).frame(minHeight:310)
+    }
+
+    private var connectionPanel:some View {
+        let on=model.ringState == .connected
+        return VStack(alignment:.leading,spacing:0) {
+                VStack(spacing:12) {
                     menuPortrait(on)
-                    // The state (or the cause of a failure) and two lines held for its detail: one height in every state.
-                    VStack(alignment:.leading,spacing:3) {
-                        Text(model.stateTitle).font(.system(size:20,weight:.light))
-                            .foregroundStyle(model.ringState == .failed ? VeilbirdStyle.fair:(on ? VeilbirdStyle.accent:VeilbirdStyle.text)).lineLimit(1)
-                        Text(model.stateDetail).font(.system(size:11)).foregroundStyle(VeilbirdStyle.secondary).lineLimit(2,reservesSpace:true)
-                            .frame(maxWidth:.infinity,alignment:.leading)
-                    }.padding(.horizontal,4).animation(.easeInOut(duration:0.2),value:model.ringState)
+                    statusLine
                     HStack(spacing:8) {
                         Button {act(model.trouble?.primaryDo)} label:{
                             HStack(spacing:8) {
-                                if on {BreathingDot(on:true)}
                                 Text(model.actionLabel).font(.system(size:13,weight:.semibold)).lineLimit(1)
                             }.padding(.horizontal,14).frame(maxWidth:.infinity).frame(height:40).contentShape(Rectangle())
                             .foregroundStyle(on ? VeilbirdStyle.text:VeilbirdStyle.onAccent)
-                            .background(on ? VeilbirdStyle.raised:VeilbirdStyle.accent,in:RoundedRectangle(cornerRadius:VeilbirdStyle.radius))
+                            .background(VeilbirdStyle.actionFill(on),in:RoundedRectangle(cornerRadius:VeilbirdStyle.radius))
                         }.buttonStyle(.plain)
                         .accessibilityLabel(model.ringState == .failed ? model.actionLabel:L10n.text(model.connected ? (model.since == nil ? "cancel":"disconnect_action"):"connect_action"))
                         if let trouble=model.trouble,let second=trouble.secondary {
@@ -82,28 +125,34 @@ struct MenuBarView:View {
                     }.padding(.horizontal,12).frame(height:52)
                 }.buttonStyle(RowButton()).cardOutline(VeilbirdStyle.radius).clipShape(RoundedRectangle(cornerRadius:VeilbirdStyle.radius))
                 .accessibilityAddTraits(picking ? .isSelected:[]).accessibilityHint(L10n.text("tap_to_change"))
-                quickSettings.padding(.top,8)
-                let figures=UsageFigures(model.account)
-                HStack(alignment:.top,spacing:12) {
-                    cell(figures.trafficTitle,figures.traffic,figures.trafficTint,figures.trafficTitleTint)
-                    cell(figures.untilTitle,figures.until,figures.untilTint,figures.untilTitleTint)
-                }.padding(.horizontal,6).padding(.vertical,12)
-            } else {
-                Text(L10n.text("sign_in_tagline")).font(.system(size:12)).foregroundStyle(VeilbirdStyle.secondary).padding(.vertical,16).padding(.horizontal,4)
+                if let reminder=AccountAccess(model.account).line {
+                    Text(reminder).font(.caption).foregroundStyle(VeilbirdStyle.fair).padding(.top,8)
+                }
+        }.padding(.bottom,12)
+    }
+
+    private var statusLine:some View {
+        let state=model.ringState
+        return VStack(spacing:4) {
+            HStack(spacing:8) {
+                if state == .connected {
+                    Circle().fill(VeilbirdStyle.connected).frame(width:7,height:7)
+                } else if state == .connecting || state == .switching || state == .reconnecting {
+                    ProgressView().controlSize(.small)
+                }
+                Text(model.stateTitle).font(.system(size:15,weight:.medium))
+                    .foregroundStyle(state == .failed ? VeilbirdStyle.fair:VeilbirdStyle.text)
+                if state == .connected,let date=model.since {
+                    Text(date,style:.timer).monospacedDigit().font(.system(size:13))
+                        .foregroundStyle(VeilbirdStyle.secondary).fixedSize()
+                }
             }
-            Rectangle().fill(VeilbirdStyle.hairline).frame(height:0.5).padding(.horizontal,4)
-            VStack(spacing:0) {
-                menuItem(L10n.text("open_app"),shortcut:"⌘O") {openMain()}.keyboardShortcut("o")
-                if model.signedIn {menuItem(L10n.text("check_for_updates"),shortcut:updateValue) {checkUpdate()}}
-                menuItem(L10n.text("quit_app"),shortcut:"⌘Q") {NSApp.terminate(nil)}.keyboardShortcut("q")
-            }.padding(.top,6)
-        }.padding(.horizontal,12).padding(.top,14).padding(.bottom,8).frame(width:320)
-        .background(VeilbirdStyle.ground).foregroundStyle(VeilbirdStyle.text).preferredColorScheme(.dark)
-        .environment(\.locale, L10n.locale).id(appearance).task {try? await model.loadAccount()}
-        .task {if model.visitorIP == nil && !model.connected {model.visitorIP=try? await model.api().visitorAddress()}}
-        .onExitCommand {if picking {setPicking(false)}}
-        .onAppear {model.showing(true)}
-        .onDisappear {picking=false;model.showing(false)}
+            if state == .failed || state == .waiting || state == .reconnecting || (state == .idle && model.update?.mandatory == true) {
+                Text(model.stateDetail).font(.caption).foregroundStyle(VeilbirdStyle.secondary).multilineTextAlignment(.center)
+            } else if state == .connected,let warning=Guidance.bypass(model.bypass) {
+                Text(warning).font(.caption).foregroundStyle(VeilbirdStyle.fair)
+            }
+        }.frame(maxWidth:.infinity)
     }
     private func setPicking(_ open:Bool) {
         withAnimation(reduceMotion ? nil:.easeInOut(duration:0.2)) {picking=open}
@@ -183,24 +232,26 @@ struct MenuBarView:View {
             if model.extensionGuide {openMain()}
         }
     }
-    /// The settings people change most, as four tiles, so the window need not open: smart routing (connected, the
-    /// VPN moves to the new mode at once), kill switch (likewise), open at login and the speed in the menu bar.
     private var quickSettings:some View {
-        Grid(horizontalSpacing:8,verticalSpacing:8) {
-            GridRow {
-                QuickTile(icon:"arrow.triangle.branch",title:L10n.text("quick_smart_routing"),on:model.routing == "smart") {
-                    model.routing=model.routing == "smart" ? "global":"smart";applyNow()
-                }
-                QuickTile(icon:"lock.shield",title:L10n.text("kill_switch"),on:model.killSwitch) {model.killSwitch.toggle();applyNow()}
+        VStack(spacing:0) {
+            setting("quick_smart_routing","arrow.triangle.branch",model.routing == "smart") {value in
+                model.routing=value ? "smart":"global";applyNow()
             }
-            GridRow {
-                QuickTile(icon:"power",title:L10n.text("quick_open_at_login"),on:openAtLogin) {
-                    let value = !openAtLogin
-                    do {if value {try SMAppService.mainApp.register()} else {try SMAppService.mainApp.unregister()};openAtLogin=value} catch {model.message=error.localizedDescription}
-                }
-                QuickTile(icon:"speedometer",title:L10n.text("quick_menu_bar_speed"),on:menuBarSpeed) {menuBarSpeed.toggle()}
+            setting("kill_switch","lock.shield",model.killSwitch) {value in model.killSwitch=value;applyNow()}
+            setting("quick_open_at_login","power",openAtLogin) {value in
+                do {if value {try SMAppService.mainApp.register()} else {try SMAppService.mainApp.unregister()};openAtLogin=value} catch {model.message=error.localizedDescription}
             }
-        }
+            setting("quick_menu_bar_speed","speedometer",menuBarSpeed) {menuBarSpeed=$0}
+        }.padding(.horizontal,12).background(VeilbirdStyle.surface,in:RoundedRectangle(cornerRadius:VeilbirdStyle.radius))
+    }
+    private func setting(_ key:String,_ symbol:String,_ value:Bool,change:@escaping (Bool)->Void)->some View {
+        Toggle(isOn:Binding(get:{value},set:change)) {
+            HStack(spacing:8) {
+                Image(systemName:symbol).font(.system(size:13)).foregroundStyle(VeilbirdStyle.secondary)
+                    .frame(width:16).accessibilityHidden(true)
+                Text(L10n.text(key)).font(.system(size:13)).frame(maxWidth:.infinity,alignment:.leading)
+            }
+        }.toggleStyle(.switch).controlSize(.small).tint(VeilbirdStyle.accent).frame(minHeight:38)
     }
     /// A tunnel that is up takes a changed routing or kill switch at once, by connecting again.
     private func applyNow() {
@@ -222,10 +273,26 @@ struct MenuBarView:View {
         Task {await model.checkForUpdate();checking=false}
     }
     /// The home portrait in small: the sphere is the switch, and its ring draws the state once hidden.
+    // Static decoration sits behind live routes and never intercepts a tap.
+    private var portraitBackground:some View {
+        let accent=VeilbirdStyle.accent
+        let ground=VeilbirdStyle.ground
+        return ZStack {
+            RadialGradient(colors:[accent.opacity(0.21),accent.opacity(0)],center:.center,startRadius:40,endRadius:128)
+                .frame(width:256,height:256).scaleEffect(x:1.08,y:0.72).offset(x:-12,y:-10)
+            Ellipse().stroke(accent.opacity(0.22),lineWidth:0.7).frame(width:240,height:56).rotationEffect(.degrees(-17))
+            Ellipse().stroke(accent.opacity(0.16),style:StrokeStyle(lineWidth:0.8,dash:[1,2]))
+                .frame(width:286,height:78).rotationEffect(.degrees(-17))
+            Circle().fill(ground).frame(width:136,height:136)
+                .overlay(Circle().fill(RadialGradient(colors:[accent.opacity(0.32),accent.opacity(0)],center:UnitPoint(x:0.28,y:0),startRadius:0,endRadius:106)))
+                .overlay(Circle().stroke(LinearGradient(colors:[VeilbirdStyle.light.opacity(0.54),Color.clear],startPoint:.topLeading,endPoint:.center),lineWidth:0.8))
+        }.frame(height:136).allowsHitTesting(false).accessibilityHidden(true)
+    }
     private func menuPortrait(_ on:Bool)->some View {
-        Button {toggle()} label:{
-            LivePortrait(state:model.ringState,since:on ? model.since:nil,small:true).frame(maxWidth:.infinity).frame(height:150).contentShape(Circle())
-        }.buttonStyle(.plain).accessibilityLabel(L10n.text(model.connected ? "disconnect_action":"connect_action"))
+        Button {act(model.trouble?.primaryDo)} label:{
+            LivePortrait(state:model.ringState,since:on ? model.since:nil,small:true).frame(maxWidth:.infinity).frame(height:136)
+                .background {portraitBackground.opacity(on ? 1:0.52)}.contentShape(Circle())
+        }.buttonStyle(.plain).accessibilityLabel(model.actionLabel)
     }
     /// What a failure's button does here; a page of the app (devices, account, locations) opens the window.
     private func act(_ what:String?) {
@@ -241,24 +308,6 @@ struct MenuBarView:View {
         }
     }
     private func openMain() {DockPresence.show(true);openWindow(id:"main");NSApp.activate(ignoringOtherApps:true)}
-}
-/// One quick setting: a filled tile, its icon lit in the accent while the setting is on. No outline; the label may
-/// take two lines, the tile's height never changes.
-private struct QuickTile:View {
-    let icon:String,title:String,on:Bool,action:()->Void
-    var body:some View {
-        Button(action:action) {
-            HStack(spacing:10) {
-                Image(systemName:icon).font(.system(size:12,weight:.semibold))
-                    .foregroundStyle(on ? VeilbirdStyle.onAccent:VeilbirdStyle.secondary)
-                    .frame(width:28,height:28).background(on ? VeilbirdStyle.accent:VeilbirdStyle.selected,in:Circle())
-                Text(title).font(.system(size:12,weight:.medium)).lineLimit(2).minimumScaleFactor(0.85).multilineTextAlignment(.leading)
-                Spacer(minLength:0)
-            }.padding(.horizontal,10).frame(maxWidth:.infinity).frame(height:52).contentShape(Rectangle())
-            .animation(.easeInOut(duration:0.15),value:on)
-        }.buttonStyle(RowButton()).background(VeilbirdStyle.surface).clipShape(RoundedRectangle(cornerRadius:VeilbirdStyle.radius))
-        .accessibilityLabel(title).accessibilityValue(L10n.text(on ? "on_state":"off_state"))
-    }
 }
 /// The menu bar icon. With "Show speed in menu bar" on and the tunnel up, upload and download rates sit beside
 /// it on two short lines. A menu bar label can only hold an image and a title, so the two lines are drawn into a

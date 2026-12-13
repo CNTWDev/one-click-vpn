@@ -45,7 +45,7 @@
   <data name="activity_traffic" xml:space="preserve"><value>流量</value></data>
   <data name="add_program" xml:space="preserve"><value>添加程序…</value></data>
   <data name="advanced" xml:space="preserve"><value>高级功能</value></data>
-  <data name="advanced_detail" xml:space="preserve"><value>收藏位置、给位置锁定协议、连接检查里显示协议名</value></data>
+  <data name="advanced_detail" xml:space="preserve"><value>为位置锁定协议，在连接检查里显示协议名</value></data>
   <data name="all_locations" xml:space="preserve"><value>全部节点</value></data>
   <data name="all_locations_count" xml:space="preserve"><value>全部 {0} 个位置</value></data>
   <data name="allow_system_extension" xml:space="preserve"><value>macOS 需要你允许 TrackNothing 的网络扩展才能连接。点「打开系统设置」，在「通用 › 登录项与扩展 › 网络扩展」（macOS 14 及更早：「隐私与安全性」）里打开 TrackNothing，允许后会自动连接。</value></data>
@@ -212,10 +212,10 @@
   <data name="error_session_title" xml:space="preserve"><value>登录已过期</value></data>
   <data name="error_update_detail" xml:space="preserve"><value>这个版本已停止支持，更新后就能继续连接。</value></data>
   <data name="error_update_title" xml:space="preserve"><value>需要更新</value></data>
-  <data name="exposed_detail" xml:space="preserve"><value>任何网站此刻都能看到上面这些</value></data>
-  <data name="exposed_ip" xml:space="preserve"><value>网站能看到你的真实 IP：{0}</value></data>
-  <data name="exposed_plain" xml:space="preserve"><value>网站能看到你的真实 IP</value></data>
-  <data name="exposed_status" xml:space="preserve"><value>未隐身</value></data>
+  <data name="exposed_detail" xml:space="preserve"><value>当前未连接 VPN</value></data>
+  <data name="exposed_ip" xml:space="preserve"><value>当前公网 IP · {0}</value></data>
+  <data name="exposed_plain" xml:space="preserve"><value>当前未连接 VPN</value></data>
+  <data name="exposed_status" xml:space="preserve"><value>未连接</value></data>
   <data name="extension_guide_continue" xml:space="preserve"><value>继续</value></data>
   <data name="extension_guide_detail" xml:space="preserve"><value>TrackNothing 用 macOS 的网络扩展建立加密连接，第一次要你亲手打开开关。
 
@@ -224,6 +224,7 @@
 macOS 同时会弹出一个提示框，点里面的「好」只是关掉它，并不会开启。</value></data>
   <data name="extension_guide_title" xml:space="preserve"><value>先打开网络扩展</value></data>
   <data name="favorite_add" xml:space="preserve"><value>加入收藏</value></data>
+  <data name="favorite_hint" xml:space="preserve"><value>长按位置可添加或取消收藏</value></data>
   <data name="favorite_remove" xml:space="preserve"><value>取消收藏</value></data>
   <data name="favorites" xml:space="preserve"><value>收藏</value></data>
   <data name="file_device" xml:space="preserve"><value>设备</value></data>
@@ -241,7 +242,7 @@ macOS 同时会弹出一个提示框，点里面的「好」只是关掉它，�
   <data name="globe_show_me_detail" xml:space="preserve"><value>首页地球会标出你所在的城市（根据 IP 或时区估算），只保存在这台设备上。经常截图分享的话可以关掉。</value></data>
   <data name="got_it" xml:space="preserve"><value>知道了</value></data>
   <data name="hide_password" xml:space="preserve"><value>隐藏密码</value></data>
-  <data name="hiding_status" xml:space="preserve"><value>正在隐身</value></data>
+  <data name="hiding_status" xml:space="preserve"><value>正在连接</value></data>
   <data name="hold_to_reveal" xml:space="preserve"><value>按住查看</value></data>
   <data name="hop_note" xml:space="preserve"><value>Hysteria2 每 20–40 秒换一次端口</value></data>
   <data name="incorrect_email_or_password" xml:space="preserve"><value>邮箱或密码不正确。</value></data>
@@ -255,6 +256,7 @@ macOS 同时会弹出一个提示框，点里面的「好」只是关掉它，�
   <data name="language_system" xml:space="preserve"><value>跟随系统</value></data>
   <data name="last_30_days" xml:space="preserve"><value>近 30 天</value></data>
   <data name="last_active" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="last_location" xml:space="preserve"><value>最近连接</value></data>
   <data name="latency_ms" xml:space="preserve"><value>{0} ms</value></data>
   <data name="line_down" xml:space="preserve"><value>不通</value></data>
   <data name="line_in_use" xml:space="preserve"><value>在用</value></data>
@@ -267,6 +269,7 @@ macOS 同时会弹出一个提示框，点里面的「好」只是关掉它，�
   <data name="lines_only" xml:space="preserve"><value>只有 {0} 能用</value></data>
   <data name="location" xml:space="preserve"><value>连接位置</value></data>
   <data name="location_retrying" xml:space="preserve"><value>该位置无响应，正在重试 · 可换位置</value></data>
+  <data name="location_switch_title" xml:space="preserve"><value>切换线路中</value></data>
   <data name="location_unavailable_select_another" xml:space="preserve"><value>节点不可用，请重新选择</value></data>
   <data name="locations" xml:space="preserve"><value>节点</value></data>
   <data name="logs_detail" xml:space="preserve"><value>只记录连接过程，不含地址、密钥和访问记录。保留 7 天，最多 512 KB。</value></data>
@@ -362,6 +365,7 @@ macOS 同时会弹出一个提示框，点里面的「好」只是关掉它，�
   <data name="quick_menu_bar_speed" xml:space="preserve"><value>菜单栏网速</value></data>
   <data name="quick_open_at_login" xml:space="preserve"><value>登录时启动</value></data>
   <data name="quick_per_app" xml:space="preserve"><value>按应用分流</value></data>
+  <data name="quick_preferences" xml:space="preserve"><value>快捷设置</value></data>
   <data name="quick_smart_routing" xml:space="preserve"><value>智能分流</value></data>
   <data name="quit_app" xml:space="preserve"><value>退出</value></data>
   <data name="quota_exhausted_hint" xml:space="preserve"><value>流量已用完，请联系管理员增加流量。</value></data>
@@ -409,9 +413,9 @@ macOS 同时会弹出一个提示框，点里面的「好」只是关掉它，�
   <data name="route_unknown" xml:space="preserve"><value>位置不明</value></data>
   <data name="route_via" xml:space="preserve"><value>途经 {0}</value></data>
   <data name="routing_global" xml:space="preserve"><value>全局</value></data>
-  <data name="routing_global_detail" xml:space="preserve"><value>全部流量经过 TrackNothing</value></data>
+  <data name="routing_global_detail" xml:space="preserve"><value>默认通过 VPN，局域网及例外规则除外</value></data>
   <data name="routing_smart" xml:space="preserve"><value>智能分流</value></data>
-  <data name="routing_smart_detail" xml:space="preserve"><value>国内网站直连，其余经过 TrackNothing</value></data>
+  <data name="routing_smart_detail" xml:space="preserve"><value>局域网和中国大陆流量默认直连，其他流量通过 VPN</value></data>
   <data name="routing_tile" xml:space="preserve"><value>智能分流</value></data>
   <data name="rule_added" xml:space="preserve"><value>已添加规则：{0} {1}，已生效</value></data>
   <data name="rule_added_later" xml:space="preserve"><value>已添加规则：{0} {1}，下次连接时生效</value></data>
@@ -432,9 +436,9 @@ macOS 同时会弹出一个提示框，点里面的「好」只是关掉它，�
   <data name="rules_title" xml:space="preserve"><value>分流规则</value></data>
   <data name="running_apps" xml:space="preserve"><value>正在运行的应用</value></data>
   <data name="running_in_tray" xml:space="preserve"><value>TrackNothing 仍在托盘运行，点击图标即可切换。</value></data>
-  <data name="seal_action" xml:space="preserve"><value>开始隐身</value></data>
-  <data name="sealed_status" xml:space="preserve"><value>隐身中</value></data>
-  <data name="sealing_detail" xml:space="preserve"><value>正在隐身…</value></data>
+  <data name="seal_action" xml:space="preserve"><value>连接 VPN</value></data>
+  <data name="sealed_status" xml:space="preserve"><value>VPN 已连接</value></data>
+  <data name="sealing_detail" xml:space="preserve"><value>正在连接…</value></data>
   <data name="search_apps" xml:space="preserve"><value>搜索应用</value></data>
   <data name="search_locations_or_regions" xml:space="preserve"><value>搜索节点或地区</value></data>
   <data name="section_account" xml:space="preserve"><value>§04 持有人</value></data>
@@ -445,7 +449,7 @@ macOS 同时会弹出一个提示框，点里面的「好」只是关掉它，�
   <data name="section_sign_in" xml:space="preserve"><value>§00 身份验证</value></data>
   <data name="section_status" xml:space="preserve"><value>§01 状态</value></data>
   <data name="secure_storage_is_unavailable_unlock_your_device_and_try" xml:space="preserve"><value>无法访问安全存储，请解锁设备后重试。</value></data>
-  <data name="seen_as" xml:space="preserve"><value>网站只能看到{0}</value></data>
+  <data name="seen_as" xml:space="preserve"><value>VPN 出口 · {0}</value></data>
   <data name="select_an_available_location_for_you" xml:space="preserve"><value>选延迟最低的节点，连不上自动换</value></data>
   <data name="selected_state" xml:space="preserve"><value>已选中</value></data>
   <data name="send_check_action" xml:space="preserve"><value>发送诊断</value></data>
@@ -487,7 +491,7 @@ macOS 同时会弹出一个提示框，点里面的「好」只是关掉它，�
   <data name="tap_ring_to_connect" xml:space="preserve"><value>轻触圆环，一键连接</value></data>
   <data name="tap_to_change" xml:space="preserve"><value>点击更换节点</value></data>
   <data name="tap_to_check" xml:space="preserve"><value>轻点体检</value></data>
-  <data name="tap_to_hide" xml:space="preserve"><value>轻触开始隐身</value></data>
+  <data name="tap_to_hide" xml:space="preserve"><value>轻触连接 VPN</value></data>
   <data name="tap_to_retry" xml:space="preserve"><value>轻触重试</value></data>
   <data name="test_after_disconnecting" xml:space="preserve"><value>连接中无法测速，显示的是上次结果。</value></data>
   <data name="the_simulator_is_for_ui_testing_only_test_the" xml:space="preserve"><value>模拟器仅用于界面测试，请使用已签名的真机版本测试 VPN。</value></data>
@@ -508,7 +512,7 @@ macOS 同时会弹出一个提示框，点里面的「好」只是关掉它，�
   <data name="trail_copied" xml:space="preserve"><value>已复制</value></data>
   <data name="trail_copy" xml:space="preserve"><value>复制图片</value></data>
   <data name="trail_empty" xml:space="preserve"><value>连接之后，这里会画出你从哪些城市出门</value></data>
-  <data name="trail_hidden" xml:space="preserve"><value>本机隐身</value></data>
+  <data name="trail_hidden" xml:space="preserve"><value>VPN 已连接</value></data>
   <data name="trail_hours" xml:space="preserve"><value>{0} 小时</value></data>
   <data name="trail_make_poster" xml:space="preserve"><value>生成海报</value></data>
   <data name="trail_poster_slogan" xml:space="preserve"><value>真实位置：不告诉你</value></data>
@@ -525,7 +529,7 @@ macOS 同时会弹出一个提示框，点里面的「好」只是关掉它，�
   <data name="unable_to_connect_check_your_network_and_try_again" xml:space="preserve"><value>暂时无法连接，请检查网络后重试。</value></data>
   <data name="unable_to_reach_the_service_check_your_network_and" xml:space="preserve"><value>暂时无法连接服务，请检查网络后重试。</value></data>
   <data name="unable_to_reach_the_service_check_your_network_or" xml:space="preserve"><value>暂时无法连接服务，请检查网络或联系管理员。</value></data>
-  <data name="unseal_action" xml:space="preserve"><value>停止隐身</value></data>
+  <data name="unseal_action" xml:space="preserve"><value>断开 VPN</value></data>
   <data name="up_to_date" xml:space="preserve"><value>已是最新</value></data>
   <data name="update_action" xml:space="preserve"><value>升级</value></data>
   <data name="update_allow_installs" xml:space="preserve"><value>请允许 TrackNothing 安装更新，然后返回再点一次“立即更新”。</value></data>
@@ -587,7 +591,8 @@ macOS 同时会弹出一个提示框，点里面的「好」只是关掉它，�
   <data name="waiting_for_network" xml:space="preserve"><value>等待网络恢复…</value></data>
   <data name="waiting_title" xml:space="preserve"><value>等待网络</value></data>
   <data name="whats_new" xml:space="preserve"><value>本版更新</value></data>
-  <data name="whats_new_notes" xml:space="preserve"><value>Mac：修复在没有 IPv6 的网络里（很多家用和办公 Wi‑Fi）开着 VPN 时，微信发图片一直转圈、几分钟才发出去：这种网络里隧道不再接管 IPv6，微信直接走 IPv4</value></data>
+  <data name="whats_new_notes" xml:space="preserve"><value>精简 Mac 菜单栏和 Windows 托盘，点齿轮即可打开快捷设置。
+更清楚地显示 VPN 连接状态。Android 现在单独显示线路切换，长按位置即可收藏，最近连接的位置更容易找到。</value></data>
   <data name="whats_new_title" xml:space="preserve"><value>{0} 更新内容</value></data>
   <data name="where_would_you_like_to_connect" xml:space="preserve"><value>你想从哪里连接？</value></data>
   <data name="why_ai" xml:space="preserve"><value>AI 服务</value></data>
@@ -611,7 +616,7 @@ macOS 同时会弹出一个提示框，点里面的「好」只是关掉它，�
   <data name="widget_globe" xml:space="preserve"><value>TrackNothing 地球</value></data>
   <data name="widget_in_use" xml:space="preserve"><value>正在使用</value></data>
   <data name="widget_lines" xml:space="preserve"><value>{0} 条线路</value></data>
-  <data name="widget_mac_description" xml:space="preserve"><value>一眼看到有没有隐身、从哪座城市出门；按钮直接连接、断开、换地点、切模式，不用打开应用</value></data>
+  <data name="widget_mac_description" xml:space="preserve"><value>查看 VPN 状态和出口位置，直接连接、断开、换地点或切换模式</value></data>
   <data name="widget_mac_place_description" xml:space="preserve"><value>选一个地点，点一下就连过去；放几个就是几个快捷入口</value></data>
   <data name="widget_mac_place_name" xml:space="preserve"><value>常用地点</value></data>
   <data name="widget_strip" xml:space="preserve"><value>TrackNothing 状态</value></data>

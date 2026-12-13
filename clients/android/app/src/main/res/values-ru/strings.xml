@@ -43,7 +43,7 @@
   <string name="activity_traffic">Трафик</string>
   <string name="add_program">Добавить программу…</string>
   <string name="advanced">Расширенные функции</string>
-  <string name="advanced_detail">Избранные локации, один протокол для локации, названия протоколов в проверке соединения</string>
+  <string name="advanced_detail">Выбор протокола для локации и названия протоколов при проверке связи</string>
   <string name="all_locations">Все локации</string>
   <string name="all_locations_count">Все локации: %1$s</string>
   <string name="allow_system_extension">macOS должна разрешить сетевое расширение TrackNothing, иначе подключиться нельзя. Нажмите «Открыть Системные настройки» и включите TrackNothing в разделе «Основные › Объекты входа и расширения › Сетевые расширения» (macOS 14 и раньше: «Конфиденциальность и безопасность»). Подключение начнётся сразу после разрешения.</string>
@@ -210,14 +210,15 @@
   <string name="error_session_title">Сеанс истёк</string>
   <string name="error_update_detail">Эта версия больше не поддерживается. Обновите приложение.</string>
   <string name="error_update_title">Нужно обновление</string>
-  <string name="exposed_detail">Любой сайт сейчас видит всё это</string>
-  <string name="exposed_ip">Сайты видят ваш настоящий IP: %1$s</string>
-  <string name="exposed_plain">Сайты видят ваш настоящий IP</string>
-  <string name="exposed_status">Видно</string>
+  <string name="exposed_detail">VPN отключён</string>
+  <string name="exposed_ip">Внешний IP · %1$s</string>
+  <string name="exposed_plain">VPN отключён</string>
+  <string name="exposed_status">Нет связи</string>
   <string name="extension_guide_continue">Продолжить</string>
   <string name="extension_guide_detail">TrackNothing создаёт зашифрованное соединение через сетевое расширение macOS; в первый раз его нужно включить вручную.\n\n«Продолжить» откроет Системные настройки: включите TrackNothing в разделе «Основные › Объекты входа и расширения › Сетевые расширения», и подключение начнётся сразу.\n\nmacOS также покажет окно; кнопка OK в нём только закрывает его и ничего не включает.</string>
   <string name="extension_guide_title">Включите сетевое расширение</string>
   <string name="favorite_add">В избранное</string>
+  <string name="favorite_hint">Удерживайте локацию, чтобы добавить в избранное или убрать из него</string>
   <string name="favorite_remove">Убрать из избранного</string>
   <string name="favorites">Избранное</string>
   <string name="file_device">Устройство</string>
@@ -235,7 +236,7 @@
   <string name="globe_show_me_detail">Глобус на главной отмечает ваш город (по адресу или часовому поясу). Это хранится только на устройстве. Выключите, если делитесь скриншотами.</string>
   <string name="got_it">Понятно</string>
   <string name="hide_password">Скрыть пароль</string>
-  <string name="hiding_status">Скрываем</string>
+  <string name="hiding_status">Подключение</string>
   <string name="hold_to_reveal">Удерживайте, чтобы увидеть</string>
   <string name="hop_note">Hysteria2 меняет порт каждые 20–40 с</string>
   <string name="incorrect_email_or_password">Неверная почта или пароль.</string>
@@ -249,6 +250,7 @@
   <string name="language_system">Как в системе</string>
   <string name="last_30_days">За 30 дней</string>
   <string name="last_active">%1$s · %2$s</string>
+  <string name="last_location">Недавнее подключение</string>
   <string name="latency_ms">%1$s мс</string>
   <string name="line_down">Нет ответа</string>
   <string name="line_in_use">Сейчас</string>
@@ -261,6 +263,7 @@
   <string name="lines_only">Работает только %1$s</string>
   <string name="location">Локация</string>
   <string name="location_retrying">Локация не отвечает. Повтор · можно сменить</string>
+  <string name="location_switch_title">Смена маршрута</string>
   <string name="location_unavailable_select_another">Локация недоступна. Выберите другую.</string>
   <string name="locations">Локации</string>
   <string name="logs_detail">Только шаги подключения: без адресов, ключей и посещённых сайтов. Хранится 7 дней, до 512 КБ.</string>
@@ -356,6 +359,7 @@
   <string name="quick_menu_bar_speed">Скорость в меню</string>
   <string name="quick_open_at_login">Автозапуск</string>
   <string name="quick_per_app">По приложениям</string>
+  <string name="quick_preferences">Быстрые настройки</string>
   <string name="quick_smart_routing">Умный режим</string>
   <string name="quit_app">Выйти</string>
   <string name="quota_exhausted_hint">Трафик закончился. Обратитесь к администратору, чтобы добавить трафик.</string>
@@ -403,9 +407,9 @@
   <string name="route_unknown">Место неизвестно</string>
   <string name="route_via">Через %1$s</string>
   <string name="routing_global">Глобальная</string>
-  <string name="routing_global_detail">Весь трафик через TrackNothing</string>
+  <string name="routing_global_detail">VPN по умолчанию, кроме локальной сети и исключений</string>
   <string name="routing_smart">Умная</string>
-  <string name="routing_smart_detail">Сайты материкового Китая напрямую, остальное через TrackNothing</string>
+  <string name="routing_smart_detail">Локальные сети и материковый Китай по умолчанию напрямую, остальное через VPN.</string>
   <string name="routing_tile">Умный режим</string>
   <string name="rule_added">Правило добавлено: %1$s — %2$s, уже действует</string>
   <string name="rule_added_later">Правило добавлено: %1$s — %2$s, со следующего подключения</string>
@@ -427,8 +431,8 @@
   <string name="running_apps">Запущенные программы</string>
   <string name="running_in_tray">TrackNothing работает в трее. Нажмите на значок, чтобы переключить.</string>
   <string name="seal_action">Подключиться</string>
-  <string name="sealed_status">Скрыто</string>
-  <string name="sealing_detail">Скрываем…</string>
+  <string name="sealed_status">VPN подключён</string>
+  <string name="sealing_detail">Подключение…</string>
   <string name="search_apps">Поиск приложений</string>
   <string name="search_locations_or_regions">Поиск локаций или регионов</string>
   <string name="section_account">§04 Владелец</string>
@@ -439,7 +443,7 @@
   <string name="section_sign_in">§00 Вход</string>
   <string name="section_status">§01 Статус</string>
   <string name="secure_storage_is_unavailable_unlock_your_device_and_try">Защищённое хранилище недоступно. Разблокируйте устройство и повторите.</string>
-  <string name="seen_as">Сайты видят только %1$s</string>
+  <string name="seen_as">Выход VPN · %1$s</string>
   <string name="select_an_available_location_for_you">Самая быстрая локация, при сбое — следующая</string>
   <string name="selected_state">выбрано</string>
   <string name="send_check_action">Отправить</string>
@@ -481,7 +485,7 @@
   <string name="tap_ring_to_connect">Нажмите на кольцо, чтобы подключиться</string>
   <string name="tap_to_change">Нажмите, чтобы сменить</string>
   <string name="tap_to_check">Нажмите для проверки</string>
-  <string name="tap_to_hide">Нажмите, чтобы скрыться</string>
+  <string name="tap_to_hide">Нажмите для подключения</string>
   <string name="tap_to_retry">Нажмите, чтобы повторить</string>
   <string name="test_after_disconnecting">Задержка проверяется без подключения. Показаны последние результаты.</string>
   <string name="the_simulator_is_for_ui_testing_only_test_the">Симулятор предназначен только для интерфейса. Проверяйте VPN на подписанной сборке для устройства.</string>
@@ -502,7 +506,7 @@
   <string name="trail_copied">Скопировано</string>
   <string name="trail_copy">Копировать</string>
   <string name="trail_empty">После подключения здесь появятся города, из которых вы выходили в сеть</string>
-  <string name="trail_hidden">Скрыто здесь</string>
+  <string name="trail_hidden">VPN подключён</string>
   <string name="trail_hours">%1$s ч</string>
   <string name="trail_make_poster">Сделать постер</string>
   <string name="trail_poster_slogan">Где я на самом деле: секрет</string>
@@ -580,7 +584,7 @@
   <string name="waiting_for_network">Ожидание сети…</string>
   <string name="waiting_title">Нет сети</string>
   <string name="whats_new">Что нового</string>
-  <string name="whats_new_notes">Mac: исправлено: в сетях без IPv6 (многие домашние и офисные Wi‑Fi) при подключении фото в WeChat отправлялись по несколько минут; теперь туннель не забирает IPv6 в таких сетях, и WeChat сразу идёт по IPv4</string>
+  <string name="whats_new_notes">Упрощены панели macOS и Windows. Быстрые настройки доступны по значку шестерёнки.\nСтатус VPN стал понятнее. На Android отдельно видна смена маршрута и последняя локация. Удерживайте локацию, чтобы добавить её в избранное.</string>
   <string name="whats_new_title">Что нового в %1$s</string>
   <string name="where_would_you_like_to_connect">Откуда вы хотите подключиться?</string>
   <string name="why_ai">AI-сервис</string>
@@ -604,7 +608,7 @@
   <string name="widget_globe">Глобус TrackNothing</string>
   <string name="widget_in_use">Используется</string>
   <string name="widget_lines">Линий: %1$s</string>
-  <string name="widget_mac_description">Видно, скрыты ли вы и откуда выходите в сеть; кнопки подключают, отключают, меняют место и режим, не открывая приложение</string>
+  <string name="widget_mac_description">Статус VPN и точка выхода, подключение, отключение, смена локации и режима</string>
   <string name="widget_mac_place_description">Выберите место и подключайтесь к нему одним нажатием; добавьте несколько для нескольких ярлыков</string>
   <string name="widget_mac_place_name">Одно место</string>
   <string name="widget_strip">Статус TrackNothing</string>

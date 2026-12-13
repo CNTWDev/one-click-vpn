@@ -94,6 +94,13 @@ test("Portal i18n: system language, persistence, auth, subscription import, sing
     await page.getByRole("heading", { name: "Уже пользуетесь другим приложением?", level: 2 }).waitFor();
     await page.getByRole("heading", { name: "Мои устройства", level: 2 }).waitFor();
     await noChinese();
+    const apps = page.locator(".import-apps button");
+    const localCount = await apps.count();
+    assert.ok(localCount > 1 && localCount < 8);
+    await page.locator(".home-third > button[aria-expanded=false]").click();
+    assert.equal(await apps.count(), 8);
+    await page.locator(".home-third > button[aria-expanded=true]").click();
+    assert.equal(await apps.count(), localCount);
     assert.equal(subscription, null, "the subscription is made on first use, not on sign-in");
     await page.locator(".import-qr").click();
     await page.getByRole("dialog").getByRole("heading", { name: "Отсканируйте телефоном" }).waitFor();

@@ -875,14 +875,14 @@
     "ru": "Глобальная"
   },
   "routing_smart_detail": {
-    "zh": "国内网站直连，其余经过 TrackNothing",
-    "en": "Sites in mainland China go direct, the rest through TrackNothing",
-    "ru": "Сайты материкового Китая напрямую, остальное через TrackNothing"
+    "zh": "局域网和中国大陆流量默认直连，其他流量通过 VPN",
+    "en": "Local networks and mainland China go direct by default. Other traffic uses VPN.",
+    "ru": "Локальные сети и материковый Китай по умолчанию напрямую, остальное через VPN."
   },
   "routing_global_detail": {
-    "zh": "全部流量经过 TrackNothing",
-    "en": "All traffic goes through TrackNothing",
-    "ru": "Весь трафик через TrackNothing"
+    "zh": "默认通过 VPN，局域网及例外规则除外",
+    "en": "VPN by default, except local networks and routing exceptions",
+    "ru": "VPN по умолчанию, кроме локальной сети и исключений"
   },
   "disconnect_before_changing_routing": {
     "zh": "请先断开连接再切换分流方式。",
@@ -1615,34 +1615,34 @@
     "ru": "Трафик"
   },
   "exposed_status": {
-    "zh": "未隐身",
-    "en": "Visible",
-    "ru": "Видно"
+    "zh": "未连接",
+    "en": "Disconnected",
+    "ru": "Нет связи"
   },
   "sealed_status": {
-    "zh": "隐身中",
-    "en": "Hidden",
-    "ru": "Скрыто"
+    "zh": "VPN 已连接",
+    "en": "VPN connected",
+    "ru": "VPN подключён"
   },
   "seal_action": {
-    "zh": "开始隐身",
+    "zh": "连接 VPN",
     "en": "Connect",
     "ru": "Подключиться"
   },
   "unseal_action": {
-    "zh": "停止隐身",
+    "zh": "断开 VPN",
     "en": "Disconnect",
     "ru": "Отключиться"
   },
   "exposed_detail": {
-    "zh": "任何网站此刻都能看到上面这些",
-    "en": "Any site can see all of this right now",
-    "ru": "Любой сайт сейчас видит всё это"
+    "zh": "当前未连接 VPN",
+    "en": "VPN disconnected",
+    "ru": "VPN отключён"
   },
   "sealing_detail": {
-    "zh": "正在隐身…",
-    "en": "Hiding…",
-    "ru": "Скрываем…"
+    "zh": "正在连接…",
+    "en": "Connecting…",
+    "ru": "Подключение…"
   },
   "file_public_ip": {
     "zh": "出口 IP",
@@ -1745,9 +1745,9 @@
     "ru": "Настройки"
   },
   "tap_to_hide": {
-    "zh": "轻触开始隐身",
-    "en": "Tap to hide",
-    "ru": "Нажмите, чтобы скрыться"
+    "zh": "轻触连接 VPN",
+    "en": "Tap to connect",
+    "ru": "Нажмите для подключения"
   },
   "section_portrait": {
     "zh": "§01 你此刻的样子",
@@ -1755,9 +1755,9 @@
     "ru": "§01 Как вас видят сейчас"
   },
   "seen_as": {
-    "zh": "网站只能看到{0}",
-    "en": "Sites only see {0}",
-    "ru": "Сайты видят только {0}"
+    "zh": "VPN 出口 · {0}",
+    "en": "VPN exit · {0}",
+    "ru": "Выход VPN · {0}"
   },
   "onboarding_ready": {
     "zh": "已就绪",
@@ -1810,9 +1810,9 @@
     "ru": "Системные настройки › Основные › Объекты входа и расширения › Сетевые расширения: включите TrackNothing."
   },
   "hiding_status": {
-    "zh": "正在隐身",
-    "en": "Hiding",
-    "ru": "Скрываем"
+    "zh": "正在连接",
+    "en": "Connecting",
+    "ru": "Подключение"
   },
   "phase_route": {
     "zh": "选择线路",
@@ -2165,14 +2165,14 @@
     "ru": "Напоминания об аккаунте"
   },
   "exposed_ip": {
-    "zh": "网站能看到你的真实 IP：{0}",
-    "en": "Sites can see your real IP: {0}",
-    "ru": "Сайты видят ваш настоящий IP: {0}"
+    "zh": "当前公网 IP · {0}",
+    "en": "Public IP · {0}",
+    "ru": "Внешний IP · {0}"
   },
   "exposed_plain": {
-    "zh": "网站能看到你的真实 IP",
-    "en": "Sites can see your real IP",
-    "ru": "Сайты видят ваш настоящий IP"
+    "zh": "当前未连接 VPN",
+    "en": "VPN disconnected",
+    "ru": "VPN отключён"
   },
   "quick_smart_routing": {
     "zh": "智能分流",
@@ -2520,9 +2520,9 @@
     "ru": "Расширенные функции"
   },
   "advanced_detail": {
-    "zh": "收藏位置、给位置锁定协议、连接检查里显示协议名",
-    "en": "Favorite locations, lock a location to one protocol, protocol names in the connection check",
-    "ru": "Избранные локации, один протокол для локации, названия протоколов в проверке соединения"
+    "zh": "为位置锁定协议，在连接检查里显示协议名",
+    "en": "Lock protocols by location and show protocol names in connection checks",
+    "ru": "Выбор протокола для локации и названия протоколов при проверке связи"
   },
   "setting_on": {
     "zh": "开",
@@ -2925,9 +2925,9 @@
     "ru": "Трафик"
   },
   "trail_hidden": {
-    "zh": "本机隐身",
-    "en": "Hidden here",
-    "ru": "Скрыто здесь"
+    "zh": "VPN 已连接",
+    "en": "VPN connected",
+    "ru": "VPN подключён"
   },
   "trail_hours": {
     "zh": "{0} 小时",
@@ -2995,9 +2995,9 @@
     "ru": "Скопировано"
   },
   "widget_mac_description": {
-    "zh": "一眼看到有没有隐身、从哪座城市出门；按钮直接连接、断开、换地点、切模式，不用打开应用",
-    "en": "See whether you're hidden and where you go out from; the buttons connect, disconnect, switch location and mode without opening the app",
-    "ru": "Видно, скрыты ли вы и откуда выходите в сеть; кнопки подключают, отключают, меняют место и режим, не открывая приложение"
+    "zh": "查看 VPN 状态和出口位置，直接连接、断开、换地点或切换模式",
+    "en": "Check VPN status and exit location, connect, disconnect or switch location and mode",
+    "ru": "Статус VPN и точка выхода, подключение, отключение, смена локации и режима"
   },
   "widget_connect_here": {
     "zh": "连到这里",
@@ -3083,5 +3083,25 @@
     "zh": "正在测路径…",
     "en": "Tracing the path…",
     "ru": "Измеряем путь…"
+  },
+  "location_switch_title": {
+    "zh": "切换线路中",
+    "en": "Switching routes",
+    "ru": "Смена маршрута"
+  },
+  "favorite_hint": {
+    "zh": "长按位置可添加或取消收藏",
+    "en": "Hold a location to add or remove a favorite",
+    "ru": "Удерживайте локацию, чтобы добавить в избранное или убрать из него"
+  },
+  "last_location": {
+    "zh": "最近连接",
+    "en": "Last connected",
+    "ru": "Недавнее подключение"
+  },
+  "quick_preferences": {
+    "zh": "快捷设置",
+    "en": "Quick settings",
+    "ru": "Быстрые настройки"
   }
 }

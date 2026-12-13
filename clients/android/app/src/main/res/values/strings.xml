@@ -43,7 +43,7 @@
   <string name="activity_traffic">Traffic</string>
   <string name="add_program">Add a program…</string>
   <string name="advanced">Advanced</string>
-  <string name="advanced_detail">Favorite locations, lock a location to one protocol, protocol names in the connection check</string>
+  <string name="advanced_detail">Lock protocols by location and show protocol names in connection checks</string>
   <string name="all_locations">All locations</string>
   <string name="all_locations_count">All %1$s locations</string>
   <string name="allow_system_extension">macOS needs you to allow the TrackNothing network extension before it can connect. Choose Open System Settings and turn TrackNothing on under General › Login Items &amp; Extensions › Network Extensions (macOS 14 and earlier: Privacy &amp; Security). It connects as soon as you allow it.</string>
@@ -210,14 +210,15 @@
   <string name="error_session_title">Signed out</string>
   <string name="error_update_detail">This version is no longer supported. Update to keep connecting.</string>
   <string name="error_update_title">Update needed</string>
-  <string name="exposed_detail">Any site can see all of this right now</string>
-  <string name="exposed_ip">Sites can see your real IP: %1$s</string>
-  <string name="exposed_plain">Sites can see your real IP</string>
-  <string name="exposed_status">Visible</string>
+  <string name="exposed_detail">VPN disconnected</string>
+  <string name="exposed_ip">Public IP · %1$s</string>
+  <string name="exposed_plain">VPN disconnected</string>
+  <string name="exposed_status">Disconnected</string>
   <string name="extension_guide_continue">Continue</string>
   <string name="extension_guide_detail">TrackNothing makes its encrypted connection through a macOS network extension, and the first time you switch it on yourself.\n\nContinue opens System Settings: turn TrackNothing on under General › Login Items &amp; Extensions › Network Extensions, and it connects right away.\n\nmacOS also shows a prompt; its OK only closes it and does not turn anything on.</string>
   <string name="extension_guide_title">Turn on the network extension</string>
   <string name="favorite_add">Add to favorites</string>
+  <string name="favorite_hint">Hold a location to add or remove a favorite</string>
   <string name="favorite_remove">Remove from favorites</string>
   <string name="favorites">Favorites</string>
   <string name="file_device">Device</string>
@@ -235,7 +236,7 @@
   <string name="globe_show_me_detail">The globe on the home page marks your city, worked out from your address or time zone. It stays on this device. Turn it off if you share screenshots.</string>
   <string name="got_it">Got it</string>
   <string name="hide_password">Hide password</string>
-  <string name="hiding_status">Hiding</string>
+  <string name="hiding_status">Connecting</string>
   <string name="hold_to_reveal">Hold to reveal</string>
   <string name="hop_note">Hysteria2 changes port every 20–40 s</string>
   <string name="incorrect_email_or_password">Incorrect email or password.</string>
@@ -249,6 +250,7 @@
   <string name="language_system">Follow system</string>
   <string name="last_30_days">Last 30 days</string>
   <string name="last_active">%1$s · %2$s</string>
+  <string name="last_location">Last connected</string>
   <string name="latency_ms">%1$s ms</string>
   <string name="line_down">No answer</string>
   <string name="line_in_use">In use</string>
@@ -261,6 +263,7 @@
   <string name="lines_only">Only %1$s works</string>
   <string name="location">Location</string>
   <string name="location_retrying">Location not answering. Retrying · you can switch</string>
+  <string name="location_switch_title">Switching routes</string>
   <string name="location_unavailable_select_another">Location unavailable. Select another.</string>
   <string name="locations">Locations</string>
   <string name="logs_detail">Connection steps only: no addresses, keys or browsing. Kept for 7 days, up to 512 KB.</string>
@@ -356,6 +359,7 @@
   <string name="quick_menu_bar_speed">Speed in menu bar</string>
   <string name="quick_open_at_login">Open at login</string>
   <string name="quick_per_app">Per-app routing</string>
+  <string name="quick_preferences">Quick settings</string>
   <string name="quick_smart_routing">Smart routing</string>
   <string name="quit_app">Quit</string>
   <string name="quota_exhausted_hint">Your traffic is used up. Contact your administrator to add more.</string>
@@ -403,9 +407,9 @@
   <string name="route_unknown">Place unknown</string>
   <string name="route_via">Via %1$s</string>
   <string name="routing_global">Global</string>
-  <string name="routing_global_detail">All traffic goes through TrackNothing</string>
+  <string name="routing_global_detail">VPN by default, except local networks and routing exceptions</string>
   <string name="routing_smart">Smart</string>
-  <string name="routing_smart_detail">Sites in mainland China go direct, the rest through TrackNothing</string>
+  <string name="routing_smart_detail">Local networks and mainland China go direct by default. Other traffic uses VPN.</string>
   <string name="routing_tile">Smart routing</string>
   <string name="rule_added">Rule added: %1$s %2$s, in effect now</string>
   <string name="rule_added_later">Rule added: %1$s %2$s, applies from the next connection</string>
@@ -427,8 +431,8 @@
   <string name="running_apps">Running apps</string>
   <string name="running_in_tray">TrackNothing keeps running in the tray. Click the icon to switch.</string>
   <string name="seal_action">Connect</string>
-  <string name="sealed_status">Hidden</string>
-  <string name="sealing_detail">Hiding…</string>
+  <string name="sealed_status">VPN connected</string>
+  <string name="sealing_detail">Connecting…</string>
   <string name="search_apps">Search apps</string>
   <string name="search_locations_or_regions">Search locations or regions</string>
   <string name="section_account">§04 Holder</string>
@@ -439,7 +443,7 @@
   <string name="section_sign_in">§00 Identify</string>
   <string name="section_status">§01 Status</string>
   <string name="secure_storage_is_unavailable_unlock_your_device_and_try">Secure storage is unavailable. Unlock your device and try again.</string>
-  <string name="seen_as">Sites only see %1$s</string>
+  <string name="seen_as">VPN exit · %1$s</string>
   <string name="select_an_available_location_for_you">Fastest location, switches if one fails</string>
   <string name="selected_state">selected</string>
   <string name="send_check_action">Send check</string>
@@ -481,7 +485,7 @@
   <string name="tap_ring_to_connect">Tap the ring to connect</string>
   <string name="tap_to_change">Tap to change location</string>
   <string name="tap_to_check">Tap to check</string>
-  <string name="tap_to_hide">Tap to hide</string>
+  <string name="tap_to_hide">Tap to connect</string>
   <string name="tap_to_retry">Tap to try again</string>
   <string name="test_after_disconnecting">Latency is tested while disconnected. Showing the last results.</string>
   <string name="the_simulator_is_for_ui_testing_only_test_the">The simulator is for UI testing only. Test the VPN on a signed physical-device build.</string>
@@ -502,7 +506,7 @@
   <string name="trail_copied">Copied</string>
   <string name="trail_copy">Copy image</string>
   <string name="trail_empty">Once you connect, the cities you went out from appear here</string>
-  <string name="trail_hidden">Hidden here</string>
+  <string name="trail_hidden">VPN connected</string>
   <string name="trail_hours">%1$s h</string>
   <string name="trail_make_poster">Make a poster</string>
   <string name="trail_poster_slogan">Where I really am: not telling</string>
@@ -580,7 +584,7 @@
   <string name="waiting_for_network">Waiting for network…</string>
   <string name="waiting_title">No network</string>
   <string name="whats_new">What\'s new</string>
-  <string name="whats_new_notes">Mac: fixed WeChat photos spinning for minutes before sending while connected on networks without IPv6 (many home and office Wi‑Fi networks): the tunnel no longer takes IPv6 there, so WeChat goes straight to IPv4</string>
+  <string name="whats_new_notes">Cleaner Mac menu bar and Windows tray panels. Open the gear for quick settings.\nClearer VPN status. Android now shows route changes separately, highlights the last location and lets you hold a location to favorite it.</string>
   <string name="whats_new_title">What\'s new in %1$s</string>
   <string name="where_would_you_like_to_connect">Where would you like to connect?</string>
   <string name="why_ai">AI service</string>
@@ -604,7 +608,7 @@
   <string name="widget_globe">TrackNothing globe</string>
   <string name="widget_in_use">In use</string>
   <string name="widget_lines">%1$s lines</string>
-  <string name="widget_mac_description">See whether you\'re hidden and where you go out from; the buttons connect, disconnect, switch location and mode without opening the app</string>
+  <string name="widget_mac_description">Check VPN status and exit location, connect, disconnect or switch location and mode</string>
   <string name="widget_mac_place_description">Pick a location and click to connect there; add several for several shortcuts</string>
   <string name="widget_mac_place_name">One location</string>
   <string name="widget_strip">TrackNothing status</string>

@@ -23,6 +23,7 @@ import kotlin.math.sqrt
  * on every client: "amber" (the default) and "moon", a softer one where the light is pearl to rose.
  */
 object Palette {
+    val connected = Color.rgb(142, 214, 188)
     /** "amber" or "moon"; set before the first render and on change (MainActivity re-renders). */
     var theme = "amber"
     private val moon get() = theme == "moon"

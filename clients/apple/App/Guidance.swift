@@ -234,7 +234,8 @@ extension ClientModel {
     var stateTitle:String {
         switch ringState {
         case .connected:return L10n.text("sealed_status")
-        case .connecting,.switching:return L10n.text("hiding_status")
+        case .connecting:return L10n.text("hiding_status")
+        case .switching:return L10n.text("location_switch_title")
         case .reconnecting:return L10n.text("reconnecting_title")
         case .waiting:return L10n.text("waiting_title")
         case .failed:return trouble?.title ?? L10n.text("connect_failed_title")
@@ -245,7 +246,7 @@ extension ClientModel {
         switch ringState {
         case .connected:
             let via=RouteHops.via(route?.key == routeKey ? route:nil)
-            return (via.isEmpty ? L10n.text("seen_as",nodeName):via)+(Guidance.bypass(bypass).map {"\n"+$0} ?? "")
+            return (via.isEmpty ? L10n.text(routing=="smart" ? "routing_smart":"routing_global"):via)+(Guidance.bypass(bypass).map {"\n"+$0} ?? "")
         case .connecting:return L10n.text("finding_best_route")
         case .switching:return L10n.text("switching_detail")
         case .reconnecting:return L10n.text(status == "location_retrying" ? "location_retrying":"reconnecting_detail")

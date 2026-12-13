@@ -973,19 +973,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Favorite locations, lock a location to one protocol, protocol names in the connection check"
+            "value": "Lock protocols by location and show protocol names in connection checks"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "收藏位置、给位置锁定协议、连接检查里显示协议名"
+            "value": "为位置锁定协议，在连接检查里显示协议名"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Избранные локации, один протокол для локации, названия протоколов в проверке соединения"
+            "value": "Выбор протокола для локации и названия протоколов при проверке связи"
           }
         }
       }
@@ -4814,19 +4814,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Any site can see all of this right now"
+            "value": "VPN disconnected"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "任何网站此刻都能看到上面这些"
+            "value": "当前未连接 VPN"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Любой сайт сейчас видит всё это"
+            "value": "VPN отключён"
           }
         }
       }
@@ -4837,19 +4837,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sites can see your real IP: %1$@"
+            "value": "Public IP · %1$@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "网站能看到你的真实 IP：%1$@"
+            "value": "当前公网 IP · %1$@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сайты видят ваш настоящий IP: %1$@"
+            "value": "Внешний IP · %1$@"
           }
         }
       }
@@ -4860,19 +4860,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sites can see your real IP"
+            "value": "VPN disconnected"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "网站能看到你的真实 IP"
+            "value": "当前未连接 VPN"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сайты видят ваш настоящий IP"
+            "value": "VPN отключён"
           }
         }
       }
@@ -4883,19 +4883,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Visible"
+            "value": "Disconnected"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "未隐身"
+            "value": "未连接"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Видно"
+            "value": "Нет связи"
           }
         }
       }
@@ -4988,6 +4988,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "В избранное"
+          }
+        }
+      }
+    },
+    "favorite_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold a location to add or remove a favorite"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "长按位置可添加或取消收藏"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удерживайте локацию, чтобы добавить в избранное или убрать из него"
           }
         }
       }
@@ -5389,19 +5412,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hiding"
+            "value": "Connecting"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在隐身"
+            "value": "正在连接"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скрываем"
+            "value": "Подключение"
           }
         }
       }
@@ -5705,6 +5728,29 @@
         }
       }
     },
+    "last_location": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last connected"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近连接"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Недавнее подключение"
+          }
+        }
+      }
+    },
     "latency_ms": {
       "extractionState": "manual",
       "localizations": {
@@ -5977,6 +6023,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Локация не отвечает. Повтор · можно сменить"
+          }
+        }
+      }
+    },
+    "location_switch_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switching routes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换线路中"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Смена маршрута"
           }
         }
       }
@@ -8166,6 +8235,29 @@
         }
       }
     },
+    "quick_preferences": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷设置"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Быстрые настройки"
+          }
+        }
+      }
+    },
     "quick_smart_routing": {
       "extractionState": "manual",
       "localizations": {
@@ -9253,19 +9345,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All traffic goes through TrackNothing"
+            "value": "VPN by default, except local networks and routing exceptions"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部流量经过 TrackNothing"
+            "value": "默认通过 VPN，局域网及例外规则除外"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Весь трафик через TrackNothing"
+            "value": "VPN по умолчанию, кроме локальной сети и исключений"
           }
         }
       }
@@ -9299,19 +9391,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sites in mainland China go direct, the rest through TrackNothing"
+            "value": "Local networks and mainland China go direct by default. Other traffic uses VPN."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "国内网站直连，其余经过 TrackNothing"
+            "value": "局域网和中国大陆流量默认直连，其他流量通过 VPN"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сайты материкового Китая напрямую, остальное через TrackNothing"
+            "value": "Локальные сети и материковый Китай по умолчанию напрямую, остальное через VPN."
           }
         }
       }
@@ -9788,7 +9880,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "开始隐身"
+            "value": "连接 VPN"
           }
         },
         "ru": {
@@ -9805,19 +9897,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hidden"
+            "value": "VPN connected"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "隐身中"
+            "value": "VPN 已连接"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скрыто"
+            "value": "VPN подключён"
           }
         }
       }
@@ -9828,19 +9920,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hiding…"
+            "value": "Connecting…"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在隐身…"
+            "value": "正在连接…"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скрываем…"
+            "value": "Подключение…"
           }
         }
       }
@@ -10081,19 +10173,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sites only see %1$@"
+            "value": "VPN exit · %1$@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "网站只能看到%1$@"
+            "value": "VPN 出口 · %1$@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сайты видят только %1$@"
+            "value": "Выход VPN · %1$@"
           }
         }
       }
@@ -11047,19 +11139,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap to hide"
+            "value": "Tap to connect"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "轻触开始隐身"
+            "value": "轻触连接 VPN"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нажмите, чтобы скрыться"
+            "value": "Нажмите для подключения"
           }
         }
       }
@@ -11530,19 +11622,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hidden here"
+            "value": "VPN connected"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "本机隐身"
+            "value": "VPN 已连接"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скрыто здесь"
+            "value": "VPN подключён"
           }
         }
       }
@@ -11927,7 +12019,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "停止隐身"
+            "value": "断开 VPN"
           }
         },
         "ru": {
@@ -13324,19 +13416,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac: fixed WeChat photos spinning for minutes before sending while connected on networks without IPv6 (many home and office Wi‑Fi networks): the tunnel no longer takes IPv6 there, so WeChat goes straight to IPv4"
+            "value": "Cleaner Mac menu bar and Windows tray panels. Open the gear for quick settings.\nClearer VPN status. Android now shows route changes separately, highlights the last location and lets you hold a location to favorite it."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac：修复在没有 IPv6 的网络里（很多家用和办公 Wi‑Fi）开着 VPN 时，微信发图片一直转圈、几分钟才发出去：这种网络里隧道不再接管 IPv6，微信直接走 IPv4"
+            "value": "精简 Mac 菜单栏和 Windows 托盘，点齿轮即可打开快捷设置。\n更清楚地显示 VPN 连接状态。Android 现在单独显示线路切换，长按位置即可收藏，最近连接的位置更容易找到。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac: исправлено: в сетях без IPv6 (многие домашние и офисные Wi‑Fi) при подключении фото в WeChat отправлялись по несколько минут; теперь туннель не забирает IPv6 в таких сетях, и WeChat сразу идёт по IPv4"
+            "value": "Упрощены панели macOS и Windows. Быстрые настройки доступны по значку шестерёнки.\nСтатус VPN стал понятнее. На Android отдельно видна смена маршрута и последняя локация. Удерживайте локацию, чтобы добавить её в избранное."
           }
         }
       }
@@ -13876,19 +13968,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "See whether you're hidden and where you go out from; the buttons connect, disconnect, switch location and mode without opening the app"
+            "value": "Check VPN status and exit location, connect, disconnect or switch location and mode"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "一眼看到有没有隐身、从哪座城市出门；按钮直接连接、断开、换地点、切模式，不用打开应用"
+            "value": "查看 VPN 状态和出口位置，直接连接、断开、换地点或切换模式"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Видно, скрыты ли вы и откуда выходите в сеть; кнопки подключают, отключают, меняют место и режим, не открывая приложение"
+            "value": "Статус VPN и точка выхода, подключение, отключение, смена локации и режима"
           }
         }
       }

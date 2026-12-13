@@ -1,12 +1,20 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "../../../../server/auth";
-import { addAudit, countRunningNodeActions, findNode, NodeBusyError } from "../../../../server/db";
+import { dbQuery, addAudit, countRunningNodeActions, findNode, NodeBusyError } from "../../../../server/db";
 import { queueNodeAction, queueNodeBootstrap } from "../../../../server/bootstrap";
 import { cleanText, jsonError, readJson } from "../../../../server/http";
 
 export const runtime = "nodejs";
 
 const allowedActions = new Set(["status-agent", "restart-agent", "upgrade-agent", "bootstrap"]);
+
+export async function GET(request: Request) {
+  if (!await currentUser()) return jsonError("Authentication required", 401);
+  const ids = new URL(request.url).searchParams.getAll("id");
+  if (!ids.length || ids.length > 100 || ids.some(id => !id || id.length > 128)) return jsonError("Invalid action IDs", 400);
+  const actions = await dbQuery("SELECT id, status, progress FROM node_actions WHERE id = ANY($1::text[])", [ids]);
+  return NextResponse.json({ actions }, { headers: { "Cache-Control": "no-store" } });
+}
 
 export async function POST(request: Request) {
   const user = await currentUser();

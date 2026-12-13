@@ -85,7 +85,6 @@ class MainActivity : Activity() {
     // The last account summary, so pages show usage at once and refresh it quietly.
     private var accountData: JSONObject? = null
     // Connect page views that the once-a-second refresh updates.
-    private var stamp: View? = null
     private var action: View? = null
     private var dock: LinearLayout? = null
     private var actionLabel: TextView? = null
@@ -310,7 +309,7 @@ class MainActivity : Activity() {
     // ---- Pages
     private fun render() {
         banner = null; updateRowValue = null; onNodes = null; onMeasured = null
-        stamp = null; portrait = null; action = null; actionLabel = null; actionDot = null; scan = null; fileLines = null; stateTitle = null; stateDot = null; stateDetail = null; accountDot = null; nodeTitle = null; nodeDetail = null; nodeBadge = null
+        portrait = null; action = null; actionLabel = null; actionDot = null; scan = null; fileLines = null; stateTitle = null; stateDot = null; stateDetail = null; accountDot = null; nodeTitle = null; nodeDetail = null; nodeBadge = null
         rateBars = null; switchNote = null; switchText = null; activityBody = null; stepsRow = null; firstNote = null; secondary = null; shownTrouble = null
         val side = maxOf(20.dp, (resources.displayMetrics.widthPixels - 560.dp) / 2)
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(side, 4.dp, side, 20.dp) }
@@ -740,7 +739,7 @@ class MainActivity : Activity() {
         }.also { add(it, height = 0, top = 8, bottom = 12).apply { (layoutParams as LinearLayout.LayoutParams).weight = 1f } }
         // The state: a title (or the cause of a failure) and two lines held for the detail (or the next step), the same
         // height in every state, so nothing below moves when a connection comes up, drops or fails.
-        stateTitle = text("", 26f, Palette.text, 300).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; setPadding(4.dp, 0, 4.dp, 0) }
+        stateTitle = text("", 26f, Palette.text, 500).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; setPadding(4.dp, 0, 4.dp, 0) }
         add(stateTitle!!)
         stateDetail = text("", 14f, Palette.secondary).apply { minLines = 2; maxLines = 2; ellipsize = TextUtils.TruncateAt.END; setPadding(4.dp, 0, 4.dp, 0) }
         add(stateDetail!!, top = 6)
@@ -757,7 +756,7 @@ class MainActivity : Activity() {
         // hidden; after a failure it is the way out of it (manage devices, use automatic…), with "try again" beside it.
         action = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(18.dp, 0, 18.dp, 0); isClickable = true; isFocusable = true
-            actionDot = View(this@MainActivity).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Palette.accent) }; visibility = View.GONE }
+            actionDot = View(this@MainActivity).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Palette.connected) }; visibility = View.GONE }
                 .also { addView(it, LinearLayout.LayoutParams(6.dp, 6.dp).apply { marginEnd = 10.dp }) }
             actionLabel = text("", 16f, Palette.onAccent, 600).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }.also { addView(it, LinearLayout.LayoutParams(-2, -2)) }
             setOnClickListener { if (!busy) trouble(shownTrouble?.primaryDo) }
@@ -1081,16 +1080,19 @@ class MainActivity : Activity() {
         if (state != shownState || trouble != shownTrouble) {
             action?.apply {
                 contentDescription = when (state) { LinkState.IDLE -> L10n.text(R.string.connect_action); LinkState.FAILED -> L10n.text(trouble!!.primary); LinkState.CONNECTING -> L10n.text(R.string.cancel); else -> L10n.text(R.string.disconnect_action) }
-                background = RippleDrawable(ColorStateList.valueOf(Palette.alpha(if (on) Palette.text else Palette.onAccent, if (on) 22 else 40)), rounded(if (on) Palette.raised else Palette.accent, 16), null)
+                background = RippleDrawable(ColorStateList.valueOf(Palette.alpha(if (on) Palette.text else Palette.onAccent, if (on) 22 else 40)), GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    if (on) intArrayOf(Palette.selected, Palette.raised) else intArrayOf(Palette.light, Palette.accent)
+                ).apply { cornerRadius = 16.dp.toFloat() }, null)
             }
             actionLabel?.apply {
                 swap(when (state) { LinkState.IDLE -> L10n.text(R.string.seal_action); LinkState.CONNECTING -> L10n.text(R.string.cancel); LinkState.FAILED -> L10n.text(trouble!!.primary); else -> L10n.text(R.string.unseal_action) })
                 setTextColor(if (on) Palette.text else Palette.onAccent)
             }
             actionDot?.apply {
-                visibility = if (on) View.VISIBLE else View.GONE
+                visibility = if (connected) View.VISIBLE else View.GONE
                 animate().cancel(); alpha = 1f
-                if (active && ValueAnimator.areAnimatorsEnabled()) breathe(this)
+                if (connected && ValueAnimator.areAnimatorsEnabled()) breathe(this)
             }
             secondary?.apply {
                 val second = trouble?.secondary
@@ -1101,15 +1103,16 @@ class MainActivity : Activity() {
         stateTitle?.apply {
             swap(when (state) {
                 LinkState.CONNECTED -> L10n.text(R.string.sealed_status)
-                LinkState.CONNECTING, LinkState.SWITCHING -> L10n.text(R.string.hiding_status)
+                LinkState.CONNECTING -> L10n.text(R.string.hiding_status)
+                LinkState.SWITCHING -> L10n.text(R.string.location_switch_title)
                 LinkState.RECONNECTING -> L10n.text(R.string.reconnecting_title)
                 LinkState.WAITING -> L10n.text(R.string.waiting_title)
                 LinkState.FAILED -> trouble!!.title
                 else -> L10n.text(R.string.exposed_status)
             })
-            setTextColor(when (state) { LinkState.FAILED -> Palette.fair; LinkState.CONNECTED -> Palette.accent; else -> Palette.text })
+            setTextColor(when (state) { LinkState.FAILED -> Palette.fair; LinkState.CONNECTED -> Palette.connected; else -> Palette.text })
         }
-        // The file seals as soon as a connection starts, and opens again when it ends; the first show on a page is still.
+        // Mask private fields while connecting. Only the connected state lights the action dot.
         val seal = active
         if (sealedShown != seal) {
             val moving = sealedShown != null && ValueAnimator.areAnimatorsEnabled()
@@ -1118,19 +1121,14 @@ class MainActivity : Activity() {
                 lines.forEachIndexed { i, line -> line.seal(seal, if (moving) (1200L * ((if (seal) i else n - 1 - i) + 0.5f) / n).toLong() else 0L, moving) }
             }
             portrait?.set(seal, moving)
-            portrait?.contentDescription = L10n.text(if (seal) R.string.disconnect_action else R.string.connect_action)
-            stamp?.apply {
-                animate().cancel()
-                if (!moving) { alpha = if (seal) 1f else 0f; visibility = if (seal) View.VISIBLE else View.INVISIBLE; scaleX = 1f; scaleY = 1f }
-                else if (seal) { visibility = View.VISIBLE; alpha = 0f; scaleX = 1.6f; scaleY = 1.6f; animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(1250).setDuration(260).setInterpolator(DecelerateInterpolator()).start() }
-                else animate().alpha(0f).setStartDelay(0).setDuration(200).withEndAction { visibility = View.INVISIBLE }.start()
-            }
+
             firstNote?.fade(!seal)
             sealedShown = seal
         }
         // The portrait draws the state (see Portrait); inside it the time hidden and the rates, the phase while
         // connecting, or the countdown to the next try while reconnecting.
         portrait?.apply {
+            contentDescription = action?.contentDescription
             // The globe's two ends: this device (unless the person hid it) and the location it goes out from.
             val exitId = if (active) ConnectionStateStore.nodeId.ifEmpty { selectedId } else selectedId
             val exitName = if (active && ConnectionStateStore.node.isNotEmpty()) ConnectionStateStore.node else Directory.nodes[exitId]?.first ?: selectedName
@@ -1170,7 +1168,7 @@ class MainActivity : Activity() {
         switchText?.text = if (noteShown) L10n.text(R.string.switched_location, from, ConnectionStateStore.node) else ""
         switchNote?.visibility = if (noteShown) View.VISIBLE else View.GONE
         stateDetail?.swap(when (state) {
-            LinkState.CONNECTED -> RouteHops.via(RouteHops.path?.takeIf { it.key == routeKey(ConnectionStateStore.nodeId.ifEmpty { selectedId }) }).ifEmpty { L10n.text(R.string.seen_as, ConnectionStateStore.node) } + Guidance.bypass().let { if (it.isEmpty()) "" else "\n" + it }
+            LinkState.CONNECTED -> RouteHops.via(RouteHops.path?.takeIf { it.key == routeKey(ConnectionStateStore.nodeId.ifEmpty { selectedId }) }).ifEmpty { L10n.text(if (getSharedPreferences("preferences", MODE_PRIVATE).getString("routing", "smart") == "smart") R.string.routing_smart else R.string.routing_global) } + Guidance.bypass().let { if (it.isEmpty()) "" else "\n" + it }
             LinkState.CONNECTING -> L10n.text(R.string.finding_best_route)
             LinkState.SWITCHING -> L10n.text(R.string.switching_detail)
             LinkState.RECONNECTING -> if (ConnectionStateStore.messageId == R.string.location_retrying) ConnectionStateStore.message else L10n.text(R.string.reconnecting_detail)
@@ -1602,6 +1600,8 @@ class MainActivity : Activity() {
         val advanced = Advanced.enabled(this)
         val favorites = Advanced.favorites(this)
         val favoriteRows = mutableListOf<View>()
+        val lastId = ConnectionStateStore.lastConnectedId
+        val recentRows = mutableListOf<View>()
         for ((node, quality) in ranked) {
             val name = node.getString("name"); val region = node.optString("region").takeIf { it.isNotBlank() && it != "null" && it != name } ?: ""
             if (!("$name $region").contains(query, ignoreCase = true)) continue
@@ -1632,7 +1632,7 @@ class MainActivity : Activity() {
                 }, LinearLayout.LayoutParams(76.dp, 20.dp).apply { marginStart = 8.dp })
                 contentDescription = name + ", " + (quality?.let { summary(it) } ?: "") + (note?.let { ", $it" } ?: "") + if (selected) L10n.text(R.string.current_page) else ""
                 setOnClickListener { if (!busy) select(id, name, code) }
-                if (advanced) setOnLongClickListener { if (!busy) nodeOptions(id, name) { show(list, ranked, query) }; true }
+                setOnLongClickListener { if (!busy) nodeOptions(id, name) { show(list, ranked, query) }; true }
             }
             item.addView(LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
@@ -1667,24 +1667,32 @@ class MainActivity : Activity() {
             detail.tag = "lines:$id"
             item.addView(detail, LinearLayout.LayoutParams(-1, -2))
             if (openNode == id && states != null && !selected) item.background = ColorDrawable(Color.rgb(16, 14, 13))
-            if (id in favorites) favoriteRows.add(item) else rows.add(item)
+            if (id == lastId && id.isNotEmpty()) recentRows.add(item) else if (id in favorites) favoriteRows.add(item) else rows.add(item)
         }
         fun header(title: Int) = list.addView(text(L10n.text(title), 13f, Palette.secondary).apply { setPadding(4.dp, 0, 0, 0) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 20.dp; bottomMargin = 8.dp })
+        if (recentRows.isNotEmpty()) { header(R.string.last_location); list.addView(group(recentRows, inset = 66)) }
         if (favoriteRows.isNotEmpty()) { header(R.string.favorites); list.addView(group(favoriteRows, inset = 66)) }
-        if (rows.isNotEmpty() || favoriteRows.isEmpty()) header(R.string.all_locations)
+        if (rows.isNotEmpty() || (favoriteRows.isEmpty() && recentRows.isEmpty())) header(R.string.all_locations)
         when {
             rows.isNotEmpty() -> list.addView(group(rows, inset = 66))
-            favoriteRows.isNotEmpty() -> {}
+            favoriteRows.isNotEmpty() || recentRows.isNotEmpty() -> {}
             ranked.isEmpty() -> list.addView(text(L10n.text(R.string.no_locations_available_refresh_later_or_contact_your_administrator), 14f, Palette.secondary).apply { setPadding(4.dp, 4.dp, 4.dp, 4.dp) })
             else -> list.addView(text(L10n.text(R.string.no_matching_locations_try_another_search), 14f, Palette.secondary).apply { setPadding(4.dp, 4.dp, 4.dp, 4.dp) })
         }
-        if (advanced && ranked.isNotEmpty()) list.addView(text(L10n.text(R.string.node_hold_hint), 12f, Palette.faint).apply { setPadding(4.dp, 0, 4.dp, 0) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 12.dp })
+        if (ranked.isNotEmpty()) list.addView(text(L10n.text(if (advanced) R.string.node_hold_hint else R.string.favorite_hint), 12f, Palette.faint).apply { setPadding(4.dp, 0, 4.dp, 0) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 12.dp })
     }
     /** A protocol's name as the advanced views show it. */
     private fun protocolName(transport: String) = if (transport == "reality-alt") L10n.text(R.string.reality_alt) else Transports.label(transport)
     /** Advanced: a location's options, favorite and protocol lock; a changed lock reconnects that location at once. */
     private fun nodeOptions(id: String, name: String, redraw: () -> Unit) {
         val favorite = id in Advanced.favorites(this)
+        if (!Advanced.enabled(this)) {
+            sheet(name, listOf(L10n.text(if (favorite) R.string.favorite_remove else R.string.favorite_add)), -1) {
+                Advanced.favorite(this, id, !favorite)
+                redraw()
+            }
+            return
+        }
         val locked = Advanced.lock(this, id)
         val protocolValue = if (locked.isEmpty()) L10n.text(R.string.automatic) else protocolName(locked)
         sheet(name, listOf(L10n.text(if (favorite) R.string.favorite_remove else R.string.favorite_add), L10n.text(R.string.protocol) + " · " + protocolValue), -1) { i ->
@@ -2103,6 +2111,10 @@ class MainActivity : Activity() {
         val status = text("", 12f, Palette.secondary).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
         head.addView(status, LinearLayout.LayoutParams(-2, -2).apply { marginStart = 12.dp })
         box.addView(head, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 18.dp })
+        val smart = getSharedPreferences("preferences", MODE_PRIVATE).getString("routing", "smart") == "smart"
+        val mode = L10n.text(if (smart) R.string.routing_smart else R.string.routing_global)
+        val scope = L10n.text(if (smart) R.string.routing_smart_detail else R.string.routing_global_detail)
+        box.addView(text("$mode · $scope", 13f, Palette.secondary).apply { setPadding(0, 8.dp, 0, 8.dp) })
         class Leg(val mark: View, val value: TextView)
         fun leg(title: String, detail: String): Leg {
             val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = 58.dp }

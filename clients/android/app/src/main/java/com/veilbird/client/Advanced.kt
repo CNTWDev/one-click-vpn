@@ -17,7 +17,7 @@ object Advanced {
     @Suppress("UNUSED_PARAMETER") fun enabled(context: Context) = true
     fun enable(context: Context, on: Boolean) { prefs(context).edit().putBoolean("on", on).apply() }
 
-    fun favorites(context: Context): Set<String> = if (enabled(context)) prefs(context).getStringSet("favorites", emptySet())!!.toSet() else emptySet()
+    fun favorites(context: Context): Set<String> = prefs(context).getStringSet("favorites", emptySet())!!.toSet()
     fun favorite(context: Context, id: String, on: Boolean) {
         val now = prefs(context).getStringSet("favorites", emptySet())!!.toMutableSet()
         if (on) now.add(id) else now.remove(id)

@@ -136,6 +136,7 @@ export type NodeRecord = {
   paused_at?: string | null;
   /** Set while the Controller has removed the node automatically because nobody could reach it. */
   drained_at?: string | null;
+  healthyServices?: number;
   drain_locked?: number;
   auto_drain?: number;
   metrics?: NodeMetrics | null;

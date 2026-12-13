@@ -249,6 +249,14 @@ test("Agent operations expose release, recover expired tasks and preserve live t
     const result = await batch.json();
     assert.equal(result.queued, 0);
     assert.equal(result.results.length, 2);
+    const progressUrl = `${base}/api/nodes/batch-actions?id=${nodeId}_live`;
+    assert.equal((await fetch(progressUrl)).status, 401);
+    const progress = await fetch(progressUrl, { headers });
+    assert.equal(progress.status, 200);
+    const { actions } = await progress.json();
+    assert.equal(actions.length, 1);
+    assert.equal(actions[0].status, "running");
+    assert.deepEqual(Object.keys(actions[0]).sort(), ["id", "progress", "status"]);
     assert.equal(result.results[0].status, "busy");
     assert.equal(result.results[1].status, "failed");
     assert.equal((await pool.query("SELECT status FROM node_actions WHERE id=$1", [`${nodeId}_live`])).rows[0].status, "running");
@@ -428,6 +436,9 @@ test("registration does not reveal whether an email is already registered", inte
 });
 
 test("health endpoint is public", integrationOptions, async () => {
+  const ready = await fetch(`${base}/api/ready`);
+  assert.equal(ready.status, 200);
+  assert.deepEqual(await ready.json(), { status: "ready" });
   const response = await fetch(`${base}/api/health`);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json().then((body) => body.status), "ok");

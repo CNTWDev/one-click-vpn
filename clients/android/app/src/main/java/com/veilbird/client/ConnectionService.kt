@@ -25,6 +25,7 @@ object ConnectionStateStore {
     @Volatile var messageId = R.string.not_connected
     val message: String get() = L10n.text(messageId)
     @Volatile var node = L10n.text(R.string.automatic)
+    @Volatile var lastConnectedId = ""
     @Volatile var nodeId = ""
     /** elapsedRealtime of the first working transport; 0 while connecting or disconnected. */
     @Volatile var since = 0L
@@ -306,6 +307,7 @@ class ConnectionService : VpnService() {
             if (!leaseReady || !probe(initial = true)) throw Unreachable()
         }
         if (stopping) { Core.stop(); throw ApiFailure("CANCELLED") }
+        ConnectionStateStore.lastConnectedId = nodeId
         ConnectionStateStore.messageId = R.string.connected_status; ConnectionStateStore.since = SystemClock.elapsedRealtime()
         Journal.add("connect: ready in ${SystemClock.elapsedRealtime() - started} ms via ${carrying.ifEmpty { "?" }}")
         // The connect probe stopped at the first transport: test them all shortly, off the connect path, for the
