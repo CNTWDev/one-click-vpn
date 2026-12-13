@@ -278,14 +278,16 @@ public partial class MainWindow : Window {
         _=RefreshAccount();
     }
     private Window BuildFlyout() {
-        var window=new Window {Width=320,Height=640,WindowStyle=WindowStyle.None,AllowsTransparency=true,Background=Brushes.Transparent,ResizeMode=ResizeMode.NoResize,ShowInTaskbar=false,Topmost=true,
+        var window=new Window {Width=320,Height=396,WindowStyle=WindowStyle.None,AllowsTransparency=true,Background=Brushes.Transparent,ResizeMode=ResizeMode.NoResize,ShowInTaskbar=false,Topmost=true,
             FontFamily=FontFamily,UseLayoutRounding=true,Title="TrackNothing"};
         window.Deactivated+=(_,_)=>{if(window.IsVisible) {window.Hide();flyoutHidden=DateTime.UtcNow;}};
         window.IsVisibleChanged+=(_,_)=>{if(!Seen) {trimTimer.Stop();trimTimer.Start();}};
         var root=new DockPanel {LastChildFill=true};
         var header=new StackPanel {Orientation=Orientation.Horizontal,Margin=new Thickness(0,0,0,14)};
         var word=Look.Wordmark(14);word.Margin=new Thickness(8,0,0,0);header.Children.Add(Look.Mark(16,Look.Accent));header.Children.Add(word);
-        DockPanel.SetDock(header,Dock.Top);root.Children.Add(header);
+        var top=new DockPanel {Margin=new Thickness(0,0,0,8)};
+        header.Margin=new Thickness(0);header.VerticalAlignment=VerticalAlignment.Center;
+        DockPanel.SetDock(top,Dock.Top);root.Children.Add(top);
 
         var mark=new ContentControl {Width=40,Height=40};
         var title=new TextBlock {FontSize=18,FontWeight=FontWeights.SemiBold,TextTrimming=TextTrimming.CharacterEllipsis,TextWrapping=TextWrapping.NoWrap};
@@ -318,17 +320,19 @@ public partial class MainWindow : Window {
         var placeRow=new Button {Height=52,Padding=new Thickness(12,0,12,0),Background=Look.Surface,BorderThickness=new Thickness(0),Margin=new Thickness(0,12,0,0),Content=Columns(badge,placeTexts,chevron)};
         AutomationProperties.SetHelpText(placeRow,L10n.Text("tap_to_change"));
         placeRow.Click+=(_,_)=>SetFlyPicking(!flyPicking);
-        window.KeyDown+=(_,e)=>{if(e.Key==Key.Escape) {if(flyPicking) SetFlyPicking(false);else window.Hide();e.Handled=true;}};
+
 
         var usage=new TextBlock {Text="—",FontSize=13,FontWeight=FontWeights.SemiBold};var until=new TextBlock {Text="—",FontSize=13,FontWeight=FontWeights.SemiBold};
         var cells=Cells(("last_30_days",usage,11),("valid_until_label",until,11));cells.Margin=new Thickness(4,14,4,14);
 
         // The window's menu in small: open it, check for updates (its state on the right), quit.
         var footer=new StackPanel();
-        footer.Children.Add(FlyMenuRow(L10n.Text("open_main_window"),null,ShowFromTray));
+        var quit=IconButton("\uE7E8",L10n.Text("quit_app"),Quit);
+        quit.ToolTip=L10n.Text("quit_app");
         var updateValue=new TextBlock();
-        footer.Children.Add(FlyMenuRow(L10n.Text("check_for_updates"),updateValue,FlyCheckUpdate));
-        footer.Children.Add(FlyMenuRow(L10n.Text("quit_app"),null,Quit));
+        var updateRow=flyUpdateRow=FlyMenuRow(L10n.Text("check_for_updates"),updateValue,FlyCheckUpdate);
+        footer.Children.Add(updateRow);
+        footer.Children.Add(Columns(new FrameworkElement(),FlyMenuRow(L10n.Text("open_main_window"),null,ShowFromTray),quit));
         DockPanel.SetDock(footer,Dock.Bottom);root.Children.Add(footer);
         DockPanel.SetDock(cells,Dock.Bottom);root.Children.Add(cells);
         // The settings people change most, as four tiles, so the window need not open.
@@ -350,6 +354,29 @@ public partial class MainWindow : Window {
         DockPanel.SetDock(tiles,Dock.Bottom);root.Children.Add(tiles);
         DockPanel.SetDock(placeRow,Dock.Bottom);root.Children.Add(placeRow);
         root.Children.Add(middle);
+        bool settingsOpen=false;
+        var gear=new Button {Width=32,Height=32,Padding=new Thickness(0),HorizontalContentAlignment=HorizontalAlignment.Center};
+        gear.Click+=(_,_)=>ShowSettings(!settingsOpen);
+        DockPanel.SetDock(gear,Dock.Right);top.Children.Add(gear);top.Children.Add(header);
+        void ShowSettings(bool open) {
+            if (flyPicking) SetFlyPicking(false);
+            settingsOpen=open;
+            var label=L10n.Text(open?"close":"quick_preferences");
+            gear.ToolTip=label;AutomationProperties.SetName(gear,label);
+            gear.Content=Look.Icon(open?"\uE711":"\uE713",15,Look.Secondary);
+            tiles.Visibility=cells.Visibility=open?Visibility.Visible:Visibility.Collapsed;
+            updateRow.Visibility=open||update is not null?Visibility.Visible:Visibility.Collapsed;
+            placeRow.Visibility=middle.Visibility=open?Visibility.Collapsed:Visibility.Visible;
+        }
+        ShowSettings(false);
+        window.IsVisibleChanged+=(_,_)=>{if(window.IsVisible) ShowSettings(false);};
+        window.KeyDown+=(_,e)=>{
+            if(e.Key!=Key.Escape) return;
+            if(settingsOpen) ShowSettings(false);
+            else if(flyPicking) SetFlyPicking(false);
+            else window.Hide();
+            e.Handled=true;
+        };
 
         window.Content=new Border {Background=Look.Hex("#0E0D0C"),BorderBrush=Look.Edge,BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(3),Padding=new Thickness(16),Child=root};
         TextElement.SetForeground(window,Look.Text);
@@ -362,6 +389,7 @@ public partial class MainWindow : Window {
     private (UIElement Status,UIElement Picker,StackPanel List,ScrollViewer Scroll,TextBlock Chevron)? flyPick;
     private (Button Button,Border Dot,TextBlock Glyph)[] flyTiles=[];
     private TextBlock? flyUpdate;
+    private Button? flyUpdateRow;
     private bool flyChecking;
     /// One quick setting: a filled tile, its icon lit in the accent while the setting is on. No outline; the label
     /// may take two lines, the tile's height never changes.
@@ -459,6 +487,7 @@ public partial class MainWindow : Window {
         if(id==nodeId&&(id.Length==0||!connection.Active||connection.NodeId==id)) return;
         Select(id,name,showConnect:false);UpdateTray();
     }
+    private static readonly Brush ConnectedInk=Look.Hex("#8ED6BC");
     private void UpdateFlyout() {
         if(fly is not { } f||flyout?.IsVisible!=true&&flyState is not null) return;
         var state=State();
@@ -468,7 +497,11 @@ public partial class MainWindow : Window {
             f.Card.Background=on?Look.Raised:Look.Surface;
             f.Mark.Content=Look.Mark(34,state switch {LinkState.Idle=>Look.Faint,LinkState.Failed=>Look.Danger,_=>Look.Accent});
         }
-        f.Title.Text=StatusTitle(state);f.Detail.Text=StatusDetail(state);
+        f.Title.Text=StatusTitle(state);
+        f.Title.Foreground=state==LinkState.Connected?ConnectedInk:Look.Text;
+        f.Detail.Text=state==LinkState.Connected?Guidance.Bypass(connection.Bypass)??Elapsed()??"":StatusDetail(state);
+        f.Detail.ToolTip=f.Detail.Text;
+        if(flyUpdateRow is not null && update is not null) flyUpdateRow.Visibility=Visibility.Visible;
         f.Switch.IsChecked=connection.Active;f.Switch.IsEnabled=!busy||connection.Active;
         // The flyout's row opens the location list, not the connection check.
         var place=Location(checkable:false);
@@ -1388,7 +1421,8 @@ public partial class MainWindow : Window {
     }
     private string StatusTitle(LinkState state)=>state switch {
         LinkState.Connected=>L10n.Text("sealed_status"),
-        LinkState.Connecting or LinkState.Switching=>L10n.Text("hiding_status"),
+        LinkState.Connecting=>L10n.Text("hiding_status"),
+        LinkState.Switching=>L10n.Text("location_switch_title"),
         LinkState.Reconnecting=>L10n.Text("reconnecting_title"),
         LinkState.Waiting=>L10n.Text("waiting_title"),
         LinkState.Failed=>CurrentTrouble()?.Title??L10n.Text("connect_failed_title"),
@@ -1398,7 +1432,7 @@ public partial class MainWindow : Window {
     private string? Elapsed()=>!Connection.Notices.Contains(connection.StatusKey)&&connection.Since is { } since?(DateTime.UtcNow-since).ToString(@"hh\:mm\:ss"):null;
     /// The flyout's one line keeps time and rates together; the window shows the time large above the rates.
     private string StatusDetail(LinkState state,bool compact=true)=>state switch {
-        LinkState.Connected=>compact&&Elapsed() is { } time?L10n.Text("connection_stats",time,Mbps(connection.RxRate),Mbps(connection.TxRate)):(RouteHops.Via(RouteHops.Path?.Key==RouteKey()?RouteHops.Path:null) is { Length: >0 } via?via:L10n.Text("seen_as",connection.NodeName))+(Guidance.Bypass(connection.Bypass) is { } forced?"\n"+forced:""),
+        LinkState.Connected=>compact&&Elapsed() is { } time?L10n.Text("connection_stats",time,Mbps(connection.RxRate),Mbps(connection.TxRate)):(RouteHops.Via(RouteHops.Path?.Key==RouteKey()?RouteHops.Path:null) is { Length: >0 } via?via:L10n.Text(Smart?"routing_smart":"routing_global"))+(Guidance.Bypass(connection.Bypass) is { } forced?"\n"+forced:""),
         LinkState.Connecting=>L10n.Text("finding_best_route"),
         LinkState.Switching=>L10n.Text("switching_detail"),
         LinkState.Reconnecting=>L10n.Text(connection.StatusKey=="location_retrying"?"location_retrying":"reconnecting_detail"),

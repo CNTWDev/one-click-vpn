@@ -3098,5 +3098,10 @@
     "zh": "最近连接",
     "en": "Last connected",
     "ru": "Недавнее подключение"
+  },
+  "quick_preferences": {
+    "zh": "快捷设置",
+    "en": "Quick settings",
+    "ru": "Быстрые настройки"
   }
 }

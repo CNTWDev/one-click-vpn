@@ -1165,7 +1165,7 @@ class MainActivity : Activity() {
         switchText?.text = if (noteShown) L10n.text(R.string.switched_location, from, ConnectionStateStore.node) else ""
         switchNote?.visibility = if (noteShown) View.VISIBLE else View.GONE
         stateDetail?.swap(when (state) {
-            LinkState.CONNECTED -> RouteHops.via(RouteHops.path?.takeIf { it.key == routeKey(ConnectionStateStore.nodeId.ifEmpty { selectedId }) }).ifEmpty { L10n.text(R.string.seen_as, ConnectionStateStore.node) } + Guidance.bypass().let { if (it.isEmpty()) "" else "\n" + it }
+            LinkState.CONNECTED -> RouteHops.via(RouteHops.path?.takeIf { it.key == routeKey(ConnectionStateStore.nodeId.ifEmpty { selectedId }) }).ifEmpty { L10n.text(if (getSharedPreferences("preferences", MODE_PRIVATE).getString("routing", "smart") == "smart") R.string.routing_smart else R.string.routing_global) } + Guidance.bypass().let { if (it.isEmpty()) "" else "\n" + it }
             LinkState.CONNECTING -> L10n.text(R.string.finding_best_route)
             LinkState.SWITCHING -> L10n.text(R.string.switching_detail)
             LinkState.RECONNECTING -> if (ConnectionStateStore.messageId == R.string.location_retrying) ConnectionStateStore.message else L10n.text(R.string.reconnecting_detail)

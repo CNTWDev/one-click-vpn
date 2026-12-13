@@ -365,6 +365,7 @@ macOS also shows a prompt; its OK only closes it and does not turn anything on.<
   <data name="quick_menu_bar_speed" xml:space="preserve"><value>Speed in menu bar</value></data>
   <data name="quick_open_at_login" xml:space="preserve"><value>Open at login</value></data>
   <data name="quick_per_app" xml:space="preserve"><value>Per-app routing</value></data>
+  <data name="quick_preferences" xml:space="preserve"><value>Quick settings</value></data>
   <data name="quick_smart_routing" xml:space="preserve"><value>Smart routing</value></data>
   <data name="quit_app" xml:space="preserve"><value>Quit</value></data>
   <data name="quota_exhausted_hint" xml:space="preserve"><value>Your traffic is used up. Contact your administrator to add more.</value></data>
@@ -590,7 +591,8 @@ Valid until · </value></data>
   <data name="waiting_for_network" xml:space="preserve"><value>Waiting for network…</value></data>
   <data name="waiting_title" xml:space="preserve"><value>No network</value></data>
   <data name="whats_new" xml:space="preserve"><value>What's new</value></data>
-  <data name="whats_new_notes" xml:space="preserve"><value>Clearer VPN status. Android now shows route changes separately, highlights the last location and lets you hold a location to favorite it.</value></data>
+  <data name="whats_new_notes" xml:space="preserve"><value>Cleaner Mac menu bar and Windows tray panels. Open the gear for quick settings.
+Clearer VPN status. Android now shows route changes separately, highlights the last location and lets you hold a location to favorite it.</value></data>
   <data name="whats_new_title" xml:space="preserve"><value>What's new in {0}</value></data>
   <data name="where_would_you_like_to_connect" xml:space="preserve"><value>Where would you like to connect?</value></data>
   <data name="why_ai" xml:space="preserve"><value>AI service</value></data>
