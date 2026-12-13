@@ -884,11 +884,6 @@
     "en": "VPN by default, except local networks and routing exceptions",
     "ru": "VPN по умолчанию, кроме локальной сети и исключений"
   },
-  "disconnect_before_changing_routing": {
-    "zh": "请先断开连接再切换分流方式。",
-    "en": "Disconnect before changing the routing mode.",
-    "ru": "Отключитесь, чтобы сменить режим маршрутизации."
-  },
   "version_label": {
     "zh": "版本 {0}",
     "en": "Version {0}",

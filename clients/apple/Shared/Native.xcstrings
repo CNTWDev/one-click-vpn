@@ -3773,29 +3773,6 @@
         }
       }
     },
-    "disconnect_before_changing_routing": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disconnect before changing the routing mode."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请先断开连接再切换分流方式。"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отключитесь, чтобы сменить режим маршрутизации."
-          }
-        }
-      }
-    },
     "disconnect_before_selecting_another_location": {
       "extractionState": "manual",
       "localizations": {
@@ -13416,19 +13393,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Graphite Violet pairs soft white text with a charcoal background and highlights your current location and connection status.\nOn desktop, see recent download speeds for each connection in Activity."
+            "value": "Switching between Smart and Global now reconnects an active VPN automatically. If disconnected, the app saves your choice for next time."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "石墨紫界面采用深灰底色和柔白文字，突出当前节点和连接状态。\n在桌面端的活动列表中查看每条连接最近的下载速率变化。"
+            "value": "切换智能分流和全局模式时，已连接的 VPN 会自动重连。未连接时只保存选择。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В новой теме на графитовом фоне лучше видны светлый текст, выбранный сервер и состояние подключения.\nНа компьютере в разделе активности видны изменения скорости загрузки для каждого соединения."
+            "value": "При переключении между умным и глобальным режимами активное VPN-соединение автоматически перезапускается. Если VPN отключён, выбор сохраняется до следующего подключения."
           }
         }
       }

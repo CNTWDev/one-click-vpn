@@ -220,7 +220,7 @@ public partial class MainWindow : Window {
             menu.Items.Add(where);
             menu.Items.Add(new Forms.ToolStripSeparator());
             foreach(var (value,title) in new[]{("smart","routing_smart"),("global","routing_global")})
-                menu.Items.Add(new Forms.ToolStripMenuItem(L10n.Text(title),null,(_,_)=>ChooseRouting(value)) {Checked=Settings.Get("routing","smart")==value,Enabled=!connection.Active});
+                menu.Items.Add(new Forms.ToolStripMenuItem(L10n.Text(title),null,(_,_)=>ChooseRouting(value)) {Checked=Settings.Get("routing","smart")==value,Enabled=!busy});
         }
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add(L10n.Text("open_app"),null,(_,_)=>ShowFromTray());
@@ -336,7 +336,7 @@ public partial class MainWindow : Window {
         DockPanel.SetDock(footer,Dock.Bottom);root.Children.Add(footer);
         DockPanel.SetDock(cells,Dock.Bottom);root.Children.Add(cells);
         // The settings people change most, as four tiles, so the window need not open.
-        var smartTile=QuickTile("\uE8AB",L10n.Text("quick_smart_routing"),()=>{Settings.Set("routing",Smart?"global":"smart");if(page=="nodes") Render();ApplyNow();});
+        var smartTile=QuickTile("\uE8AB",L10n.Text("quick_smart_routing"),()=>ChooseRouting(Smart?"global":"smart"));
         var guardTile=QuickTile("\uE72E",L10n.Text("kill_switch"),()=>{
             var on=!Connection.KillSwitchOn;Settings.Set("killSwitch",on?"on":"off");
             Work(async()=>{if(connection.Active) await Task.Run(()=>core.KillSwitch(on));else await connection.KillSwitchChanged();});
@@ -421,7 +421,9 @@ public partial class MainWindow : Window {
     }
     /// A running tunnel takes a changed routing at once, by connecting again; the kill switch keeps blocking meanwhile.
     private void ApplyNow() {
-        if(!connection.Active||connection.Since is null) return;
+        if(connection.Active && connection.Since is not null) RestartTunnel();
+    }
+    private void RestartTunnel() {
         Work(async()=>{
             restoring?.Cancel();restoring=null;
             await connection.Disconnect("disconnected",unexpected:true);
@@ -541,8 +543,10 @@ public partial class MainWindow : Window {
         }
     }
     private void ChooseRouting(string value) {
-        if(connection.Active) {Notify(L10n.Text("disconnect_before_changing_routing"));return;}
-        Settings.Set("routing",value);if(page=="nodes") Render();
+        if(busy || Settings.Get("routing","smart")==value) return;
+        Settings.Set("routing",value);
+        if(page=="nodes") Render();
+        if(connection.Active) RestartTunnel();
     }
     private void Select(string id,string name,bool showConnect=true) {
         var reconnect=connection.Active&&id!=connection.NodeId;
@@ -551,12 +555,7 @@ public partial class MainWindow : Window {
         if(showConnect) page="connect";
         if(showConnect||page is "connect" or "nodes") Render();
         // Connected (or reconnecting): one click moves the VPN to the new location; the kill switch keeps blocking meanwhile.
-        if(reconnect) Work(async()=>{
-            restoring?.Cancel();restoring=null;
-            await connection.Disconnect("disconnected",unexpected:true);
-            try {await connection.Connect(nodeId,Smart);}
-            catch(AccessFailure) {Connection.Wanted=false;}
-        });
+        if(reconnect) RestartTunnel();
     }
     /// What a failure's button does: try again, or go where the cause is fixed.
     private void Act(string? what) {
@@ -1732,7 +1731,7 @@ public partial class MainWindow : Window {
         detail.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(open?1:0,duration));
         item.Background=item.Tag is true?Look.Highlight:open?OpenRow:Brushes.Transparent;
     }
-    /// Smart (mainland China direct) or global routing; applies from the next connection.
+    /// Smart or global routing. An active connection restarts with the new setting.
     private void RoutingChoice() {
         var mode=Settings.Get("routing","smart");
         var choice=new UniformGrid {Rows=1};

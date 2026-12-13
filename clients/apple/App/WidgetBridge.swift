@@ -154,9 +154,7 @@ import AppKit
             model.selected=id;model.selectedName=name
             if move {model.work {try await model.reconnect()}} else if !active {model.work {try await model.toggle()}}
         case "routing":
-            guard ["smart","global"].contains(command.value),command.value != model.routing else {break}
-            model.routing=command.value
-            if model.connected && model.since != nil {model.work {try await model.reconnect()}}
+            if ["smart","global"].contains(command.value) {model.chooseRouting(command.value)}
         default:openWindow()
         }
         lastKey="" // redraw now, which also clears the press the widget is showing

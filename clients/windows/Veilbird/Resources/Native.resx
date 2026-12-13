@@ -167,7 +167,6 @@
   <data name="diag_unreached" xml:space="preserve"><value>No answer</value></data>
   <data name="disconnect_action" xml:space="preserve"><value>Disconnect</value></data>
   <data name="disconnect_before_changing_location" xml:space="preserve"><value>Disconnect before changing location.</value></data>
-  <data name="disconnect_before_changing_routing" xml:space="preserve"><value>Disconnect before changing the routing mode.</value></data>
   <data name="disconnect_before_selecting_another_location" xml:space="preserve"><value>Disconnect before selecting another location.</value></data>
   <data name="disconnect_before_signing_out_hint" xml:space="preserve"><value>Disconnect the VPN before signing out.</value></data>
   <data name="disconnect_status" xml:space="preserve"><value>Disconnect</value></data>
@@ -591,8 +590,7 @@ Valid until · </value></data>
   <data name="waiting_for_network" xml:space="preserve"><value>Waiting for network…</value></data>
   <data name="waiting_title" xml:space="preserve"><value>No network</value></data>
   <data name="whats_new" xml:space="preserve"><value>What's new</value></data>
-  <data name="whats_new_notes" xml:space="preserve"><value>Graphite Violet pairs soft white text with a charcoal background and highlights your current location and connection status.
-On desktop, see recent download speeds for each connection in Activity.</value></data>
+  <data name="whats_new_notes" xml:space="preserve"><value>Switching between Smart and Global now reconnects an active VPN automatically. If disconnected, the app saves your choice for next time.</value></data>
   <data name="whats_new_title" xml:space="preserve"><value>What's new in {0}</value></data>
   <data name="where_would_you_like_to_connect" xml:space="preserve"><value>Where would you like to connect?</value></data>
   <data name="why_ai" xml:space="preserve"><value>AI service</value></data>

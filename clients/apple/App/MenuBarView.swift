@@ -234,8 +234,8 @@ struct MenuBarView:View {
     private var quickSettings:some View {
         VStack(spacing:0) {
             setting("quick_smart_routing","arrow.triangle.branch",model.routing == "smart") {value in
-                model.routing=value ? "smart":"global";applyNow()
-            }
+                model.chooseRouting(value ? "smart":"global")
+            }.disabled(model.busy)
             setting("kill_switch","lock.shield",model.killSwitch) {value in model.killSwitch=value;applyNow()}
             setting("quick_open_at_login","power",openAtLogin) {value in
                 do {if value {try SMAppService.mainApp.register()} else {try SMAppService.mainApp.unregister()};openAtLogin=value} catch {model.message=error.localizedDescription}
@@ -252,7 +252,7 @@ struct MenuBarView:View {
             }
         }.toggleStyle(.switch).controlSize(.small).tint(VeilbirdStyle.accent).frame(minHeight:38)
     }
-    /// A tunnel that is up takes a changed routing or kill switch at once, by connecting again.
+    /// A tunnel that is up takes a changed kill switch at once, by connecting again.
     private func applyNow() {
         guard model.connected && model.since != nil else {return}
         model.work {try await model.reconnect()}

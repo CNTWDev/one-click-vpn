@@ -522,12 +522,18 @@ import ServiceManagement
         if permission == .vpnConfiguration {permission=nil}
         #endif
     }
-    /// Moves a running (or reconnecting) VPN to the selected location: stop, wait for it to go down, start again.
+    /// All routing controls use the same busy gate as moving to another location.
+    func chooseRouting(_ value:String) {
+        guard value != routing,!busy else {return}
+        routing=value
+        if connected {work {try await self.reconnect()}}
+    }
+    /// Apply the selected location and routing after the previous tunnel has stopped.
     func reconnect() async throws {
         await TunnelControl.stop(manager)
         for _ in 0..<50 where connected || manager?.connection.status == .disconnecting {try await Task.sleep(nanoseconds:200_000_000)}
         attempt=Date()
-        Journal.add("connect: switching location from the app")
+        Journal.add("connect: applying location and routing from the app")
         manager=try await TunnelControl.start(origin:try api().origin,nodeId:selected,routing:routing)
     }
     /// The tunnel went down without the user disconnecting. It closes on its own only for a reason retrying cannot fix

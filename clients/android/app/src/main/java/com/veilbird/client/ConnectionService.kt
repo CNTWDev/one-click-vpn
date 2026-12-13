@@ -2,6 +2,7 @@ package com.veilbird.client
 
 import android.app.*
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.BroadcastReceiver
 import android.content.Intent
 import android.content.IntentFilter
@@ -120,8 +121,29 @@ class ConnectionService : VpnService() {
     private var nextTick: ScheduledFuture<*>? = null
     private val home by lazy { File(filesDir, "core").path }
 
+    // Both the Locations page and the system tile write the same preference. Serialize
+    // changes with tunnel startup and failover, without starting a service when offline.
+    private var appliedRouting: String? = null
+    private val routingListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "routing" && !stopping && !worker.isShutdown) worker.execute { applyRouting() }
+    }
+    private fun applyRouting() {
+        if (!started || stopping || !wanted(this) || appliedRouting == routing()) return
+        ConnectionStateStore.since = 0L
+        ConnectionStateStore.messageId = R.string.reconnecting_status
+        ConnectionStateStore.rxRate = 0L
+        ConnectionStateStore.txRate = 0L
+        try {
+            // Keep nodeId and the automatic selection policy. bringUp replaces the
+            // core and tun, then verifies the new route before reporting connected.
+            bringUp()
+            failures = 0
+        } catch (e: Exception) { fail(e) }
+    }
+
     override fun onCreate() {
         super.onCreate(); api = NativeApi(this)
+        getSharedPreferences("preferences", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(routingListener)
         getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel("vpn", L10n.text(R.string.vpn_connection), NotificationManager.IMPORTANCE_LOW))
     }
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -280,6 +302,7 @@ class ConnectionService : VpnService() {
         val started = SystemClock.elapsedRealtime()
         ConnectionStateStore.phase = 1
         val lease = acquire(initial = true)
+        if (stopping || !wanted(this)) throw ApiFailure("CANCELLED")
         val proxies = listOf(Transports.wireguard(lease, keyPair.privateKey.toBase64())) +
             lease.optJSONArray("proxies").let { list -> (0 until (list?.length() ?: 0)).map { list!!.getJSONObject(it) } }
             .filter { it.optString("name") in Transports.ladder }
@@ -298,7 +321,9 @@ class ConnectionService : VpnService() {
             .also { Journal.add("apps: " + AppRouting.apply(this, it)) }
             .establish() ?: throw ApiFailure("VPN_PERMISSION_REQUIRED")
         // mihomo owns the descriptor from here and closes it on stop.
-        Core.run(home, Transports.options(proxies, transports, tun.detachFd(), routing() == "smart", Advanced.rules(this)))
+        val mode = routing()
+        Core.run(home, Transports.options(proxies, transports, tun.detachFd(), mode == "smart", Advanced.rules(this)))
+        appliedRouting = mode
         if (stopping) { Core.stop(); throw ApiFailure("CANCELLED") }
         ConnectionStateStore.phase = 2
         if (!probe(initial = true)) {
@@ -637,6 +662,7 @@ class ConnectionService : VpnService() {
         fun wanted(context: Context, on: Boolean) { context.getSharedPreferences("preferences", Context.MODE_PRIVATE).edit().putBoolean("vpnWanted", on).apply() }
     }
     override fun onDestroy() {
+        getSharedPreferences("preferences", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(routingListener)
         worker.shutdownNow()
         try { Core.stop() } catch (_: Exception) { }
         ConnectionStateStore.active = false; super.onDestroy()
