@@ -14,10 +14,11 @@ namespace Veilbird;
 /// memory while connected and forgets it on disconnect; nothing is stored or sent.
 /// </summary>
 public sealed class ActivityPanel:Border {
-    private static readonly Brush Direct=Look.Hex("#615A50"),Row=Look.Hex("#1A1816"),Line=Look.Hex("#24221E"),Card=Look.Hex("#151311"),Dim=Look.Hex("#7E7569");
+    private static readonly Brush Direct=Look.Hex("#9999A4"),Row=Look.Hex("#29292D"),Line=Look.Hex("#303034"),Card=Look.Hex("#202023"),Dim=Look.Hex("#9999A4");
     private string tab="conns",filter="all",query="";
     private JsonNode? data;
     private string node="";
+    private Dictionary<string,Queue<long>> samples=new();
     private readonly StackPanel tabs=new() {Orientation=Orientation.Horizontal};
     private readonly Grid toolbar=new() {Margin=new Thickness(0,14,0,0)};
     private readonly StackPanel chips=new() {Orientation=Orientation.Horizontal};
@@ -40,17 +41,17 @@ public sealed class ActivityPanel:Border {
     private List<JsonNode>? held;
     /// The list is not rebuilt while a row's menu is open (the menu would close with its row).
     private bool menuOpen;
-    private readonly Border toast=new() {Background=Look.Hex("#2C2925"),CornerRadius=new CornerRadius(8),Padding=new Thickness(16,10,16,10),
+    private readonly Border toast=new() {Background=Look.Hex("#303035"),CornerRadius=new CornerRadius(8),Padding=new Thickness(16,10,16,10),
         HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Bottom,Margin=new Thickness(0,0,0,4),Visibility=Visibility.Collapsed};
     private readonly System.Windows.Threading.DispatcherTimer toastTimer=new() {Interval=TimeSpan.FromSeconds(6)};
 
     public ActivityPanel() {
         toastTimer.Tick+=(_,_)=>{toastTimer.Stop();toast.Visibility=Visibility.Collapsed;};
-        BorderBrush=Look.Hex("#1E1C19");BorderThickness=new Thickness(1,0,0,0);
+        BorderBrush=Look.Hex("#29292D");BorderThickness=new Thickness(1,0,0,0);
         var title=new TextBlock {Text=L10n.Text("activity_title"),FontSize=17,FontWeight=FontWeights.SemiBold,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,16,0)};
-        var tabsBox=new Border {Background=Look.Hex("#171513"),CornerRadius=new CornerRadius(3),Padding=new Thickness(2),Child=tabs,VerticalAlignment=VerticalAlignment.Center};
+        var tabsBox=new Border {Background=Look.Hex("#1E1E22"),CornerRadius=new CornerRadius(3),Padding=new Thickness(2),Child=tabs,VerticalAlignment=VerticalAlignment.Center};
         var note=new StackPanel {Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};
-        note.Children.Add(new Rectangle {Width=6,Height=6,Fill=Look.Hex("#6F5A3F"),Margin=new Thickness(0,0,6,0),VerticalAlignment=VerticalAlignment.Center});
+        note.Children.Add(new Rectangle {Width=6,Height=6,Fill=Look.Hex("#9999A4"),Margin=new Thickness(0,0,6,0),VerticalAlignment=VerticalAlignment.Center});
         note.Children.Add(new TextBlock {Text=L10n.Text("activity_local_only"),FontSize=12,Foreground=Look.Faint,TextWrapping=TextWrapping.NoWrap,TextTrimming=TextTrimming.CharacterEllipsis});
         var head=new Grid();
         head.ColumnDefinitions.Add(new ColumnDefinition {Width=GridLength.Auto});head.ColumnDefinitions.Add(new ColumnDefinition {Width=GridLength.Auto});head.ColumnDefinitions.Add(new ColumnDefinition {Width=new GridLength(1,GridUnitType.Star)});
@@ -76,6 +77,18 @@ public sealed class ActivityPanel:Border {
 
     /// New figures from the core (null when not connected), and the location carrying proxied traffic.
     public void Update(JsonNode? next,string location) {
+        // Only sample new snapshots. Filtering and re-rendering don't advance the series.
+        var recent=new Dictionary<string,Queue<long>>();
+        if(next?["conns"] is JsonArray rows) {
+            foreach(var row in rows) {
+                if(row is null || Str(row["id"]) is not {Length:>0} id) continue;
+                if(!samples.TryGetValue(id,out var history)) history=new Queue<long>(15);
+                if(history.Count==15) history.Dequeue();
+                history.Enqueue(Math.Max(0,Num(row["rate"])));
+                recent[id]=history;
+            }
+        }
+        samples=recent;
         data=next;node=location;
         if(next is null) {whyId="";whyRow=null;}
         if(!menuOpen) Fill();
@@ -90,7 +103,7 @@ public sealed class ActivityPanel:Border {
             var content=new StackPanel {Orientation=Orientation.Horizontal};
             content.Children.Add(new TextBlock {Text=L10n.Text(label),FontSize=13,Foreground=on?Look.Text:Look.Secondary,VerticalAlignment=VerticalAlignment.Center});
             if(key=="conns"&&data is not null) content.Children.Add(new TextBlock {Text=count.ToString(L10n.Culture),FontFamily=Mono,FontSize=11,Foreground=Look.Secondary,Margin=new Thickness(6,0,0,0),VerticalAlignment=VerticalAlignment.Center});
-            var button=new Button {Content=content,Height=28,Padding=new Thickness(14,0,14,0),Background=on?Look.Hex("#302D28"):Brushes.Transparent,HorizontalContentAlignment=HorizontalAlignment.Center};
+            var button=new Button {Content=content,Height=28,Padding=new Thickness(14,0,14,0),Background=on?Look.Hex("#343439"):Brushes.Transparent,HorizontalContentAlignment=HorizontalAlignment.Center};
             AutomationProperties.SetName(button,L10n.Text(label)+(on?L10n.Text("current_page"):""));
             button.Click+=(_,_)=>{tab=key;Fill();};
             tabs.Children.Add(button);
@@ -160,7 +173,7 @@ public sealed class ActivityPanel:Border {
         // The details take a column at the right; the list narrows (app and rule go to the details).
         if(whyId.Length>0) whyRow=conns.FirstOrDefault(c=>c is not null&&Str(c["id"])==whyId)??whyRow;
         var narrow=whyId.Length>0&&whyRow is not null;
-        GridLength[] columns=narrow?new[]{Px(14),Star(1),Px(0),Px(0),Px(76),Px(76)}:new[]{Px(14),Star(1.5),Px(104),Star(1),Px(76),Px(76)};
+        GridLength[] columns=narrow?new[]{Px(14),Star(1),Px(0),Px(0),Px(76),Px(76)}:new[]{Px(14),Star(1.5),Px(90),Star(1),Px(76),Px(116)};
         var header=Table(columns);
         var labels=new[]{"","activity_domain","activity_app","activity_rule","activity_out","activity_down"};
         for(var i=1;i<labels.Length;i++) if(!narrow||i is not (2 or 3)) Put(header,Text(L10n.Text(labels[i]),11,Look.Faint,align:i==5?TextAlignment.Right:TextAlignment.Left),i,i==1?0:12);
@@ -174,7 +187,13 @@ public sealed class ActivityPanel:Border {
                 Put(row,Text(Str(c["rule"]),12,Look.Secondary,mono:true),3);
             }
             Put(row,Text(Exit(c),13,proxy?Look.Text:Look.Secondary),4);
-            Put(row,Text(Rate(rate),12,rate>0?Look.Text:Dim,mono:true,align:TextAlignment.Right),5);
+            var speed=Text(Rate(rate),12,rate>0?Look.Text:Dim,mono:true,align:TextAlignment.Right);
+            if(!narrow && samples.TryGetValue(Str(c["id"]),out var history)) {
+                var cell=new DockPanel();
+                cell.Children.Add(new RateTrace(history.ToArray()) {Width=36,Height=18});
+                cell.Children.Add(speed);
+                Put(row,cell,5);
+            } else Put(row,speed,5);
             var line=Line_(row,36,Row);line.Background=Str(c["id"])==whyId&&whyId.Length>0?Look.Surface:Brushes.Transparent;
             var item=c;
             line.MouseLeftButtonUp+=(_,_)=>{var id=Str(item["id"]);if(whyId!=id) wholeSite=true;whyId=whyId==id?"":id;whyRow=whyId.Length>0?item:null;Fill();};
@@ -269,7 +288,7 @@ public sealed class ActivityPanel:Border {
         };
     }
     private static Border Chip(string text,bool lit=false,bool mono=false)=>new() {
-        Background=lit?Look.Selected:Look.Hex("#201E1B"),CornerRadius=new CornerRadius(6),Padding=new Thickness(10,0,10,0),Height=26,Margin=new Thickness(0,0,6,6),
+        Background=lit?Look.Selected:Look.Hex("#28282E"),CornerRadius=new CornerRadius(6),Padding=new Thickness(10,0,10,0),Height=26,Margin=new Thickness(0,0,6,6),
         Child=Text(text,12,lit?Look.Text:Look.Secondary,mono)};
     private static TextBlock Arrow()=>new() {Text="→",FontSize=12,Foreground=Look.Faint,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,6,6)};
     /// The connection's details, a column at the right of the list: why it went this way, then everything the
@@ -306,7 +325,7 @@ public sealed class ActivityPanel:Border {
                     pick.Click+=(_,_)=>{wholeSite=index==0;Fill();};
                     scope.Children.Add(pick);
                 }
-                stack.Children.Add(new Border {Background=Look.Hex("#201E1B"),CornerRadius=new CornerRadius(8),Padding=new Thickness(2),Child=scope,Margin=new Thickness(0,14,0,0)});
+                stack.Children.Add(new Border {Background=Look.Hex("#28282E"),CornerRadius=new CornerRadius(8),Padding=new Thickness(2),Child=scope,Margin=new Thickness(0,14,0,0)});
             }
             var target=whole?site:host;
             foreach(var (key,policy) in new[]{("menu_always_proxy","proxy"),("menu_always_direct","direct"),("menu_block","block")}) {
@@ -407,8 +426,11 @@ public sealed class ActivityPanel:Border {
         DockPanel.SetDock(head,Dock.Top);dock.Children.Add(head);
         DockPanel.SetDock(axis,Dock.Bottom);dock.Children.Add(axis);
         dock.Children.Add(chart);
-        var card=CardOf(dock);card.Margin=new Thickness(0,14,0,0);
-        return card;
+        var card=CardOf(dock);card.Margin=new Thickness(0,14,0,14);card.Height=248;
+        var stack=new StackPanel();
+        stack.Children.Add(card);
+        stack.Children.Add(RankList(L10n.Text("activity_by_domain"),data?["domains"] as JsonArray,false,null));
+        return Scroll(stack);
     }
 
     private FrameworkElement Lookups() {
@@ -442,7 +464,7 @@ public sealed class ActivityPanel:Border {
 
 /// A track of square dots, the lit share in color: the rankings' bars.
 public sealed class DotBar(double share,Brush color):FrameworkElement {
-    private static readonly Brush Track=Look.Hex("#282521");
+    private static readonly Brush Track=Look.Hex("#343439");
     protected override void OnRender(DrawingContext dc) {
         var count=(int)((ActualWidth+2)/6);var lit=share<=0?0:Math.Max(1,(int)Math.Round(count*Math.Min(1,share)));
         for(var i=0;i<count;i++) dc.DrawRectangle(i<lit?color:Track,null,new Rect(i*6,0,4,ActualHeight));
@@ -451,8 +473,8 @@ public sealed class DotBar(double share,Brush color):FrameworkElement {
 
 /// 24 columns of square dots, proxied (amber) stacked on direct (dark green); the current hour is outlined.
 public sealed class HourBars(IReadOnlyList<(long Proxy,long Direct)> hours,int now):FrameworkElement {
-    private static readonly Brush Direct=Look.Hex("#615A50"),Empty=Look.Hex("#1E1C19");
-    private static readonly Pen Now=new(Look.Hex("#80EDE7DF"),1) {DashStyle=DashStyles.Dash};
+    private static readonly Brush Direct=Look.Hex("#9999A4"),Empty=Look.Hex("#29292D");
+    private static readonly Pen Now=new(Look.Hex("#80DEDEE3"),1) {DashStyle=DashStyles.Dash};
     protected override void OnRender(DrawingContext dc) {
         double pitch=6,block=4,width=12,step=(ActualWidth-width)/23;
         var rows=Math.Max(1,(int)((ActualHeight+pitch-block)/pitch));
@@ -465,6 +487,19 @@ public sealed class HourBars(IReadOnlyList<(long Proxy,long Direct)> hours,int n
             for(var r=0;r<dRows;r++) dc.DrawRectangle(Direct,null,new Rect(left,ActualHeight-block-r*pitch,width,block));
             for(var r=0;r<pRows;r++) dc.DrawRectangle(Look.Accent,null,new Rect(left,ActualHeight-block-(dRows+r)*pitch,width,block));
             if(i==now) dc.DrawRectangle(null,Now,new Rect(left-3.5,ActualHeight-(dRows+pRows)*pitch-3.5,width+7,(dRows+pRows)*pitch+5));
+        }
+    }
+}
+
+internal sealed class RateTrace(long[] samples):FrameworkElement {
+    protected override void OnRender(DrawingContext dc) {
+        var peak=(double)Math.Max(1,samples.Max());
+        var step=ActualWidth/15;
+        for(var i=0;i<15;i++) {
+            var index=i+samples.Length-15;
+            var value=index<0?0:samples[index];
+            var height=Math.Max(1,ActualHeight*Math.Sqrt(value/peak));
+            dc.DrawRectangle(value>0?Look.Accent:Look.Hairline,null,new Rect(i*step,(ActualHeight-height)/2,step*0.65,height));
         }
     }
 }

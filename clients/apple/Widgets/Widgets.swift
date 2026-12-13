@@ -161,20 +161,20 @@ struct PlaceWidget:Widget {
     }
 }
 
-/// The app's Dusk palette, the same values as VeilbirdStyle. On a dimmed desktop (vibrant or accented rendering)
+/// The app's Graphite Violet palette, the same values as VeilbirdStyle. On a dimmed desktop (vibrant or accented rendering)
 /// macOS tints the widget, so everything is drawn in white tones that it can tint.
 struct WidgetPalette {
     var plain=false
     init(_ theme:String,_ mode:WidgetRenderingMode = .fullColor) {plain=mode != .fullColor}
     private func rgb(_ r:Double,_ g:Double,_ b:Double)->Color {Color(red:r/255,green:g/255,blue:b/255)}
-    var ground:Color {rgb(22,25,51)}
-    var raised:Color {plain ? Color.white.opacity(0.16):(rgb(56,63,99))}
-    var soft:Color {plain ? Color.white.opacity(0.08):(rgb(248,247,255).opacity(0.06))}
-    var text:Color {plain ? .white:(rgb(248,247,255))}
-    var secondary:Color {plain ? Color.white.opacity(0.7):(rgb(194,197,223))}
-    var faint:Color {plain ? Color.white.opacity(0.5):(rgb(165,172,206))}
-    var accent:Color {plain ? .white:(rgb(255,174,140))}
-    var onAccent:Color {plain ? .black:(rgb(36,24,49))}
+    var ground:Color {rgb(20,20,22)}
+    var raised:Color {plain ? Color.white.opacity(0.16):(rgb(52,52,57))}
+    var soft:Color {plain ? Color.white.opacity(0.08):(rgb(222,222,227).opacity(0.06))}
+    var text:Color {plain ? .white:(rgb(222,222,227))}
+    var secondary:Color {plain ? Color.white.opacity(0.7):(rgb(179,179,191))}
+    var faint:Color {plain ? Color.white.opacity(0.5):(rgb(153,153,164))}
+    var accent:Color {plain ? .white:(rgb(182,154,255))}
+    var onAccent:Color {plain ? .black:(rgb(20,20,22))}
 }
 
 // MARK: Pieces

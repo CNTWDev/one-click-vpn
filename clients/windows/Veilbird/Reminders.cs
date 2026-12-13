@@ -53,7 +53,7 @@ public static class AccessReminders {
             graphics.CompositingMode=System.Drawing.Drawing2D.CompositingMode.SourceCopy;
             using(var clear=new SolidBrush(Color.Transparent)) graphics.FillEllipse(clear,x-ring,y-ring,dot+ring*2,dot+ring*2);
             graphics.CompositingMode=System.Drawing.Drawing2D.CompositingMode.SourceOver;
-            using var amber=new SolidBrush(Color.FromArgb(255,174,140));
+            using var amber=new SolidBrush(Color.FromArgb(182,154,255));
             graphics.FillEllipse(amber,x,y,dot,dot);
         }
         var handle=bitmap.GetHicon();

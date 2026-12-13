@@ -1,33 +1,38 @@
 import SwiftUI
 import CoreText
 
-/// Dusk. Keep colors semantic so the globe, controls and widgets share a single palette.
+/// Graphite Violet. Keep colors semantic so the globe, controls and widgets share a single palette.
 enum VeilbirdStyle {
-    static let theme="dusk"
+    static let theme="graphite-violet"
     private static func rgb(_ r:Double,_ g:Double,_ b:Double)->Color {Color(red:r/255,green:g/255,blue:b/255)}
-    static var ground:Color {rgb(22,25,51)}
-    static var surface:Color {rgb(36,41,67)}
-    static var raised:Color {rgb(43,49,82)}
-    static var selected:Color {rgb(56,63,99)}
-    static var text:Color {rgb(248,247,255)}
-    static var secondary:Color {rgb(194,197,223)}
-    static var faint:Color {rgb(165,172,206)}
-    static var accent:Color {rgb(255,174,140)}
-    static var onAccent:Color {rgb(36,24,49)}
+    static var ground:Color {rgb(20,20,22)}
+    static let sidebar=rgb(24,24,27)
+    static let divider=rgb(41,41,45)
+    static let input=rgb(32,32,35)
+    static let highlight=rgb(43,39,53)
+    static let track=rgb(68,68,76)
+    static var surface:Color {rgb(30,30,34)}
+    static var raised:Color {rgb(40,40,46)}
+    static var selected:Color {rgb(52,52,57)}
+    static var text:Color {rgb(222,222,227)}
+    static var secondary:Color {rgb(179,179,191)}
+    static var faint:Color {rgb(153,153,164)}
+    static var accent:Color {rgb(182,154,255)}
+    static var onAccent:Color {rgb(20,20,22)}
     static func actionFill(_ on:Bool)->LinearGradient {
         let top=on ? VeilbirdStyle.selected:VeilbirdStyle.light
         let bottom=on ? VeilbirdStyle.raised:VeilbirdStyle.accent
         return LinearGradient(colors:[top,bottom],startPoint:.top,endPoint:.bottom)
     }
 
-    static let connected = rgb(184,201,255)
-    static let danger = Color(red:240/255,green:103/255,blue:90/255)
-    static var fair:Color {rgb(255,162,139)}
+    static let connected = rgb(182,154,255)
+    static let danger = rgb(233,133,120)
+    static var fair:Color {rgb(233,133,120)}
     static var hairline:Color {text.opacity(0.063)}
     /// Lamp light and sealed dots.
-    static var light:Color {rgb(255,210,184)}
+    static var light:Color {rgb(216,202,255)}
     /// Past figures in charts (the accent, dimmed).
-    static var past:Color {rgb(121,132,187)}
+    static var past:Color {rgb(148,132,189)}
     #if os(macOS)
     static let mac = true
     #else
@@ -162,13 +167,13 @@ struct Badge:View {
     var icon:String?=nil
     var tint:Color=VeilbirdStyle.text
     var size:CGFloat=VeilbirdStyle.mac ? 30:36
-    /// The selected location's tile: solid amber with a dark code, so the row needs no extra mark.
+    /// The selected location's tile: solid violet with a dark code, so the row needs no extra mark.
     var selected=false
     var body:some View {
         ZStack {
             RoundedRectangle(cornerRadius:VeilbirdStyle.mac ? 7:9).fill(selected ? VeilbirdStyle.accent:VeilbirdStyle.raised)
             if let icon {Image(systemName:icon).font(.system(size:size*0.44,weight:.medium)).foregroundStyle(selected ? VeilbirdStyle.onAccent:tint)}
-            else {Text(code ?? "").font(Pixel.font(size*0.42)).foregroundStyle(selected ? VeilbirdStyle.onAccent:(tint == VeilbirdStyle.text ? VeilbirdStyle.accent:tint))}
+            else {Text(code ?? "").font(Pixel.font(size*0.42)).foregroundStyle(selected ? VeilbirdStyle.onAccent:(tint == VeilbirdStyle.text ? VeilbirdStyle.secondary:tint))}
         }.frame(width:size,height:size).accessibilityHidden(true)
     }
 }
@@ -180,13 +185,13 @@ struct SignalBars:View {
     var body:some View {
         HStack(alignment:.bottom,spacing:2.5) {
             ForEach(0..<3,id:\.self) {i in
-                Rectangle().fill(i<level ? color:Color(red:52/255,green:49/255,blue:43/255)).frame(width:3,height:5+3.5*CGFloat(i))
+                Rectangle().fill(i<level ? color:VeilbirdStyle.track).frame(width:3,height:5+3.5*CGFloat(i))
             }
         }.frame(width:14,height:12,alignment:.bottom).accessibilityHidden(true)
     }
 }
 
-/// One cell per line of a node (Line 1…4): filled when it answers (amber when slow), outlined red when it does
+/// One cell per line of a node (Line 1…4): filled when it answers (coral when slow), outlined red when it does
 /// not, outlined grey when the node has no such line, filled dark while measuring.
 enum LineState {case ok,slow,down,off,wait}
 struct LineCells:View {
@@ -198,11 +203,11 @@ struct LineCells:View {
                 let state=states[i]
                 ZStack {
                     switch state {
-                    case .ok:Rectangle().fill(VeilbirdStyle.accent)
+                    case .ok:Rectangle().fill(VeilbirdStyle.secondary)
                     case .slow:Rectangle().fill(VeilbirdStyle.fair)
-                    case .wait:Rectangle().fill(Color(red:45/255,green:42/255,blue:37/255))
+                    case .wait:Rectangle().fill(VeilbirdStyle.track)
                     case .down:Rectangle().strokeBorder(VeilbirdStyle.danger,lineWidth:1)
-                    case .off:Rectangle().strokeBorder(Color(red:68/255,green:63/255,blue:57/255),lineWidth:1)
+                    case .off:Rectangle().strokeBorder(VeilbirdStyle.track,lineWidth:1)
                     }
                 }.frame(width:size,height:size)
             }
@@ -321,7 +326,7 @@ struct Segmented<Value:Hashable>:View {
     var body:some View {
         HStack(spacing:2) {
             ForEach(items,id:\.0) {item in segment(item.0,item.1)}
-        }.padding(2).background(VeilbirdStyle.surface,in:RoundedRectangle(cornerRadius:VeilbirdStyle.radius))
+        }.padding(2).background(fill ? VeilbirdStyle.surface:Color.clear,in:RoundedRectangle(cornerRadius:VeilbirdStyle.radius))
     }
     private func segment(_ value:Value,_ title:String)->some View {
         let on=value==selection
@@ -333,10 +338,15 @@ struct Segmented<Value:Hashable>:View {
                 Text(title).font(.system(size:VeilbirdStyle.mac ? 12:14,weight:.medium)).lineLimit(1)
                 if let figure=detail(value) {Text(figure).font(.system(size:11,design:.monospaced)).foregroundStyle(VeilbirdStyle.secondary)}
             }
-            .foregroundStyle(on ? VeilbirdStyle.text:VeilbirdStyle.secondary)
+            .foregroundStyle(on ? (fill ? VeilbirdStyle.text:VeilbirdStyle.accent):VeilbirdStyle.secondary)
             .padding(.horizontal,14).frame(maxWidth:fill ? .infinity:nil).frame(height:Self.height)
             .background {
-                if on {RoundedRectangle(cornerRadius:VeilbirdStyle.radius-2).fill(VeilbirdStyle.selected).matchedGeometryEffect(id:"pill",in:pill)}
+                if on && !fill {
+                    VStack(spacing:0) {
+                        Spacer()
+                        Rectangle().fill(VeilbirdStyle.accent).frame(height:2).matchedGeometryEffect(id:"pill",in:pill)
+                    }
+                } else if on {RoundedRectangle(cornerRadius:VeilbirdStyle.radius-2).fill(VeilbirdStyle.selected).matchedGeometryEffect(id:"pill",in:pill)}
             }
             .contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected:[])
@@ -353,7 +363,7 @@ struct PrimaryButton:ButtonStyle {
     @Environment(\.isEnabled) private var enabled
     func makeBody(configuration:Configuration)->some View {
         configuration.label.font(.system(size:VeilbirdStyle.mac ? 14:17,weight:.semibold)).frame(maxWidth:.infinity).frame(height:VeilbirdStyle.mac ? 40:52)
-            // Filled: solid amber with dark text, no outline.
+            // Filled: solid violet with dark text, no outline.
             .foregroundStyle(VeilbirdStyle.onAccent).background(VeilbirdStyle.accent.opacity(configuration.isPressed ? 0.85:1),in:RoundedRectangle(cornerRadius:VeilbirdStyle.radius))
             .opacity(enabled ? 1:0.45)
     }

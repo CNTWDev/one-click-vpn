@@ -17,25 +17,26 @@ import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.sqrt
 
-/** Dusk palette shared by the connection screen, account and globe. */
+/** Graphite Violet palette shared by the connection screen, account and globe. */
 object Palette {
-    const val theme = "dusk"
-    val connected = Color.rgb(184, 201, 255)
-    val ground = Color.rgb(22, 25, 51)
-    val surface = Color.rgb(36, 41, 67)
-    val raised = Color.rgb(43, 49, 82)
-    val selected = Color.rgb(56, 63, 99)
-    val text = Color.rgb(248, 247, 255)
-    val secondary = Color.rgb(194, 197, 223)
-    val faint = Color.rgb(165, 172, 206)
-    val accent = Color.rgb(255, 174, 140)
-    val onAccent = Color.rgb(36, 24, 49)
-    val danger = Color.rgb(240, 103, 90)
-    val fair = Color.rgb(255, 162, 139)
+    const val theme = "graphite-violet"
+    val connected = Color.rgb(182, 154, 255)
+    val ground = Color.rgb(20, 20, 22)
+    val surface = Color.rgb(30, 30, 34)
+    val raised = Color.rgb(40, 40, 46)
+    val highlight = Color.rgb(43, 39, 53)
+    val selected = Color.rgb(52, 52, 57)
+    val text = Color.rgb(222, 222, 227)
+    val secondary = Color.rgb(179, 179, 191)
+    val faint = Color.rgb(153, 153, 164)
+    val accent = Color.rgb(182, 154, 255)
+    val onAccent = Color.rgb(20, 20, 22)
+    val danger = Color.rgb(233, 133, 120)
+    val fair = Color.rgb(233, 133, 120)
     /** The lamp, crop marks and sealed dots. */
-    val light = Color.rgb(255, 210, 184)
+    val light = Color.rgb(216, 202, 255)
     /** Past figures in charts (the accent, dimmed). */
-    val past = Color.rgb(121, 132, 187)
+    val past = Color.rgb(148, 132, 189)
     val hairline get() = alpha(text, 16)
     fun alpha(color: Int, alpha: Int) = Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
 }
@@ -153,7 +154,7 @@ class SignalBars(context: Context) : View(context) {
             val h = height * (5 + 3.5f * i) / 12
             val left = i * (w + gap)
             bar.set(left, height - h, left + w, height.toFloat())
-            paint.color = if (i < level) color else Color.rgb(52, 49, 43)
+            paint.color = if (i < level) color else Color.rgb(68, 68, 76)
             canvas.drawRect(bar, paint)
         }
     }
@@ -179,7 +180,7 @@ class LineCells(context: Context) : View(context) {
         for (state in states) {
             paint.style = if (state == OK || state == SLOW || state == WAIT) Paint.Style.FILL else Paint.Style.STROKE
             paint.strokeWidth = stroke
-            paint.color = when (state) { OK -> Palette.accent; SLOW -> Palette.fair; DOWN -> Palette.danger; WAIT -> Color.rgb(45, 42, 37); else -> Color.rgb(68, 63, 57) }
+            paint.color = when (state) { OK -> Palette.secondary; SLOW -> Palette.fair; DOWN -> Palette.danger; WAIT -> Color.rgb(66, 66, 76); else -> Color.rgb(99, 99, 107) }
             val inset = if (paint.style == Paint.Style.STROKE) stroke / 2 else 0f
             canvas.drawRect(left + inset, top + inset, left + size - inset, top + size - inset, paint)
             left += step
@@ -230,7 +231,7 @@ class DotBar(context: Context, private val share: Double, private val color: Int
         val count = maxOf(1, ((width + pitch - block) / pitch).toInt())
         val lit = if (share <= 0) 0 else maxOf(1, Math.round(count * share.coerceAtMost(1.0)).toInt())
         for (i in 0 until count) {
-            paint.color = if (i < lit) color else Color.rgb(43, 49, 82)
+            paint.color = if (i < lit) color else Color.rgb(40, 40, 46)
             canvas.drawRect(i * pitch, 0f, i * pitch + block, minOf(block, height.toFloat()), paint)
         }
     }
@@ -255,9 +256,9 @@ class HourBars(context: Context) : View(context) {
             val total = if (p + d <= 0) 0 else maxOf(1, Math.round(rows * (p + d).toFloat() / max))
             val proxied = if (p <= 0) 0 else maxOf(1, minOf(total, Math.round(total * p.toFloat() / (p + d))))
             val bottom = height - 4 * density
-            if (total == 0) { paint.color = Color.rgb(43, 49, 82); canvas.drawRect(left, bottom - block, left + w, bottom, paint) }
+            if (total == 0) { paint.color = Color.rgb(40, 40, 46); canvas.drawRect(left, bottom - block, left + w, bottom, paint) }
             for (r in 0 until total) {
-                paint.color = if (r < proxied) Palette.accent else Color.rgb(97, 90, 80)
+                paint.color = if (r < proxied) Palette.accent else Color.rgb(153, 153, 164)
                 canvas.drawRect(left, bottom - r * pitch - block, left + w, bottom - r * pitch, paint)
             }
             if (i == now) { paint.color = Palette.secondary; canvas.drawRect(left, height - 2 * density, left + w, height.toFloat(), paint) }
@@ -297,5 +298,29 @@ class DayBars(context: Context, private val onPick: (Int) -> Unit) : View(contex
             paint.color = when { i == picked -> Palette.accent; value <= 0 -> Palette.raised; else -> Palette.past }
             canvas.drawRoundRect(box, radius, radius, paint)
         }
+    }
+}
+
+/** Decorative only. Stop scheduling frames when hidden or animations are disabled. */
+class LocationWave(context: Context) : View(context) {
+    private val ink = Paint().apply { color = Palette.accent }
+    override fun onDraw(canvas: Canvas) {
+        val moving = ValueAnimator.areAnimatorsEnabled() && isShown && windowVisibility == VISIBLE
+        val t = if (moving) android.os.SystemClock.uptimeMillis() / 3400.0 else 0.0
+        val side = resources.displayMetrics.density * 1.35f
+        for (j in 0 until 17) {
+            val f = j / 17.0
+            val amplitude = 0.48 + 0.17 * kotlin.math.cos(t + 4 * f)
+            for (i in 0 until 56) {
+                val x = i / 56.0
+                val u = (x - 0.65 + f * 0.25) * 4
+                val y = 0.65 + f * 0.5 - kotlin.math.exp(-u * u) * amplitude + 0.09 * kotlin.math.sin(7 * x + t + 5 * f)
+                ink.alpha = ((210 - 145 * f) * x).toInt()
+                val left = (width * x).toFloat()
+                val top = (height * y).toFloat()
+                canvas.drawRect(left, top, left + side, top + side, ink)
+            }
+        }
+        if (moving) postInvalidateDelayed(80)
     }
 }

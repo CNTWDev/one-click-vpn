@@ -4,6 +4,20 @@
 发布时（CI 或 `npm run release:client`）这一节自动成为「更新说明」；客户端按自己的语言显示，更新横幅显示第一条，点开看全部。
 格式固定：`## 版本号`，下面 `### zh` / `### en` / `### ru`，每条以 `- ` 开头。
 
+## 1.0.57
+
+### zh
+- 石墨紫界面采用深灰底色和柔白文字，突出当前节点和连接状态。
+- 在桌面端的活动列表中查看每条连接最近的下载速率变化。
+
+### en
+- Graphite Violet pairs soft white text with a charcoal background and highlights your current location and connection status.
+- On desktop, see recent download speeds for each connection in Activity.
+
+### ru
+- В новой теме на графитовом фоне лучше видны светлый текст, выбранный сервер и состояние подключения.
+- На компьютере в разделе активности видны изменения скорости загрузки для каждого соединения.
+
 ## 1.0.56
 
 ### zh

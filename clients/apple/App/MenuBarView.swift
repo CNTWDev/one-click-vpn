@@ -377,7 +377,7 @@ struct MenuBarLabel:View {
             // The mark is 15 pt square, 1 pt from the left edge and centred vertically.
             let center=CGPoint(x:15,y:(rect.height+15)/2-3)
             context.setBlendMode(.clear);context.fillEllipse(in:MenuBarLabel.dotRect(center,radius:4))
-            context.setBlendMode(.normal);context.setFillColor(red:224/255,green:164/255,blue:88/255,alpha:1)
+            context.setBlendMode(.normal);context.setFillColor(red:182/255,green:154/255,blue:1,alpha:1)
             context.fillEllipse(in:MenuBarLabel.dotRect(center,radius:2.75))
             return true
         }

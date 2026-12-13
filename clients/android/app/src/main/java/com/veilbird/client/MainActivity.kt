@@ -108,6 +108,7 @@ class MainActivity : Activity() {
     private var accountDot: View? = null
     private var nodeTitle: TextView? = null
     private var nodeDetail: TextView? = null
+    private var updateSignal: (() -> Unit)? = null
     private var nodeBadge: FrameLayout? = null
     private var rateBars: RateBars? = null
     private var switchNote: View? = null
@@ -243,7 +244,7 @@ class MainActivity : Activity() {
     private fun fillBadge(badge: FrameLayout, code: String?, iconRes: Int?, tint: Int) {
         badge.removeAllViews()
         if (iconRes != null) badge.addView(icon(iconRes, tint, 18), FrameLayout.LayoutParams(18.dp, 18.dp, Gravity.CENTER))
-        else badge.addView(text(code ?: "", 15f, if (tint == Palette.text) Palette.accent else tint).apply { gravity = Gravity.CENTER; typeface = Pixel.font(this@MainActivity) }, FrameLayout.LayoutParams(-1, -1))
+        else badge.addView(text(code ?: "", 15f, if (tint == Palette.text) Palette.secondary else tint).apply { gravity = Gravity.CENTER; typeface = Pixel.font(this@MainActivity) }, FrameLayout.LayoutParams(-1, -1))
     }
     /** Title with an optional second line, filling the space between a badge and trailing views. */
     private fun titles(title: String, detail: String = "", titleColor: Int = Palette.text): LinearLayout = LinearLayout(this).apply {
@@ -308,7 +309,7 @@ class MainActivity : Activity() {
     // ---- Pages
     private fun render() {
         banner = null; updateRowValue = null; onNodes = null; onMeasured = null
-        portrait = null; action = null; actionLabel = null; actionDot = null; scan = null; fileLines = null; stateTitle = null; stateDot = null; stateDetail = null; accountDot = null; nodeTitle = null; nodeDetail = null; nodeBadge = null
+        portrait = null; action = null; actionLabel = null; actionDot = null; scan = null; fileLines = null; stateTitle = null; stateDot = null; stateDetail = null; accountDot = null; nodeTitle = null; nodeDetail = null; nodeBadge = null; updateSignal = null
         rateBars = null; switchNote = null; switchText = null; activityBody = null; stepsRow = null; firstNote = null; secondary = null; shownTrouble = null
         val side = maxOf(20.dp, (resources.displayMetrics.widthPixels - 560.dp) / 2)
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(side, 4.dp, side, 20.dp) }
@@ -365,7 +366,7 @@ class MainActivity : Activity() {
     }
     // ---- Activity: this connection's open connections and where its traffic went. Kept by the core in memory while
     // connected, forgotten on disconnect; nothing is stored or sent.
-    private val directColor = Color.rgb(97, 90, 80)
+    private val directColor = Color.rgb(153, 153, 164)
     private fun activity() {
         pageTitle(L10n.text(R.string.activity_title))
         add(LinearLayout(this).apply {
@@ -374,12 +375,12 @@ class MainActivity : Activity() {
             addView(text(L10n.text(R.string.activity_local_only), 12f, Palette.faint).apply { maxLines = 2 }, LinearLayout.LayoutParams(0, -2, 1f))
         }, top = -6, bottom = 14)
         add(LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; setPadding(2.dp, 2.dp, 2.dp, 2.dp); background = rounded(Color.rgb(23, 21, 19), 12)
+            orientation = LinearLayout.HORIZONTAL; setPadding(2.dp, 2.dp, 2.dp, 2.dp); background = rounded(Color.rgb(30, 30, 34), 12)
             for ((key, title) in listOf("conns" to R.string.activity_connections, "rank" to R.string.activity_ranking)) {
                 val selected = key == activityTab
                 addView(text(L10n.text(title), 13f, if (selected) Palette.text else Palette.secondary, 500).apply {
                     gravity = Gravity.CENTER; maxLines = 1
-                    background = if (selected) rounded(Color.rgb(48, 45, 40), 10) else pressable(Color.TRANSPARENT, 10)
+                    background = if (selected) rounded(Color.rgb(52, 52, 57), 10) else pressable(Color.TRANSPARENT, 10)
                     contentDescription = L10n.text(title) + if (selected) L10n.text(R.string.current_page) else ""
                     setOnClickListener { if (!selected) { activityTab = key; render() } }
                 }, LinearLayout.LayoutParams(0, -1, 1f))
@@ -457,10 +458,10 @@ class MainActivity : Activity() {
                     addView(text(c.optString("host"), 15f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.MIDDLE })
                     addView(text(route, 12f, Palette.secondary).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = 4.dp })
                 }, LinearLayout.LayoutParams(0, -2, 1f))
-                addView(text(rate(speed), 12f, if (speed > 0) Palette.text else Color.rgb(126, 117, 105)).apply { typeface = Typeface.MONOSPACE; maxLines = 1 },
+                addView(text(rate(speed), 12f, if (speed > 0) Palette.text else Color.rgb(153, 153, 164)).apply { typeface = Typeface.MONOSPACE; maxLines = 1 },
                     LinearLayout.LayoutParams(-2, -2).apply { marginStart = 8.dp })
             })
-            body.addView(View(this).apply { setBackgroundColor(Color.rgb(26, 24, 22)) }, LinearLayout.LayoutParams(-1, 1))
+            body.addView(View(this).apply { setBackgroundColor(Color.rgb(41, 41, 45)) }, LinearLayout.LayoutParams(-1, 1))
         }
         if (shown.isEmpty()) body.addView(text(L10n.text(R.string.activity_nothing), 13f, Palette.secondary), LinearLayout.LayoutParams(-1, -2).apply { topMargin = 16.dp; marginStart = 4.dp })
     }
@@ -471,7 +472,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL; setPadding(20.dp, 10.dp, 20.dp, 28.dp)
             background = GradientDrawable().apply { setColor(Palette.surface); val r = 24.dp.toFloat(); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
         }
-        box.addView(View(this).apply { background = rounded(Color.rgb(52, 49, 43), 2) }, LinearLayout.LayoutParams(36.dp, 4.dp).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = 18.dp })
+        box.addView(View(this).apply { background = rounded(Color.rgb(68, 68, 76), 2) }, LinearLayout.LayoutParams(36.dp, 4.dp).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = 18.dp })
         build(dialog, box)
         dialog.setContentView(android.widget.ScrollView(this).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; addView(box) })
         dialog.show()
@@ -491,7 +492,7 @@ class MainActivity : Activity() {
             // The reach of the rule: the whole site (and its subdomains) or only this name.
             var whole = true
             if (site != host) {
-                val pills = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(2.dp, 2.dp, 2.dp, 2.dp); background = rounded(Color.rgb(31, 29, 26), 12) }
+                val pills = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(2.dp, 2.dp, 2.dp, 2.dp); background = rounded(Color.rgb(30, 30, 34), 12) }
                 val options = listOf(L10n.text(R.string.menu_whole_site, site), L10n.text(R.string.menu_only_domain, host))
                 val views = options.map { label -> text(label, 13f, Palette.secondary, 500).apply { gravity = Gravity.CENTER; maxLines = 1; ellipsize = TextUtils.TruncateAt.MIDDLE; setPadding(8.dp, 0, 8.dp, 0) } }
                 fun paint() = views.forEachIndexed { i, v ->
@@ -508,7 +509,7 @@ class MainActivity : Activity() {
                     addView(text(L10n.text(label), 15f, if (policy == "block") Palette.danger else Palette.text).apply { maxLines = 1 }, LinearLayout.LayoutParams(0, -2, 1f))
                     setOnClickListener { dialog.dismiss(); addQuickRule(if (whole) site else host, whole, policy) }
                 }
-            }, color = Color.rgb(31, 29, 26)), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 10.dp })
+            }, color = Color.rgb(30, 30, 34)), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 10.dp })
         }
         val actions = mutableListOf<View>()
         if (host.isNotEmpty()) actions += row().apply {
@@ -528,7 +529,7 @@ class MainActivity : Activity() {
             addView(chevron())
             setOnClickListener { dialog.dismiss(); page = "rules"; render() }
         }
-        box.addView(group(actions, color = Color.rgb(31, 29, 26)))
+        box.addView(group(actions, color = Color.rgb(30, 30, 34)))
     }
     /** Which rule sent the connection where it went: a short name for the path, and one sentence. */
     private fun reason(c: JSONObject): Pair<String, String> {
@@ -546,7 +547,7 @@ class MainActivity : Activity() {
     private fun pathChip(label: String, lit: Boolean = false, mono: Boolean = false) = text(label, 13f, if (lit) Palette.text else Palette.secondary).apply {
         maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER_VERTICAL; setPadding(12.dp, 0, 12.dp, 0)
         if (mono) typeface = Typeface.MONOSPACE
-        background = rounded(if (lit) Palette.selected else Color.rgb(36, 34, 30), 9)
+        background = rounded(if (lit) Palette.selected else Color.rgb(48, 48, 52), 9)
     }
     /** Why the connection went the way it did: the rule, encrypted or direct, the exit and the line, and one sentence. */
     private fun routePath(box: LinearLayout, c: JSONObject) {
@@ -618,7 +619,7 @@ class MainActivity : Activity() {
         undoView?.let { host.removeView(it) }
         val bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(18.dp, 12.dp, 10.dp, 12.dp)
-            background = rounded(Color.rgb(44, 41, 37), 14); elevation = 6.dp.toFloat()
+            background = rounded(Color.rgb(48, 48, 53), 14); elevation = 6.dp.toFloat()
             addView(text(message, 14f), LinearLayout.LayoutParams(0, -2, 1f))
             if (before != null) addView(text(L10n.text(R.string.rule_undo), 14f, Palette.accent, 600).apply {
                 setPadding(12.dp, 8.dp, 12.dp, 8.dp); background = pressable(Color.TRANSPARENT, 10)
@@ -889,7 +890,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL; setPadding(20.dp, 10.dp, 20.dp, 24.dp)
             background = GradientDrawable().apply { setColor(Palette.surface); val r = 24.dp.toFloat(); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
         }
-        box.addView(View(this).apply { background = rounded(Color.rgb(52, 49, 43), 2) }, LinearLayout.LayoutParams(36.dp, 4.dp).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        box.addView(View(this).apply { background = rounded(Color.rgb(68, 68, 76), 2) }, LinearLayout.LayoutParams(36.dp, 4.dp).apply { gravity = Gravity.CENTER_HORIZONTAL })
         box.addView(text(L10n.text(R.string.trail_make_poster), 19f, Palette.text, 600).apply { accessibilityHeading() }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = 18.dp; bottomMargin = 14.dp })
         val preview = ImageView(this).apply {
             setImageBitmap(poster); scaleType = ImageView.ScaleType.FIT_CENTER; adjustViewBounds = true
@@ -1070,6 +1071,7 @@ class MainActivity : Activity() {
     private fun deviceLimit(data: JSONObject) = if (data.isNull("limit")) L10n.text(R.string.devices_unlimited) else L10n.number(data.optInt("limit"))
     private fun totalTraffic(data: JSONObject) = data.optJSONObject("traffic")?.let { (it.optString("uploadBytes", "0").toLongOrNull() ?: 0) + (it.optString("downloadBytes", "0").toLongOrNull() ?: 0) }
     private fun showState() {
+        updateSignal?.invoke()
         val active = ConnectionStateStore.active; val since = ConnectionStateStore.since
         val state = Guidance.state()
         val connected = state == LinkState.CONNECTED
@@ -1390,10 +1392,30 @@ class MainActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(44.dp, 44.dp)
         }
         pageTitle(L10n.text(R.string.locations), retest)
+        val signal = FrameLayout(this).apply { background = rounded(Palette.surface, 12); clipToOutline = true }
+        signal.addView(LocationWave(this), FrameLayout.LayoutParams(158.dp, -1, Gravity.END))
+        val place = text("", 26f).apply { typeface = Pixel.font(this@MainActivity); maxLines = 1; ellipsize = TextUtils.TruncateAt.MIDDLE }
+        val status = text("", 13f, Palette.accent, 600)
+        signal.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(16.dp, 14.dp, 16.dp, 14.dp)
+            addView(status)
+            addView(place, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 6.dp })
+        })
+        updateSignal = {
+            val current = ConnectionStateStore.node
+            signal.visibility = if (Guidance.state() == LinkState.CONNECTED && current.isNotEmpty()) View.VISIBLE else View.GONE
+            val delay = ms(Latency.recent[ConnectionStateStore.nodeId])
+            val label = listOfNotNull(L10n.text(R.string.sealed_status), delay).joinToString(" · ")
+            if (status.text != label) status.text = label
+            if (place.text != current) place.text = current
+        }
+        updateSignal?.invoke()
+        add(signal, bottom = 12)
         routingChoice()
         val search = FrameLayout(this).also { add(it) }
         val automatic = selectedId.isEmpty()
-        // Selected = a lifted row and a amber tile; nothing is added, so the rows keep their layout.
+        // Selected = a lifted row and a violet tile; nothing is added, so the rows keep their layout.
         add(row(68).apply {
             background = pressable(if (automatic) Palette.raised else Palette.surface, 16)
             addView(badge(null, R.drawable.ic_sparkle, if (automatic) Palette.onAccent else Palette.accent).apply { if (automatic) background = rounded(Palette.accent, 8) })
@@ -1589,8 +1611,8 @@ class MainActivity : Activity() {
             val locked = Advanced.lock(this, id)
             val note = listOfNotNull(linesNote(quality) ?: region.ifEmpty { null }, locked.ifEmpty { null }?.let { L10n.text(R.string.protocol_only, protocolName(it)) }).joinToString(" · ").ifEmpty { null }
             val selected = id == selectedId
-            // Selected = a lifted row, a amber tile and a bolder name; opened = a darker row (unless selected).
-            val rest = if (selected) Palette.raised else Color.TRANSPARENT
+            // Selected = a lifted row, a violet tile and a bolder name; opened = a darker row (unless selected).
+            val rest = if (selected) Palette.highlight else Color.TRANSPARENT
             val item = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = ColorDrawable(rest) }
             val detail = lineDetail(quality).apply { visibility = if (openNode == id && states != null) View.VISIBLE else View.GONE }
             // Fixed columns on every row: tile, name, delay (fixed width, right-aligned), line cells (fixed slot).
@@ -1630,7 +1652,7 @@ class MainActivity : Activity() {
                             openNode = if (open) id else ""
                             if (previous.isNotEmpty() && previous != id) list.findViewWithTag<View>("lines:$previous")?.let { expand(it, false) }
                             expand(detail, open)
-                            item.background = ColorDrawable(if (open && !selected) Color.rgb(16, 14, 13) else rest)
+                            item.background = ColorDrawable(if (open && !selected) Color.rgb(25, 25, 28) else rest)
                         }
                     }, slot)
                     quality != null && !unreachable -> addView(FrameLayout(this@MainActivity).apply {
@@ -1644,7 +1666,7 @@ class MainActivity : Activity() {
             }, LinearLayout.LayoutParams(-1, -2))
             detail.tag = "lines:$id"
             item.addView(detail, LinearLayout.LayoutParams(-1, -2))
-            if (openNode == id && states != null && !selected) item.background = ColorDrawable(Color.rgb(16, 14, 13))
+            if (openNode == id && states != null && !selected) item.background = ColorDrawable(Color.rgb(25, 25, 28))
             if (id == lastId && id.isNotEmpty()) recentRows.add(item) else if (id in favorites) favoriteRows.add(item) else rows.add(item)
         }
         fun header(title: Int) = list.addView(text(L10n.text(title), 13f, Palette.secondary).apply { setPadding(4.dp, 0, 0, 0) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 20.dp; bottomMargin = 8.dp })
@@ -2035,7 +2057,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL; setPadding(20.dp, 10.dp, 20.dp, 28.dp)
             background = GradientDrawable().apply { setColor(Palette.surface); val r = 24.dp.toFloat(); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
         }
-        box.addView(View(this).apply { background = rounded(Color.rgb(52, 49, 43), 2) }, LinearLayout.LayoutParams(36.dp, 4.dp).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        box.addView(View(this).apply { background = rounded(Color.rgb(68, 68, 76), 2) }, LinearLayout.LayoutParams(36.dp, 4.dp).apply { gravity = Gravity.CENTER_HORIZONTAL })
         box.addView(text(title, 17f, Palette.text, 600).apply { setPadding(4.dp, 0, 0, 0); accessibilityHeading() }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = 18.dp; bottomMargin = 14.dp })
         box.addView(group(options.mapIndexed { i, option ->
             row().apply {
@@ -2044,7 +2066,7 @@ class MainActivity : Activity() {
                 contentDescription = option + if (i == checked) L10n.text(R.string.current_page) else ""
                 setOnClickListener { dialog.dismiss(); onPick(i) }
             }
-        }, color = Color.rgb(31, 29, 26)))
+        }, color = Color.rgb(30, 30, 34)))
         if (note != null) box.addView(text(note, 13f, Palette.secondary).apply { setPadding(4.dp, 0, 4.dp, 0) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 12.dp })
         dialog.setContentView(android.widget.ScrollView(this).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; addView(box) })
         dialog.show()
@@ -2071,7 +2093,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL; setPadding(20.dp, 10.dp, 20.dp, 24.dp)
             background = GradientDrawable().apply { setColor(Palette.surface); val r = 24.dp.toFloat(); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
         }
-        box.addView(View(this).apply { background = rounded(Color.rgb(52, 49, 43), 2) }, LinearLayout.LayoutParams(36.dp, 4.dp).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        box.addView(View(this).apply { background = rounded(Color.rgb(68, 68, 76), 2) }, LinearLayout.LayoutParams(36.dp, 4.dp).apply { gravity = Gravity.CENTER_HORIZONTAL })
         val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.BOTTOM }
         head.addView(text(L10n.text(R.string.check_title), 19f, Palette.text, 600).apply { accessibilityHeading() }, LinearLayout.LayoutParams(0, -2, 1f))
         val status = text("", 12f, Palette.secondary).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
@@ -2095,7 +2117,7 @@ class MainActivity : Activity() {
         val local = leg(L10n.text(R.string.check_local), L10n.text(R.string.check_local_detail))
         val toNode = leg(L10n.text(R.string.check_node), nodeName)
         val web = leg(L10n.text(R.string.check_web), L10n.text(R.string.check_web_detail))
-        val verdict = text("", 14f).apply { background = rounded(Color.rgb(31, 29, 26), 12); setPadding(16.dp, 14.dp, 16.dp, 14.dp) }
+        val verdict = text("", 14f).apply { background = rounded(Color.rgb(30, 30, 34), 12); setPadding(16.dp, 14.dp, 16.dp, 14.dp) }
         box.addView(verdict, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 12.dp })
         Directory.regions[nodeId]?.let { region ->
             box.addView(LinearLayout(this).apply {
@@ -2188,12 +2210,12 @@ class MainActivity : Activity() {
         speedHead.addView(elapsed)
         speedCard.addView(speedHead)
         val figure = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.BOTTOM }
-        val mbpsText = text("—", 44f, Color.rgb(68, 63, 57)).apply { typeface = Pixel.font(this@MainActivity); includeFontPadding = false; maxLines = 1 }
+        val mbpsText = text("—", 44f, Color.rgb(99, 99, 107)).apply { typeface = Pixel.font(this@MainActivity); includeFontPadding = false; maxLines = 1 }
         figure.addView(mbpsText, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = 6.dp })
         figure.addView(text("Mbps", 13f, Palette.secondary).apply { typeface = Typeface.MONOSPACE }, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = 4.dp })
         speedCard.addView(figure, LinearLayout.LayoutParams(-1, 56.dp).apply { topMargin = 8.dp })
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val barCells = List(30) { View(this).apply { setBackgroundColor(Color.rgb(32, 30, 27)) }.also { bar.addView(it, LinearLayout.LayoutParams(0, -1, 1f).apply { if (bar.childCount > 0) marginStart = 2.dp }) } }
+        val barCells = List(30) { View(this).apply { setBackgroundColor(Color.rgb(40, 40, 46)) }.also { bar.addView(it, LinearLayout.LayoutParams(0, -1, 1f).apply { if (bar.childCount > 0) marginStart = 2.dp }) } }
         speedCard.addView(bar, LinearLayout.LayoutParams(-1, 6.dp).apply { topMargin = 12.dp })
         val stats = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         fun stat(title: String) = text("—", 14f).apply { typeface = Typeface.MONOSPACE; maxLines = 1 }.also { value ->
@@ -2215,11 +2237,11 @@ class MainActivity : Activity() {
             val elapsedMs = status.optLong("elapsedMs")
             val fraction = when (state) { "download" -> (elapsedMs / (seconds * 1000f)).coerceIn(0f, 1f); "done" -> 1f; else -> 0f }
             val filled = (fraction * 30).toInt()
-            barCells.forEachIndexed { i, v -> v.setBackgroundColor(if (i < filled) (if (state == "done") Palette.accent else Palette.secondary) else Color.rgb(32, 30, 27)) }
+            barCells.forEachIndexed { i, v -> v.setBackgroundColor(if (i < filled) (if (state == "done") Palette.accent else Palette.secondary) else Color.rgb(40, 40, 46)) }
             elapsed.text = if (state == "download" || state == "done") String.format(L10n.locale, "%.1f / %.1f s", minOf(elapsedMs, seconds * 1000L) / 1000.0, seconds.toDouble()) else "—"
             val mbps = status.optDouble("mbps", 0.0)
             mbpsText.text = if (state == "download" || state == "done") String.format(L10n.locale, "%.1f", mbps) else "—"
-            mbpsText.setTextColor(when (state) { "done" -> Palette.accent; "download" -> Palette.secondary; else -> Color.rgb(68, 63, 57) })
+            mbpsText.setTextColor(when (state) { "done" -> Palette.accent; "download" -> Palette.secondary; else -> Color.rgb(99, 99, 107) })
             val latency = status.optInt("latency", -1); val jitter = status.optInt("jitter", -1)
             latencyText.text = if (latency >= 0) L10n.text(R.string.latency_ms, L10n.number(latency)) else "—"
             jitterText.text = if (jitter >= 0) L10n.text(R.string.latency_ms, L10n.number(jitter)) else "—"
@@ -2259,7 +2281,7 @@ class MainActivity : Activity() {
             setOnClickListener { dialog.dismiss(); page = "nodes"; render() }
         }
         box.addView(other, LinearLayout.LayoutParams(-1, 48.dp).apply { topMargin = 12.dp })
-        val again = text(L10n.text(R.string.check_again), 15f).apply { gravity = Gravity.CENTER; background = pressable(Color.rgb(31, 29, 26), 12) }
+        val again = text(L10n.text(R.string.check_again), 15f).apply { gravity = Gravity.CENTER; background = pressable(Color.rgb(30, 30, 34), 12) }
         box.addView(again, LinearLayout.LayoutParams(-1, 48.dp).apply { topMargin = 10.dp })
         val ok = Palette.accent; val slow = Palette.fair; val bad = Palette.danger
         fun show(leg: Leg, ms: Int, limit: Int) {

@@ -591,8 +591,8 @@ Valid until · </value></data>
   <data name="waiting_for_network" xml:space="preserve"><value>Waiting for network…</value></data>
   <data name="waiting_title" xml:space="preserve"><value>No network</value></data>
   <data name="whats_new" xml:space="preserve"><value>What's new</value></data>
-  <data name="whats_new_notes" xml:space="preserve"><value>Dusk replaces Amber and Moon halo with a deep blue background, coral accents and a gentler pulse.
-Once connected, see your last 40 download and upload speed readings in two live charts.</value></data>
+  <data name="whats_new_notes" xml:space="preserve"><value>Graphite Violet pairs soft white text with a charcoal background and highlights your current location and connection status.
+On desktop, see recent download speeds for each connection in Activity.</value></data>
   <data name="whats_new_title" xml:space="preserve"><value>What's new in {0}</value></data>
   <data name="where_would_you_like_to_connect" xml:space="preserve"><value>Where would you like to connect?</value></data>
   <data name="why_ai" xml:space="preserve"><value>AI service</value></data>

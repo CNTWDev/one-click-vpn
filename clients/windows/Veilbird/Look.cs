@@ -17,22 +17,23 @@ using System.Windows.Threading;
 using Forms=System.Windows.Forms;
 namespace Veilbird;
 
-/// Dusk resources shared by the main window and tray.
+/// Graphite Violet resources shared by the main window and tray.
 public static class Look {
     public static Brush Hex(string hex) {var brush=(Brush)new BrushConverter().ConvertFromString(hex)!;brush.Freeze();return brush;}
-    public const string Theme="dusk";
+    public const string Theme="graphite-violet";
     private sealed record Set(Brush Ground,Brush Surface,Brush Raised,Brush Selected,Brush Text,Brush Secondary,Brush Faint,Brush Accent,Brush Fair,Brush Hairline,Brush Edge,Brush AccentWash,Brush AccentLine,Brush Light,Brush Past,Color AccentColor,Color LightColor);
-    private static readonly Set Current=new(Hex("#161933"),Hex("#242943"),Hex("#2B3152"),Hex("#383F63"),Hex("#F8F7FF"),Hex("#C2C5DF"),Hex("#A5ACCE"),Hex("#FFAE8C"),Hex("#FFA28B"),Hex("#0FF8F7FF"),Hex("#17FFD2B8"),Hex("#10FFAE8C"),Hex("#B3FFAE8C"),Hex("#FFD2B8"),Hex("#7984BB"),Color.FromRgb(255,174,140),Color.FromRgb(255,210,184));
+    private static readonly Set Current=new(Hex("#141416"),Hex("#1E1E22"),Hex("#28282E"),Hex("#343439"),Hex("#DEDEE3"),Hex("#B3B3BF"),Hex("#9999A4"),Hex("#B69AFF"),Hex("#E98578"),Hex("#0FDEDEE3"),Hex("#17D8CAFF"),Hex("#10B69AFF"),Hex("#B3B69AFF"),Hex("#D8CAFF"),Hex("#9484BD"),Color.FromRgb(182,154,255),Color.FromRgb(216,202,255));
     public static Brush Ground=>Current.Ground;
     public static Brush Surface=>Current.Surface;
     public static Brush Raised=>Current.Raised;
+    public static readonly Brush Highlight=Hex("#2B2735");
     public static Brush Selected=>Current.Selected;
     public static Brush Text=>Current.Text;
     public static Brush Secondary=>Current.Secondary;
     public static Brush Faint=>Current.Faint;
     public static Brush Accent=>Current.Accent;
-    public static readonly Brush Connected=Hex("#B8C9FF");
-    public static readonly Brush OnAccent=Hex("#241831");
+    public static readonly Brush Connected=Hex("#B69AFF");
+    public static readonly Brush OnAccent=Hex("#141416");
     public static Brush Fair=>Current.Fair;
     public static Brush Hairline=>Current.Hairline;
     public static Brush Edge=>Current.Edge;
@@ -46,7 +47,7 @@ public static class Look {
     public static Brush Past=>Current.Past;
     public static Color AccentColor=>Current.AccentColor;
     public static Color LightColor=>Current.LightColor;
-    public static readonly Brush Danger=Hex("#F0675A"),Off=Hex("#34312B");
+    public static readonly Brush Danger=Hex("#E98578"),Off=Hex("#44444C");
     public static readonly FontFamily Icons=new("Segoe Fluent Icons, Segoe MDL2 Assets");
     /// Doto Black (SIL OFL, under Assets/Fonts), Latin only: wordmark, timers, totals and country codes.
     public static readonly FontFamily Dots=new(new Uri("pack://application:,,,/"),"./Assets/Fonts/#Doto Black");

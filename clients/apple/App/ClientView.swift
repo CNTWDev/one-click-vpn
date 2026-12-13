@@ -92,9 +92,10 @@ struct ClientView:View {
             }
             // Mac signed in: the activity panel sits beside the app's column (the window widens to hold it).
             .frame(width:mac && model.signedIn ? 380:nil)
+            .background(mac && model.signedIn ? VeilbirdStyle.sidebar:Color.clear)
             #if os(macOS)
             if model.signedIn {
-                Rectangle().fill(Color(red:30/255,green:28/255,blue:25/255)).frame(width:1)
+                Rectangle().fill(VeilbirdStyle.divider).frame(width:1)
                 ActivityView()
             }
             #endif
@@ -673,7 +674,7 @@ struct ClientView:View {
             }
             HStack(alignment:.lastTextBaseline,spacing:6) {
                 Text(verbatim:measured ? String(format:"%.1f",mbps):"—").font(Pixel.font(mac ? 34:44)).monospacedDigit()
-                    .foregroundStyle(state=="done" ? VeilbirdStyle.accent:(state=="download" ? VeilbirdStyle.secondary:Color(red:68/255,green:63/255,blue:57/255)))
+                    .foregroundStyle(state=="done" ? VeilbirdStyle.accent:(state=="download" ? VeilbirdStyle.secondary:VeilbirdStyle.track))
                 Text(verbatim:"Mbps").font(.system(size:13,design:.monospaced)).foregroundStyle(VeilbirdStyle.secondary)
             }.frame(height:mac ? 40:52,alignment:.bottomLeading)
             HStack(spacing:2) {
@@ -816,6 +817,11 @@ struct ClientView:View {
                             .buttonStyle(.plain).disabled(model.connected).accessibilityLabel(L10n.text("retest_latency"))
                     }
                 }
+                if model.ringState == .connected,model.since != nil,!model.nodeName.isEmpty {
+                    LocationSignal(name:model.nodeName,status:model.stateTitle,
+                                   latency:ms(Latency.recent(model.connectedNodeId)))
+                        .padding(.vertical,6)
+                }
                 Segmented(items:[("smart",L10n.text("routing_smart")),("global",L10n.text("routing_global"))],selection:model.routing) {value in
                     if model.connected {model.message=L10n.text("disconnect_before_changing_routing")} else {model.routing=value}
                 }.padding(.top,mac ? 8:12)
@@ -955,7 +961,7 @@ struct ClientView:View {
                 nodeCells(id:id,name:name,quality:quality,states:states,offered:offered,open:open)
             }
             if open,let lines=quality?.lines,let states {nodeLines(lines:lines,states:states)}
-        }.background(selected ? VeilbirdStyle.raised:(open ? Color(red:16/255,green:14/255,blue:13/255):Color.clear))
+        }.background(selected ? VeilbirdStyle.highlight:(open ? VeilbirdStyle.sidebar:Color.clear))
         .animation(reduceMotion ? nil:.easeInOut(duration:0.2),value:selected)
         .contextMenu {if advanced {nodeMenu(id:id)}}
     }
@@ -1570,5 +1576,49 @@ struct PermissionNote:View {
             }.buttonStyle(.plain)
         }.padding(.leading,14).padding(.trailing,8).padding(.vertical,12).cardOutline(VeilbirdStyle.radius)
         .accessibilityElement(children:.contain)
+    }
+}
+
+/// Decorative signal, independent of the measured speed traces in Activity.
+private struct LocationSignal:View {
+    let name:String
+    let status:String
+    let latency:String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var phase
+
+    var body:some View {
+        VStack(alignment:.leading,spacing:8) {
+            HStack(spacing:8) {
+                BreathingDot(on:true)
+                Text(status).font(.system(size:12,weight:.medium)).foregroundStyle(VeilbirdStyle.accent)
+            }
+            Text(name).font(Pixel.font(27)).lineLimit(1).truncationMode(.middle)
+            if let latency {Text(latency).font(.system(size:12,design:.monospaced)).foregroundStyle(VeilbirdStyle.secondary)}
+        }
+        .frame(maxWidth:.infinity,alignment:.leading).padding(16)
+        .background {
+            TimelineView(.animation(minimumInterval:1.0/15,paused:reduceMotion || phase != .active)) {tick in
+                let t=reduceMotion ? 0:tick.date.timeIntervalSinceReferenceDate/3.4
+                Canvas {context,size in
+                    for j in 0..<20 {
+                        let f=Double(j)/20
+                        var dots=Path()
+                        for i in 0..<68 {
+                            let x=Double(i)/67
+                            let u=(x-0.65+f*0.25)*4
+                            let crest=exp(-u*u)*(0.48+0.17*cos(t+4*f))
+                            let y=0.65+f*0.5-crest+0.09*sin(7*x+t+5*f)
+                            dots.addRect(CGRect(x:size.width*CGFloat(x),y:size.height*CGFloat(y),width:1.4,height:1.4))
+                        }
+                        context.fill(dots,with:.color(VeilbirdStyle.accent.opacity(0.68-0.48*f)))
+                    }
+                }
+            }
+            .frame(maxWidth:.infinity)
+            .mask(LinearGradient(stops:[.init(color:.clear,location:0.33),.init(color:.white,location:0.73)],startPoint:.leading,endPoint:.trailing))
+            .accessibilityHidden(true)
+        }
+        .background(VeilbirdStyle.input).clipShape(RoundedRectangle(cornerRadius:12))
     }
 }
