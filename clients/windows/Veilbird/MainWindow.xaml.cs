@@ -471,7 +471,7 @@ public partial class MainWindow : Window {
         if(!unreachable) Typography.SetNumeralAlignment(delay,FontNumeralAlignment.Tabular);
         var right=new Border {Width=72,VerticalAlignment=VerticalAlignment.Center,
             Child=new Viewbox {Stretch=Stretch.Uniform,StretchDirection=StretchDirection.DownOnly,HorizontalAlignment=HorizontalAlignment.Right,Child=delay}};
-        var row=new Button {Height=36,Padding=new Thickness(10,0,10,0),Background=selected?Look.Raised:Brushes.Transparent,Content=Columns(badge,label,right)};
+        var row=new Button {Height=36,Padding=new Thickness(10,0,10,0),Background=selected?Look.Highlight:Brushes.Transparent,Content=Columns(badge,label,right)};
         AutomationProperties.SetName(row,name+(delay.Text.Length>0?", "+delay.Text:"")+(selected?L10n.Text("current_page"):""));
         row.Click+=(_,_)=>{PickLocation(id,name);SetFlyPicking(false);UpdateFlyout();};
         return row;
@@ -1028,7 +1028,7 @@ public partial class MainWindow : Window {
         var unit=Single("Mbps",12,Look.Secondary);unit.VerticalAlignment=VerticalAlignment.Bottom;unit.Margin=new Thickness(6,0,0,6);figure.Children.Add(unit);
         speedStack.Children.Add(figure);
         var bar=new UniformGrid {Rows=1,Columns=30,Margin=new Thickness(0,10,0,0)};
-        var barEmpty=Look.Hex("#201E1B");
+        var barEmpty=Look.Hex("#28282E");
         for(var i=0;i<30;i++) bar.Children.Add(new Rectangle {Height=6,Margin=new Thickness(0,0,i<29?2:0,0),Fill=barEmpty});
         speedStack.Children.Add(bar);
         var stats=new UniformGrid {Columns=3,Margin=new Thickness(0,12,0,0)};
@@ -1451,8 +1451,57 @@ public partial class MainWindow : Window {
         return (nodeName.Length>0?nodeName:L10n.Text("location"),quality is not null?Summary(quality):L10n.Text("tap_to_change"),Code(nodeId,nodeName));
     }
 
+    private FrameworkElement LocationSignal() {
+        var grid=new Grid();
+        var card=new Border {Background=Look.Surface,CornerRadius=new CornerRadius(10),Child=grid};
+        var labels=new StackPanel {Margin=new Thickness(16,12,16,12)};
+        var status=Single("",12,Look.Accent,true);
+        var name=Single("",26);name.FontFamily=Look.Dots;
+        var latency=Single("",12,Look.Secondary);
+        labels.Children.Add(status);labels.Children.Add(name);labels.Children.Add(latency);
+        grid.Children.Add(new SignalWave {HorizontalAlignment=HorizontalAlignment.Right,Width=174,IsHitTestVisible=false});
+        grid.Children.Add(labels);
+        void Refresh(object? sender,EventArgs e) {
+            var state=State();
+            card.Visibility=state==LinkState.Connected && connection.Since!=null && connection.NodeName.Length>0?Visibility.Visible:Visibility.Collapsed;
+            status.Text="●  "+StatusTitle(state);
+            name.Text=connection.NodeName;
+            latency.Text=Latency.Recent.TryGetValue(connection.NodeId,out var quality)?Ms(quality)??"":"";
+        }
+        Refresh(null,EventArgs.Empty);
+        card.Loaded+=(_,_)=>refresh.Tick+=Refresh;
+        card.Unloaded+=(_,_)=>refresh.Tick-=Refresh;
+        return card;
+    }
+
+    private sealed class SignalWave:FrameworkElement {
+        private readonly DispatcherTimer clock=new() {Interval=TimeSpan.FromMilliseconds(80)};
+        public SignalWave() {
+            ClipToBounds=true;
+            OpacityMask=new LinearGradientBrush(Colors.Transparent,Colors.White,0);
+            clock.Tick+=(_,_)=>InvalidateVisual();
+            IsVisibleChanged+=(_,_)=>clock.IsEnabled=IsVisible && SystemParameters.ClientAreaAnimation;
+            Unloaded+=(_,_)=>clock.Stop();
+        }
+        protected override void OnRender(DrawingContext dc) {
+            var t=SystemParameters.ClientAreaAnimation?Environment.TickCount64/3400.0:0;
+            for(var j=0;j<17;j++) {
+                var f=j/17.0;
+                dc.PushOpacity(0.82-0.55*f);
+                for(var i=0;i<58;i++) {
+                    var x=i/58.0;
+                    var u=(x-0.65+f*0.25)*4;
+                    var y=0.65+f*0.5-Math.Exp(-u*u)*(0.48+0.17*Math.Cos(t+4*f))+0.09*Math.Sin(7*x+t+5*f);
+                    dc.DrawRectangle(Look.Accent,null,new Rect(x*ActualWidth,y*ActualHeight,1.4,1.4));
+                }
+                dc.Pop();
+            }
+        }
+    }
+
     private void Nodes() {
         HeaderSlot.Content=IconButton("",L10n.Text("retest_latency"),()=>{});
+        Add(LocationSignal(),0,8);
         RoutingChoice();
         var list=new StackPanel();
         var query="";
@@ -1525,7 +1574,7 @@ public partial class MainWindow : Window {
     }
     private Button AutomaticRow() {
         var selected=nodeId.Length==0;
-        // Selected = a lifted row and a amber tile; no outline or check, so nothing moves.
+        // Selected = a lifted row and a violet tile; no outline or check, so nothing moves.
         var badge=Look.Badge(null);
         if(selected) {badge.Background=Look.Accent;if(badge.Child is TextBlock glyph) glyph.Foreground=Look.OnAccent;if(badge.Child is TextBlock star) star.Foreground=Look.OnAccent;}
         var row=new Button {Height=56,Background=selected?Look.Selected:Look.Surface,BorderThickness=new Thickness(0),
@@ -1555,11 +1604,11 @@ public partial class MainWindow : Window {
     }
     private static string LineValue(IReadOnlyDictionary<string,long> lines,string name)=>!lines.TryGetValue(name,out var ms)?L10n.Text("line_off")
         :ms<0?L10n.Text("line_down"):L10n.Text("latency_ms",ms.ToString("N0",L10n.Culture));
-    private static readonly Brush WaitCell=Look.Hex("#2D2A25"),OffCell=Look.Hex("#443F39");
+    private static readonly Brush WaitCell=Look.Hex("#42424C"),OffCell=Look.Hex("#63636B");
     private static StackPanel LineCells(IEnumerable<LineState> states,double size=6) {
         var panel=new StackPanel {Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Center};
         foreach(var state in states) panel.Children.Add(new Rectangle {Width=size,Height=size,Margin=new Thickness(panel.Children.Count>0?3:0,0,0,0),
-            Fill=state switch {LineState.Ok=>Look.Accent,LineState.Slow=>Look.Fair,LineState.Wait=>WaitCell,_=>Brushes.Transparent},
+            Fill=state switch {LineState.Ok=>Look.Secondary,LineState.Slow=>Look.Fair,LineState.Wait=>WaitCell,_=>Brushes.Transparent},
             Stroke=state switch {LineState.Down=>Look.Danger,LineState.Off=>OffCell,_=>null},StrokeThickness=1});
         return panel;
     }
@@ -1580,7 +1629,7 @@ public partial class MainWindow : Window {
             if(locked.Length>0) note=(note??(region.Length>0&&region!=name?region:null)) is { } before?before+" · "+L10n.Text("protocol_only",ProtocolName(locked)):L10n.Text("protocol_only",ProtocolName(locked));
             var offered=node["test"] is JsonArray tests&&tests.Any(t=>t?["name"]?.GetValue<string>() is { } n&&Latency.LineOrder.Contains(n));
             // Fixed columns on every row: tile, name, delay (fixed width, right-aligned), cell slot (always 44 wide).
-            // Selected = a lifted row, a amber tile and a bolder name; nothing is added, so the columns never move.
+            // Selected = a lifted row, a violet tile and a bolder name; nothing is added, so the columns never move.
             var latency=quality is null?(measuring?"…":""):Ms(quality) ?? L10n.Text("quality_unreachable");
             var digits=new TextBlock {Text=latency,FontSize=12,Foreground=unreachable?Look.Danger:Look.Secondary,TextAlignment=TextAlignment.Right,VerticalAlignment=VerticalAlignment.Center};
             if(!unreachable) Typography.SetNumeralAlignment(digits,FontNumeralAlignment.Tabular);
@@ -1593,7 +1642,7 @@ public partial class MainWindow : Window {
             if(selected) {badge.Background=Look.Accent;if(badge.Child is TextBlock glyph) glyph.Foreground=Look.OnAccent;}
             var row=new Button {Height=note is null?48:52,Content=Columns(badge,label,right)};
             if(advanced) row.MouseRightButtonUp+=(_,e)=>{e.Handled=true;NodeOptions(row,id,()=>ShowNodes(list,ranked,query));};
-            var item=new Border {Background=selected?Look.Raised:Brushes.Transparent,Tag=selected};
+            var item=new Border {Background=selected?Look.Highlight:Brushes.Transparent,Tag=selected};
             var stack=new StackPanel();item.Child=stack;
             var head=new Grid();head.ColumnDefinitions.Add(new ColumnDefinition {Width=new GridLength(1,GridUnitType.Star)});head.ColumnDefinitions.Add(new ColumnDefinition {Width=GridLength.Auto});
             head.Children.Add(row);stack.Children.Add(head);
@@ -1610,7 +1659,7 @@ public partial class MainWindow : Window {
                 var grid=new UniformGrid {Columns=2,Margin=new Thickness(54,0,16,8)};
                 for(var i=0;i<Latency.LineOrder.Length;i++) {
                     var name_=Latency.LineOrder[i];var has=lines.TryGetValue(name_,out var lineMs);
-                    var value=Single(LineValue(lines,name_),11,!has?Look.Faint:lineMs<0?Look.Hex("#BFF0675A"):Look.Secondary);value.FontFamily=new FontFamily("Cascadia Mono, Consolas");
+                    var value=Single(LineValue(lines,name_),11,!has?Look.Faint:lineMs<0?Look.Hex("#BFE98578"):Look.Secondary);value.FontFamily=new FontFamily("Cascadia Mono, Consolas");
                     var cell=LineCells(new[]{states[i]},4);cell.Margin=new Thickness(0,0,7,0);
                     var line=Columns(cell,Single(LineName(i),12,Look.Faint),value);line.Height=24;line.Margin=new Thickness(0,0,i%2==0?20:0,0);
                     AutomationProperties.SetName(line,LineName(i)+", "+LineValue(lines,name_));
@@ -1669,7 +1718,7 @@ public partial class MainWindow : Window {
         list.Children.Add(note);
         popup.IsOpen=true;
     }
-    private static readonly Brush OpenRow=Look.Hex("#100E0D");
+    private static readonly Brush OpenRow=Look.Hex("#19191C");
     /// Opens or closes a node's line detail by animating its height, so the rows below slide instead of jumping.
     private static void Expand(Border detail,Border item,bool open) {
         detail.Child.Measure(new System.Windows.Size(detail.ActualWidth>0?detail.ActualWidth:double.PositiveInfinity,double.PositiveInfinity));
@@ -1681,7 +1730,7 @@ public partial class MainWindow : Window {
         else height.Completed+=(_,_)=>{detail.BeginAnimation(FrameworkElement.MaxHeightProperty,null);detail.MaxHeight=0;};
         detail.BeginAnimation(FrameworkElement.MaxHeightProperty,height);
         detail.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(open?1:0,duration));
-        item.Background=item.Tag is true?Look.Raised:open?OpenRow:Brushes.Transparent;
+        item.Background=item.Tag is true?Look.Highlight:open?OpenRow:Brushes.Transparent;
     }
     /// Smart (mainland China direct) or global routing; applies from the next connection.
     private void RoutingChoice() {

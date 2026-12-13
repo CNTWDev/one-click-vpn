@@ -591,8 +591,8 @@ macOS 同时会弹出一个提示框，点里面的「好」只是关掉它，�
   <data name="waiting_for_network" xml:space="preserve"><value>等待网络恢复…</value></data>
   <data name="waiting_title" xml:space="preserve"><value>等待网络</value></data>
   <data name="whats_new" xml:space="preserve"><value>本版更新</value></data>
-  <data name="whats_new_notes" xml:space="preserve"><value>新的暮色界面采用深蓝底色、珊瑚色点缀和更柔和的呼吸动效，取代原来的琥珀和月晕两种外观。
-连接后可查看最近 40 个采样点的下载与上传速率曲线。</value></data>
+  <data name="whats_new_notes" xml:space="preserve"><value>石墨紫界面采用深灰底色和柔白文字，突出当前节点和连接状态。
+在桌面端的活动列表中查看每条连接最近的下载速率变化。</value></data>
   <data name="whats_new_title" xml:space="preserve"><value>{0} 更新内容</value></data>
   <data name="where_would_you_like_to_connect" xml:space="preserve"><value>你想从哪里连接？</value></data>
   <data name="why_ai" xml:space="preserve"><value>AI 服务</value></data>

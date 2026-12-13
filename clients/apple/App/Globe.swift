@@ -122,7 +122,7 @@ final class SphereCache {
         guard let ctx=CGContext(data:nil,width:s,height:s,bitsPerComponent:8,bytesPerRow:0,space:CGColorSpaceCreateDeviceRGB(),bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue) else {return nil}
         // CoreGraphics counts y up; the lattice is laid out top-down like the other clients, then flipped.
         ctx.translateBy(x:0,y:CGFloat(s));ctx.scaleBy(x:1,y:-1)
-        let rgb:(CGFloat,CGFloat,CGFloat)=(255,210,184)
+        let rgb:(CGFloat,CGFloat,CGFloat)=(216,202,255)
         let size=Double(s),pitch=size*6/320,r=size*1.15/320,radius=size/2,lx=size*0.42,ly=size*0.34
         var y=pitch/2
         while y<size {

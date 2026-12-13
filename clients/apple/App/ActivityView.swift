@@ -8,6 +8,7 @@ struct ActivityView:View {
     @EnvironmentObject private var model:ClientModel
     /// The figures arrive every second (ClientModel.live): only this view redraws for them.
     @EnvironmentObject private var live:LiveFeed
+    @State private var samples:[String:[Int]]=[:]
     @State private var tab="conns"
     @State private var filter="all"
     @State private var query=""
@@ -24,11 +25,11 @@ struct ActivityView:View {
     /// The rule waiting for the person's yes.
     @State private var asking:(name:String,whole:Bool,policy:String)?
     private let mac=VeilbirdStyle.mac
-    private static let direct=Color(red:97/255,green:90/255,blue:80/255)
-    private static let row=Color(red:26/255,green:24/255,blue:22/255)
-    private static let line=Color(red:36/255,green:34/255,blue:30/255)
-    private static let card=Color(red:21/255,green:19/255,blue:17/255)
-    private static let dim=Color(red:126/255,green:117/255,blue:105/255)
+    private static let direct=VeilbirdStyle.faint
+    private static let row=VeilbirdStyle.divider
+    private static let line=VeilbirdStyle.divider
+    private static let card=VeilbirdStyle.input
+    private static let dim=VeilbirdStyle.faint
 
     private var data:[String:Any]? {model.since == nil ? nil:live.activity}
     private var conns:[[String:Any]] {data?["conns"] as? [[String:Any]] ?? []}
@@ -44,7 +45,7 @@ struct ActivityView:View {
             } else {
                 switch tab {
                 case "rank":ranking
-                case "hours":hours
+                case "hours":traffic
                 case "dns":lookups
                 default:connections
                 }
@@ -53,7 +54,11 @@ struct ActivityView:View {
         .padding(.horizontal,mac ? 24:16).padding(.top,mac ? 16:8).padding(.bottom,mac ? 16:0)
         .frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.top)
         .overlay(alignment:.bottom) {if let toast {toastView(toast)}}
-        .onChange(of:model.since) {_ in why=nil}
+        .onChange(of:model.since) {_ in why=nil;samples.removeAll();held=nil}
+        .onReceive(live.$activity) {snapshot in
+            guard mac,model.since != nil else {return}
+            record(snapshot?["conns"] as? [[String:Any]] ?? [])
+        }
         .alert(asking.map {L10n.text("rule_confirm",$0.name,Self.policyName($0.policy))} ?? "",
                isPresented:Binding(get:{asking != nil},set:{if !$0 {asking=nil}})) {
             Button(L10n.text("cancel"),role:.cancel) {asking=nil}
@@ -140,7 +145,7 @@ struct ActivityView:View {
         let selected=filter==key
         return Button {filter=key} label:{
             HStack(spacing:6) {
-                if let color {Rectangle().fill(color).frame(width:6,height:6)}
+                if color != nil {dot(key=="proxy")}
                 Text(title).font(.system(size:mac ? 12:13))
                 Text(L10n.number(count)).font(.system(size:11,design:.monospaced))
             }
@@ -168,9 +173,9 @@ struct ActivityView:View {
                     if mac {
                         HStack(spacing:12) {
                             Text(L10n.text("activity_domain")).padding(.leading,16).frame(maxWidth:.infinity,alignment:.leading)
-                            if !narrow {Text(L10n.text("activity_rule")).frame(width:150,alignment:.leading)}
+                            if !narrow {Text(L10n.text("activity_rule")).frame(width:104,alignment:.leading)}
                             Text(L10n.text("activity_out")).frame(width:76,alignment:.leading)
-                            Text(L10n.text("activity_down")).frame(width:76,alignment:.trailing)
+                            Text(L10n.text("activity_down")).frame(width:narrow ? 76:122,alignment:.trailing)
                             if !narrow {Text(L10n.text("activity_duration")).frame(width:52,alignment:.trailing)}
                         }.padding(.trailing,narrow ? 8:0).font(.system(size:11)).foregroundStyle(VeilbirdStyle.faint).lineLimit(1).frame(height:30)
                         .overlay(alignment:.bottom) {Rectangle().fill(Self.line).frame(height:1)}
@@ -197,6 +202,18 @@ struct ActivityView:View {
     private func selected(_ c:[String:Any])->Bool {why != nil && (why?["id"] as? String)==(c["id"] as? String)}
     /// The Mac list while the details column is open: the rule and the time leave room for the domain.
     private var narrow:Bool {mac && why != nil}
+    // Sample once per feed update, never on hover or filter changes. Drop closed connections.
+    private func record(_ rows:[[String:Any]]) {
+        var next:[String:[Int]]=[:]
+        for row in rows {
+            guard let id=row["id"] as? String,!id.isEmpty else {continue}
+            var series=Array((samples[id] ?? []).suffix(14))
+            series.append(max(0,int(row["rate"])))
+            next[id]=series
+        }
+        samples=next
+    }
+
     private func connectionRow(_ c:[String:Any])->some View {
         rowBody(c).contentShape(Rectangle())
             .onTapGesture {
@@ -214,12 +231,15 @@ struct ActivityView:View {
                     dot(proxy)
                     Text(c["host"] as? String ?? "").font(.system(size:13)).lineLimit(1).truncationMode(.middle)
                 }.frame(maxWidth:.infinity,alignment:.leading)
-                if !narrow {Text(c["rule"] as? String ?? "").font(.system(size:12,design:.monospaced)).foregroundStyle(VeilbirdStyle.secondary).lineLimit(1).frame(width:150,alignment:.leading)}
+                if !narrow {Text(c["rule"] as? String ?? "").font(.system(size:12,design:.monospaced)).foregroundStyle(VeilbirdStyle.secondary).lineLimit(1).frame(width:104,alignment:.leading)}
                 Text(exit(c)).font(.system(size:13)).foregroundStyle(proxy ? VeilbirdStyle.text:VeilbirdStyle.secondary).lineLimit(1).frame(width:76,alignment:.leading)
+                if !narrow {
+                    RateTrace(values:samples[c["id"] as? String ?? ""] ?? []).frame(width:34,height:18)
+                }
                 Text(Self.rate(rate)).font(.system(size:12,design:.monospaced)).foregroundStyle(rate>0 ? VeilbirdStyle.text:Self.dim).lineLimit(1).frame(width:76,alignment:.trailing)
                 if !narrow {Text(Self.elapsed(int(c["start"]))).font(.system(size:12,design:.monospaced)).foregroundStyle(VeilbirdStyle.secondary).lineLimit(1).frame(width:52,alignment:.trailing)}
             }.padding(.trailing,narrow ? 8:0).frame(height:36)
-            .background(selected(c) ? Color(red:29/255,green:27/255,blue:24/255):Color.clear,in:RoundedRectangle(cornerRadius:7)).overlay(alignment:.bottom) {Rectangle().fill(Self.row).frame(height:1)}
+            .background(selected(c) ? VeilbirdStyle.highlight:Color.clear,in:RoundedRectangle(cornerRadius:7)).overlay(alignment:.bottom) {Rectangle().fill(Self.row).frame(height:1)}
         } else {
             HStack(spacing:12) {
                 dot(proxy)
@@ -292,7 +312,7 @@ struct ActivityView:View {
             }
         }
         .padding(.horizontal,16).padding(.vertical,10)
-        .background(Color(red:44/255,green:41/255,blue:37/255),in:RoundedRectangle(cornerRadius:VeilbirdStyle.radius))
+        .background(VeilbirdStyle.selected,in:RoundedRectangle(cornerRadius:VeilbirdStyle.radius))
         .padding(.bottom,mac ? 4:12).padding(.horizontal,mac ? 0:4)
         .transition(.opacity.combined(with:.offset(y:6)))
     }
@@ -323,7 +343,7 @@ struct ActivityView:View {
         Text(text).font(mono ? .system(size:12,design:.monospaced):.system(size:12)).lineLimit(1)
             .foregroundStyle(lit ? VeilbirdStyle.text:VeilbirdStyle.secondary)
             .padding(.horizontal,10).frame(height:26)
-            .background(lit ? VeilbirdStyle.selected:Color(red:32/255,green:30/255,blue:27/255),in:RoundedRectangle(cornerRadius:7))
+            .background(lit ? VeilbirdStyle.selected:VeilbirdStyle.raised,in:RoundedRectangle(cornerRadius:7))
     }
     /// The connection panel (one click on a row): why it went this way, and everything the menu offers.
     /// The connection's details: a column at the right of the list on the Mac (the list gives it room, nothing is
@@ -357,7 +377,7 @@ struct ActivityView:View {
                         VStack(spacing:2) {
                             scopeButton(L10n.text("menu_whole_site",site),on:whole) {wholeSite=true}
                             scopeButton(L10n.text("menu_only_domain",host),on:!whole) {wholeSite=false}
-                        }.padding(2).background(Color(red:32/255,green:30/255,blue:27/255),in:RoundedRectangle(cornerRadius:8)).padding(.top,6)
+                        }.padding(2).background(VeilbirdStyle.raised,in:RoundedRectangle(cornerRadius:8)).padding(.top,6)
                     }
                     VStack(spacing:6) {
                         policyButton("menu_always_proxy","proxy",whole ? site:host,whole)
@@ -482,6 +502,15 @@ struct ActivityView:View {
         let rows=data?["hours"] as? [[Any]] ?? []
         return (0..<24).map {i in i<rows.count && rows[i].count==2 ? (int(rows[i][0]),int(rows[i][1])):(0,0)}
     }
+    private var traffic:some View {
+        let domains=data?["domains"] as? [[String:Any]] ?? []
+        return ScrollView {
+            VStack(spacing:14) {
+                hours.frame(height:248)
+                rankList(L10n.text("activity_by_domain"),Array(domains.prefix(5)),mono:false,note:nil)
+            }
+        }
+    }
     private var hours:some View {
         let (p,d)=split,values=hourValues
         let peak=(0..<24).max {values[$0].0+values[$0].1 < values[$1].0+values[$1].1} ?? 0
@@ -537,7 +566,10 @@ struct ActivityView:View {
     }
 
     // MARK: Helpers
-    private func dot(_ proxy:Bool)->some View {Rectangle().fill(proxy ? VeilbirdStyle.accent:Self.direct).frame(width:6,height:6)}
+    @ViewBuilder private func dot(_ proxy:Bool)->some View {
+        if proxy {Rectangle().fill(VeilbirdStyle.secondary).frame(width:6,height:6)}
+        else {Circle().strokeBorder(Self.direct,lineWidth:1).frame(width:7,height:7)}
+    }
     private func flag(_ value:Any?)->Bool {value as? Bool ?? false}
     private func int(_ value:Any?)->Int {(value as? NSNumber)?.intValue ?? (value as? Int) ?? 0}
     static func size(_ value:Int)->String {
@@ -564,7 +596,7 @@ struct DotBar:View {
         Canvas {context,size in
             let count=Int((size.width+2)/6),lit=share<=0 ? 0:max(1,Int((Double(count)*min(1,share)).rounded()))
             for i in 0..<max(0,count) {
-                context.fill(Path(CGRect(x:CGFloat(i)*6,y:0,width:4,height:size.height)),with:.color(i<lit ? color:Color(red:40/255,green:37/255,blue:33/255)))
+                context.fill(Path(CGRect(x:CGFloat(i)*6,y:0,width:4,height:size.height)),with:.color(i<lit ? color:VeilbirdStyle.selected))
             }
         }.accessibilityHidden(true)
     }
@@ -581,10 +613,10 @@ struct HourBars:View {
             let step=(size.width-width)/23
             let rows=max(1,Int((size.height+pitch-block)/pitch))
             let top=max(1,hours.map {$0.0+$0.1}.max() ?? 1)
-            let direct=Color(red:97/255,green:90/255,blue:80/255)
+            let direct=VeilbirdStyle.faint
             for i in 0..<min(24,hours.count) {
                 let left=(CGFloat(i)*step).rounded(),(p,d)=hours[i]
-                if p+d==0 {context.fill(Path(CGRect(x:left,y:size.height-block,width:width,height:block)),with:.color(Color(red:30/255,green:28/255,blue:25/255)));continue}
+                if p+d==0 {context.fill(Path(CGRect(x:left,y:size.height-block,width:width,height:block)),with:.color(VeilbirdStyle.divider));continue}
                 let dRows=d<=0 ? 0:max(1,Int((Double(rows)*Double(d)/Double(top)).rounded()))
                 let pRows=p<=0 ? 0:max(1,min(rows-dRows,Int((Double(rows)*Double(p)/Double(top)).rounded())))
                 for r in 0..<dRows {context.fill(Path(CGRect(x:left,y:size.height-block-CGFloat(r)*pitch,width:width,height:block)),with:.color(direct))}
@@ -593,6 +625,24 @@ struct HourBars:View {
                     let h=CGFloat(dRows+pRows)*pitch
                     context.stroke(Path(CGRect(x:left-3.5,y:size.height-h-3.5,width:width+7,height:h+5)),with:.color(VeilbirdStyle.text.opacity(0.5)),style:StrokeStyle(lineWidth:1,dash:[3,2]))
                 }
+            }
+        }.accessibilityHidden(true)
+    }
+}
+
+/// Fifteen recent readings, scaled per connection. Absolute speed stays in the adjacent label.
+private struct RateTrace:View {
+    let values:[Int]
+    var body:some View {
+        Canvas {context,size in
+            let peak=Double(max(1,values.max() ?? 0))
+            let step=size.width/15
+            for i in 0..<15 {
+                let index=i+values.count-15
+                let rate=index<0 ? 0:values[index]
+                let height=max(1,size.height*CGFloat(sqrt(Double(rate)/peak)))
+                let rect=CGRect(x:CGFloat(i)*step,y:(size.height-height)/2,width:step*0.65,height:height)
+                context.fill(Path(rect),with:.color(rate>0 ? VeilbirdStyle.accent:VeilbirdStyle.track))
             }
         }.accessibilityHidden(true)
     }
