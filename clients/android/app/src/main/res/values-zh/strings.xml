@@ -165,7 +165,6 @@
   <string name="diag_unreached">连不上</string>
   <string name="disconnect_action">断开连接</string>
   <string name="disconnect_before_changing_location">请先断开连接，再更换位置。</string>
-  <string name="disconnect_before_changing_routing">请先断开连接再切换分流方式。</string>
   <string name="disconnect_before_selecting_another_location">请先断开连接，再选择新的连接位置。</string>
   <string name="disconnect_before_signing_out_hint">退出登录前请先断开 VPN。</string>
   <string name="disconnect_status">断开</string>
@@ -584,7 +583,7 @@
   <string name="waiting_for_network">等待网络恢复…</string>
   <string name="waiting_title">等待网络</string>
   <string name="whats_new">本版更新</string>
-  <string name="whats_new_notes">石墨紫界面采用深灰底色和柔白文字，突出当前节点和连接状态。\n在桌面端的活动列表中查看每条连接最近的下载速率变化。</string>
+  <string name="whats_new_notes">切换智能分流和全局模式时，已连接的 VPN 会自动重连。未连接时只保存选择。</string>
   <string name="whats_new_title">%1$s 更新内容</string>
   <string name="where_would_you_like_to_connect">你想从哪里连接？</string>
   <string name="why_ai">AI 服务</string>

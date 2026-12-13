@@ -823,8 +823,8 @@ struct ClientView:View {
                         .padding(.vertical,6)
                 }
                 Segmented(items:[("smart",L10n.text("routing_smart")),("global",L10n.text("routing_global"))],selection:model.routing) {value in
-                    if model.connected {model.message=L10n.text("disconnect_before_changing_routing")} else {model.routing=value}
-                }.padding(.top,mac ? 8:12)
+                    model.chooseRouting(value)
+                }.disabled(model.busy).padding(.top,mac ? 8:12)
                 caption(L10n.text(model.routing=="smart" ? "routing_smart_detail":"routing_global_detail")).padding(.top,8)
                 if model.connected {caption(L10n.text("test_after_disconnecting")).padding(.top,4)}
                 if model.nodes.count>6 {

@@ -165,7 +165,6 @@
   <string name="diag_unreached">No answer</string>
   <string name="disconnect_action">Disconnect</string>
   <string name="disconnect_before_changing_location">Disconnect before changing location.</string>
-  <string name="disconnect_before_changing_routing">Disconnect before changing the routing mode.</string>
   <string name="disconnect_before_selecting_another_location">Disconnect before selecting another location.</string>
   <string name="disconnect_before_signing_out_hint">Disconnect the VPN before signing out.</string>
   <string name="disconnect_status">Disconnect</string>
@@ -584,7 +583,7 @@
   <string name="waiting_for_network">Waiting for network…</string>
   <string name="waiting_title">No network</string>
   <string name="whats_new">What\'s new</string>
-  <string name="whats_new_notes">Graphite Violet pairs soft white text with a charcoal background and highlights your current location and connection status.\nOn desktop, see recent download speeds for each connection in Activity.</string>
+  <string name="whats_new_notes">Switching between Smart and Global now reconnects an active VPN automatically. If disconnected, the app saves your choice for next time.</string>
   <string name="whats_new_title">What\'s new in %1$s</string>
   <string name="where_would_you_like_to_connect">Where would you like to connect?</string>
   <string name="why_ai">AI service</string>

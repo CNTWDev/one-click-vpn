@@ -4,6 +4,17 @@
 发布时（CI 或 `npm run release:client`）这一节自动成为「更新说明」；客户端按自己的语言显示，更新横幅显示第一条，点开看全部。
 格式固定：`## 版本号`，下面 `### zh` / `### en` / `### ru`，每条以 `- ` 开头。
 
+## 1.0.58
+
+### zh
+- 切换智能分流和全局模式时，已连接的 VPN 会自动重连。未连接时只保存选择。
+
+### en
+- Switching between Smart and Global now reconnects an active VPN automatically. If disconnected, the app saves your choice for next time.
+
+### ru
+- При переключении между умным и глобальным режимами активное VPN-соединение автоматически перезапускается. Если VPN отключён, выбор сохраняется до следующего подключения.
+
 ## 1.0.57
 
 ### zh

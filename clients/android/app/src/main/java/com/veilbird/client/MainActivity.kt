@@ -1071,6 +1071,7 @@ class MainActivity : Activity() {
     private fun deviceLimit(data: JSONObject) = if (data.isNull("limit")) L10n.text(R.string.devices_unlimited) else L10n.number(data.optInt("limit"))
     private fun totalTraffic(data: JSONObject) = data.optJSONObject("traffic")?.let { (it.optString("uploadBytes", "0").toLongOrNull() ?: 0) + (it.optString("downloadBytes", "0").toLongOrNull() ?: 0) }
     private fun showState() {
+        if (page == "nodes" && displayedRouting != getSharedPreferences("preferences", MODE_PRIVATE).getString("routing", "smart")) render()
         updateSignal?.invoke()
         val active = ConnectionStateStore.active; val since = ConnectionStateStore.since
         val state = Guidance.state()
@@ -1512,10 +1513,12 @@ class MainActivity : Activity() {
             }
         }.start()
     }
-    /** Smart (mainland China direct) or global routing; applies from the next connection. */
+    // The system tile can change this while the Locations page is still visible.
+    private var displayedRouting: String? = null
     private fun routingChoice() {
         val prefs = getSharedPreferences("preferences", MODE_PRIVATE)
         val mode = prefs.getString("routing", "smart")!!
+        displayedRouting = mode
         val choice = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; background = rounded(Palette.surface, 12); setPadding(4.dp, 4.dp, 4.dp, 4.dp) }
         for ((value, title) in listOf("smart" to R.string.routing_smart, "global" to R.string.routing_global)) {
             val selected = value == mode
@@ -1524,8 +1527,9 @@ class MainActivity : Activity() {
                 contentDescription = L10n.text(title) + if (selected) L10n.text(R.string.current_page) else ""
                 setOnClickListener {
                     if (busy || selected) return@setOnClickListener
-                    if (ConnectionStateStore.active) { alert(L10n.text(R.string.disconnect_before_changing_routing)); return@setOnClickListener }
-                    Haptics.tick(it); prefs.edit().putString("routing", value).apply(); render()
+                    Haptics.tick(it)
+                    prefs.edit().putString("routing", value).apply()
+                    render()
                 }
             }, LinearLayout.LayoutParams(0, 36.dp, 1f).apply { if (value == "global") marginStart = 4.dp })
         }

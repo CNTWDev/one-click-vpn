@@ -167,7 +167,6 @@
   <data name="diag_unreached" xml:space="preserve"><value>连不上</value></data>
   <data name="disconnect_action" xml:space="preserve"><value>断开连接</value></data>
   <data name="disconnect_before_changing_location" xml:space="preserve"><value>请先断开连接，再更换位置。</value></data>
-  <data name="disconnect_before_changing_routing" xml:space="preserve"><value>请先断开连接再切换分流方式。</value></data>
   <data name="disconnect_before_selecting_another_location" xml:space="preserve"><value>请先断开连接，再选择新的连接位置。</value></data>
   <data name="disconnect_before_signing_out_hint" xml:space="preserve"><value>退出登录前请先断开 VPN。</value></data>
   <data name="disconnect_status" xml:space="preserve"><value>断开</value></data>
@@ -591,8 +590,7 @@ macOS 同时会弹出一个提示框，点里面的「好」只是关掉它，�
   <data name="waiting_for_network" xml:space="preserve"><value>等待网络恢复…</value></data>
   <data name="waiting_title" xml:space="preserve"><value>等待网络</value></data>
   <data name="whats_new" xml:space="preserve"><value>本版更新</value></data>
-  <data name="whats_new_notes" xml:space="preserve"><value>石墨紫界面采用深灰底色和柔白文字，突出当前节点和连接状态。
-在桌面端的活动列表中查看每条连接最近的下载速率变化。</value></data>
+  <data name="whats_new_notes" xml:space="preserve"><value>切换智能分流和全局模式时，已连接的 VPN 会自动重连。未连接时只保存选择。</value></data>
   <data name="whats_new_title" xml:space="preserve"><value>{0} 更新内容</value></data>
   <data name="where_would_you_like_to_connect" xml:space="preserve"><value>你想从哪里连接？</value></data>
   <data name="why_ai" xml:space="preserve"><value>AI 服务</value></data>
