@@ -92,7 +92,7 @@ struct MenuBarView:View {
                                 Text(model.actionLabel).font(.system(size:13,weight:.semibold)).lineLimit(1)
                             }.padding(.horizontal,14).frame(maxWidth:.infinity).frame(height:40).contentShape(Rectangle())
                             .foregroundStyle(on ? VeilbirdStyle.text:VeilbirdStyle.onAccent)
-                            .background(actionFill(on),in:RoundedRectangle(cornerRadius:VeilbirdStyle.radius))
+                            .background(VeilbirdStyle.actionFill(on),in:RoundedRectangle(cornerRadius:VeilbirdStyle.radius))
                         }.buttonStyle(.plain)
                         .accessibilityLabel(model.ringState == .failed ? model.actionLabel:L10n.text(model.connected ? (model.since == nil ? "cancel":"disconnect_action"):"connect_action"))
                         if let trouble=model.trouble,let second=trouble.secondary {
@@ -136,7 +136,7 @@ struct MenuBarView:View {
         return VStack(spacing:4) {
             HStack(spacing:8) {
                 if state == .connected {
-                    Circle().fill(Color(red:0.55,green:0.84,blue:0.73)).frame(width:7,height:7)
+                    Circle().fill(VeilbirdStyle.connected).frame(width:7,height:7)
                 } else if state == .connecting || state == .switching || state == .reconnecting {
                     ProgressView().controlSize(.small)
                 }
@@ -273,12 +273,6 @@ struct MenuBarView:View {
         Task {await model.checkForUpdate();checking=false}
     }
     /// The home portrait in small: the sphere is the switch, and its ring draws the state once hidden.
-    private func actionFill(_ on:Bool)->LinearGradient {
-        let top=on ? VeilbirdStyle.selected:VeilbirdStyle.light
-        let bottom=on ? VeilbirdStyle.raised:VeilbirdStyle.accent
-        return LinearGradient(colors:[top,bottom],startPoint:.top,endPoint:.bottom)
-    }
-
     // Static decoration sits behind live routes and never intercepts a tap.
     private var portraitBackground:some View {
         let accent=VeilbirdStyle.accent

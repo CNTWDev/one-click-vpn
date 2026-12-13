@@ -1238,7 +1238,7 @@ public partial class MainWindow : Window {
         fileLines=new List<SealedText>();
         // The state (or the cause of a failure) and two lines held for its detail (or the next step): one height in
         // every state, so nothing below moves when a connection comes up, drops or fails.
-        statusTitle=new TextBlock {FontSize=24,FontWeight=FontWeights.Light,TextWrapping=TextWrapping.NoWrap,TextTrimming=TextTrimming.CharacterEllipsis};
+        statusTitle=new TextBlock {FontSize=24,FontWeight=FontWeights.Medium,TextWrapping=TextWrapping.NoWrap,TextTrimming=TextTrimming.CharacterEllipsis};
         statusDetail=new TextBlock {FontSize=13,Foreground=Look.Secondary,Height=38,Margin=new Thickness(0,2,0,0),TextWrapping=TextWrapping.Wrap,TextTrimming=TextTrimming.CharacterEllipsis};
         var stateBlock=new StackPanel {Margin=new Thickness(4,8,4,0)};
         stateBlock.Children.Add(statusTitle);stateBlock.Children.Add(statusDetail);
@@ -1339,18 +1339,20 @@ public partial class MainWindow : Window {
             actionLabel.Text=trouble?.Primary??L10n.Text(state switch {LinkState.Idle=>"seal_action",LinkState.Connecting=>"cancel",_=>"unseal_action"});
             // Filled, no outline: solid amber with dark text while exposed, a quiet dark fill while hidden.
             actionButton.Foreground=on?Look.Text:Look.OnAccent;
-            actionButton.Background=on?Look.Raised:Look.Accent;
+            actionButton.Background=on
+                ?new LinearGradientBrush(((SolidColorBrush)Look.Selected).Color,((SolidColorBrush)Look.Raised).Color,90)
+                :new LinearGradientBrush(Look.LightColor,Look.AccentColor,90);
             AutomationProperties.SetName(actionButton,trouble?.Primary??L10n.Text(state switch {LinkState.Idle=>"connect_action",LinkState.Connecting=>"cancel",_=>"disconnect_action"}));
             if(secondaryButton is not null) {
                 secondaryButton.Content=trouble?.Secondary??"";
                 secondaryButton.Visibility=trouble?.Secondary is null?Visibility.Collapsed:Visibility.Visible;
             }
-            actionDot.Fill=Look.Accent;actionDot.Visibility=on?Visibility.Visible:Visibility.Collapsed;
+            actionDot.Fill=ConnectedInk;actionDot.Visibility=state==LinkState.Connected?Visibility.Visible:Visibility.Collapsed;
             shownState=key;dotBreathing=null;BreatheDot();
             ShowChecks(state);
         }
         if(actionButton is not null) actionButton.IsEnabled=!busy||connection.Active;
-        if(statusTitle is not null) statusTitle.Foreground=state switch {LinkState.Connected=>Look.Accent,LinkState.Failed=>Look.Fair,_=>Look.Text};
+        if(statusTitle is not null) statusTitle.Foreground=state switch {LinkState.Connected=>ConnectedInk,LinkState.Failed=>Look.Fair,_=>Look.Text};
         if(portrait is not null) portrait.Invite="";
         if(sealedShown==seal||portrait is null||fileLines is null) return;
         var moving=sealedShown is not null&&Motion;

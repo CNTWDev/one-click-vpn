@@ -238,6 +238,11 @@ class Portrait(context: Context) : View(context) {
         val lost = st == LinkState.RECONNECTING || st == LinkState.WAITING
         val dim = when { st == LinkState.FAILED -> .42f; lost -> .5f; connected -> .55f; busy -> .6f; else -> .8f + .12f * breath }
         bitmapPaint.alpha = (255 * dim).toInt()
+        canvas.save()
+        path.reset(); path.addCircle(cx, cy, radius, Path.Direction.CW)
+        canvas.clipPath(path)
+        glow(canvas, cx - .44f * radius, cy - .88f * radius, 1.55f * radius, Palette.accent, .26f)
+        canvas.restore()
         canvas.drawBitmap(sphere(s), cx - radius, cy - radius, bitmapPaint)
         // A faint rim of light just outside the globe.
         paint.shader = RadialGradient(cx, cy, radius * 1.09f, intArrayOf(Palette.alpha(Palette.light, (11 * dim).toInt()), Palette.alpha(Palette.light, 0)), floatArrayOf(.917f, 1f), Shader.TileMode.CLAMP)

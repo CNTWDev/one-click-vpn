@@ -302,6 +302,11 @@ struct PortraitView:View {
         var layer=g
         layer.opacity=dimming(f)
         let rect=CGRect(x:f.cx-f.radius,y:f.cy-f.radius,width:f.s,height:f.s)
+        if !small {
+            var daylight=g
+            daylight.clip(to:Path(ellipseIn:rect))
+            glow(daylight,f.cx-0.44*f.radius,f.cy-0.88*f.radius,1.55*f.radius,VeilbirdStyle.accent,0.26)
+        }
         layer.draw(Image(decorative:image,scale:1),in:rect)
         // A faint rim of light just outside the globe.
         let rim=Path(ellipseIn:rect.insetBy(dx:-0.045*f.s,dy:-0.045*f.s))

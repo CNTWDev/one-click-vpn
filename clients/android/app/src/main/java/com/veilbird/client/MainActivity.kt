@@ -739,7 +739,7 @@ class MainActivity : Activity() {
         }.also { add(it, height = 0, top = 8, bottom = 12).apply { (layoutParams as LinearLayout.LayoutParams).weight = 1f } }
         // The state: a title (or the cause of a failure) and two lines held for the detail (or the next step), the same
         // height in every state, so nothing below moves when a connection comes up, drops or fails.
-        stateTitle = text("", 26f, Palette.text, 300).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; setPadding(4.dp, 0, 4.dp, 0) }
+        stateTitle = text("", 26f, Palette.text, 500).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; setPadding(4.dp, 0, 4.dp, 0) }
         add(stateTitle!!)
         stateDetail = text("", 14f, Palette.secondary).apply { minLines = 2; maxLines = 2; ellipsize = TextUtils.TruncateAt.END; setPadding(4.dp, 0, 4.dp, 0) }
         add(stateDetail!!, top = 6)
@@ -756,7 +756,7 @@ class MainActivity : Activity() {
         // hidden; after a failure it is the way out of it (manage devices, use automatic…), with "try again" beside it.
         action = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(18.dp, 0, 18.dp, 0); isClickable = true; isFocusable = true
-            actionDot = View(this@MainActivity).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Palette.accent) }; visibility = View.GONE }
+            actionDot = View(this@MainActivity).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Palette.connected) }; visibility = View.GONE }
                 .also { addView(it, LinearLayout.LayoutParams(6.dp, 6.dp).apply { marginEnd = 10.dp }) }
             actionLabel = text("", 16f, Palette.onAccent, 600).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }.also { addView(it, LinearLayout.LayoutParams(-2, -2)) }
             setOnClickListener { if (!busy) trouble(shownTrouble?.primaryDo) }
@@ -1080,7 +1080,10 @@ class MainActivity : Activity() {
         if (state != shownState || trouble != shownTrouble) {
             action?.apply {
                 contentDescription = when (state) { LinkState.IDLE -> L10n.text(R.string.connect_action); LinkState.FAILED -> L10n.text(trouble!!.primary); LinkState.CONNECTING -> L10n.text(R.string.cancel); else -> L10n.text(R.string.disconnect_action) }
-                background = RippleDrawable(ColorStateList.valueOf(Palette.alpha(if (on) Palette.text else Palette.onAccent, if (on) 22 else 40)), rounded(if (on) Palette.raised else Palette.accent, 16), null)
+                background = RippleDrawable(ColorStateList.valueOf(Palette.alpha(if (on) Palette.text else Palette.onAccent, if (on) 22 else 40)), GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    if (on) intArrayOf(Palette.selected, Palette.raised) else intArrayOf(Palette.light, Palette.accent)
+                ).apply { cornerRadius = 16.dp.toFloat() }, null)
             }
             actionLabel?.apply {
                 swap(when (state) { LinkState.IDLE -> L10n.text(R.string.seal_action); LinkState.CONNECTING -> L10n.text(R.string.cancel); LinkState.FAILED -> L10n.text(trouble!!.primary); else -> L10n.text(R.string.unseal_action) })
@@ -1107,7 +1110,7 @@ class MainActivity : Activity() {
                 LinkState.FAILED -> trouble!!.title
                 else -> L10n.text(R.string.exposed_status)
             })
-            setTextColor(when (state) { LinkState.FAILED -> Palette.fair; LinkState.CONNECTED -> Palette.accent; else -> Palette.text })
+            setTextColor(when (state) { LinkState.FAILED -> Palette.fair; LinkState.CONNECTED -> Palette.connected; else -> Palette.text })
         }
         // Mask private fields while connecting. Only the connected state lights the action dot.
         val seal = active
