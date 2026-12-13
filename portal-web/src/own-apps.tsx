@@ -58,7 +58,7 @@ export function OwnApps({ exits = [] }: { exits?: Spot[] }) {
   return <article className="home-app" aria-labelledby="home-title">
     <div className="home-app-head">
       <div className="home-app-text">
-        <p className="home-tagline"><span className="home-badge">{t("推荐")}</span><span className="home-meta">{site?.name || PRODUCT_NAME} App</span></p>
+        <p className="home-tagline"><span className="home-meta">{site?.name || PRODUCT_NAME}</span></p>
         <h1 id="home-title">{t("下载客户端，登录即用")}</h1>
         <p className="home-lead">{t("自动选择最快的线路，断线时自动切换。")}</p>
         {!releases && !error ? <Skeleton height={52} width={220} />

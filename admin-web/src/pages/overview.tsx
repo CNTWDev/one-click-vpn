@@ -31,7 +31,7 @@ export function OverviewPage({ pendingUsers: pending, pendingCount, activeUsers,
   const nearQuota = stats?.nearQuota ?? [];
   const todo = Math.max(pendingCount, pending.length) + attention.length + expiring.length + nearQuota.length;
   return <>
-    <PageHeader title={t("运维总览")} description={t("从账号准入到边缘节点，集中查看当前需要处理的事项。")} actions={<button className="button ghost" onClick={() => { void onRefresh(); void loadStats(true); }}><Icon name="refresh" size={16} />{t("刷新")}</button>} />
+    <PageHeader title={t("运维总览")} actions={<button className="button ghost" onClick={() => { void onRefresh(); void loadStats(true); }}><Icon name="refresh" size={16} />{t("刷新")}</button>} />
     <section className="metric-grid">
       <a href={href("nodes", { filter: attention.length ? "attention" : "online" })} ><small>{t("心跳在线")}</small><b>{online}<em> / {nodes.length}</em></b><small>{t("有健康服务且未暂停或摘除：{0}", [nodes.filter(serving).length])}</small><span className={attention.length ? "danger" : ""}>{attention.length ? t("{0} 个需关注 →", [attention.length]) : t("查看节点 →")}</span></a>
       <a href={href("users", { filter: "active" })}><small>{t("当前在线")}</small><b>{stats ? stats.online.users : "—"}</b><span>{stats ? t("{0} 台设备 · 共 {1} 个账号", [stats.online.devices, activeUsers]) : t("共 {0} 个账号", [activeUsers])}</span></a>

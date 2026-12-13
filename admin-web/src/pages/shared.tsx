@@ -170,10 +170,10 @@ export function TableToolbar({ search, onSearch, placeholder, chips, chip, onChi
   useConsoleLanguage();
   return <div className="table-toolbar">
     <label className="search-field"><Icon name="search" size={16} /><input type="search" value={search} onChange={(event) => onSearch(event.target.value)} placeholder={placeholder} aria-label={placeholder} />{search && <button type="button" aria-label={t("清除搜索")} onClick={() => onSearch("")}><Icon name="close" size={14} /></button>}</label>
-    {chips && <div className="chips" role="group" aria-label={t("筛选")}>{chips.map((item) => <button key={item.value} type="button" className={chip === item.value ? "active" : ""} aria-pressed={chip === item.value} onClick={() => onChip?.(item.value)}>{item.label}{item.count !== undefined && <em>{item.count.toLocaleString(intlLocales[consoleLanguage.locale()])}</em>}</button>)}</div>}
     <span className="grow" />
     {children}
     {sortOptions && <label className="sort-field"><span>{t("排序")}</span><select value={sort} onChange={(event) => onSort?.(event.target.value)}>{sortOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>}
+    {chips && <div className="chips" role="group" aria-label={t("筛选")}>{chips.map((item) => <button key={item.value} type="button" className={chip === item.value ? "active" : ""} aria-pressed={chip === item.value} onClick={() => onChip?.(item.value)}>{item.label}{item.count !== undefined && <em>{item.count.toLocaleString(intlLocales[consoleLanguage.locale()])}</em>}</button>)}</div>}
   </div>;
 }
 

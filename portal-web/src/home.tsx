@@ -112,13 +112,12 @@ export function Home({ user, onLogout, onManual }: { user: User; onLogout: () =>
       <span>{t("设备已超限（{0}/{1}），仅最早的 {1} 个可用。", [account.deviceCount, account.deviceLimit!])}</span>
       <button type="button" className="ghost small" onClick={() => document.getElementById("devices-title")?.focus()}>{t("管理设备与配置")}</button>
     </div>}
-    <p className="file-label home-sec home-sec-first">{t("§01 客户端")}</p>
     <section className={`home-start${ownApps ? "" : " solo"}`}>
       {ownApps && <OwnApps exits={exits} />}
       <AccountSubscription state={subscription} nodes={nodes} notify={notify} onLogout={onLogout} solo={!ownApps} />
     </section>
 
-    <p className="file-label home-sec">{t("§02 账号")}</p>
+    <h2 className="home-sec">{t("账号")}</h2>
     <section className="card home-stats" aria-label={t("账号概况")}>
       <div><small>{access?.state === "expired" ? t("已到期") : t("有效期至")}</small>{account ? account.expiresAt ? <strong className={`pixel-figure${ending ? " warning-text" : ""}`}>{isoDate(account.expiresAt)}</strong> : <strong>{t("长期有效")}</strong> : <Skeleton height={30} width="60%" />}
         {account?.expiresAt && <span className={`home-stat-note${ending ? " warning-text" : ""}`}>{ending ? t("还剩 {0} 天", [left ?? 0]) : date(account.expiresAt)}</span>}</div>
@@ -131,10 +130,10 @@ export function Home({ user, onLogout, onManual }: { user: User; onLogout: () =>
           : account && <span className={`home-stat-note${crowded ? " warning-text" : ""}`}>{t("现在在线 {0} 处", [account.online.total])}</span>}</div>
     </section>
     {accountError && <InlineError message={accountError} onRetry={() => void loadAccount()} />}
-    <p className="file-label home-sec">{t("§03 用量")}</p>
+    <h2 className="home-sec">{t("用量")}</h2>
     <UsageCard usage={usage} onLogout={onLogout} />
 
-    <p className="file-label home-sec">{t("§04 设备")}</p>
+    <h2 className="home-sec">{t("设备")}</h2>
     <section className="card home-list" aria-labelledby="devices-title">
       <h2 id="devices-title" tabIndex={-1}>{t("我的设备")}</h2>
       {!account ? <ul><li><Skeleton height={36} /></li><li><Skeleton height={36} /></li></ul>
