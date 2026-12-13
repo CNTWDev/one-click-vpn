@@ -92,7 +92,7 @@ struct MenuBarView:View {
                                 Text(model.actionLabel).font(.system(size:13,weight:.semibold)).lineLimit(1)
                             }.padding(.horizontal,14).frame(maxWidth:.infinity).frame(height:40).contentShape(Rectangle())
                             .foregroundStyle(on ? VeilbirdStyle.text:VeilbirdStyle.onAccent)
-                            .background(on ? VeilbirdStyle.raised:VeilbirdStyle.accent,in:RoundedRectangle(cornerRadius:VeilbirdStyle.radius))
+                            .background(actionFill(on),in:RoundedRectangle(cornerRadius:VeilbirdStyle.radius))
                         }.buttonStyle(.plain)
                         .accessibilityLabel(model.ringState == .failed ? model.actionLabel:L10n.text(model.connected ? (model.since == nil ? "cancel":"disconnect_action"):"connect_action"))
                         if let trouble=model.trouble,let second=trouble.secondary {
@@ -234,19 +234,23 @@ struct MenuBarView:View {
     }
     private var quickSettings:some View {
         VStack(spacing:0) {
-            setting("quick_smart_routing",model.routing == "smart") {value in
+            setting("quick_smart_routing","arrow.triangle.branch",model.routing == "smart") {value in
                 model.routing=value ? "smart":"global";applyNow()
             }
-            setting("kill_switch",model.killSwitch) {value in model.killSwitch=value;applyNow()}
-            setting("quick_open_at_login",openAtLogin) {value in
+            setting("kill_switch","lock.shield",model.killSwitch) {value in model.killSwitch=value;applyNow()}
+            setting("quick_open_at_login","power",openAtLogin) {value in
                 do {if value {try SMAppService.mainApp.register()} else {try SMAppService.mainApp.unregister()};openAtLogin=value} catch {model.message=error.localizedDescription}
             }
-            setting("quick_menu_bar_speed",menuBarSpeed) {menuBarSpeed=$0}
+            setting("quick_menu_bar_speed","speedometer",menuBarSpeed) {menuBarSpeed=$0}
         }.padding(.horizontal,12).background(VeilbirdStyle.surface,in:RoundedRectangle(cornerRadius:VeilbirdStyle.radius))
     }
-    private func setting(_ key:String,_ value:Bool,change:@escaping (Bool)->Void)->some View {
+    private func setting(_ key:String,_ symbol:String,_ value:Bool,change:@escaping (Bool)->Void)->some View {
         Toggle(isOn:Binding(get:{value},set:change)) {
-            Text(L10n.text(key)).font(.system(size:13)).frame(maxWidth:.infinity,alignment:.leading)
+            HStack(spacing:8) {
+                Image(systemName:symbol).font(.system(size:13)).foregroundStyle(VeilbirdStyle.secondary)
+                    .frame(width:16).accessibilityHidden(true)
+                Text(L10n.text(key)).font(.system(size:13)).frame(maxWidth:.infinity,alignment:.leading)
+            }
         }.toggleStyle(.switch).controlSize(.small).tint(VeilbirdStyle.accent).frame(minHeight:38)
     }
     /// A tunnel that is up takes a changed routing or kill switch at once, by connecting again.
@@ -269,9 +273,31 @@ struct MenuBarView:View {
         Task {await model.checkForUpdate();checking=false}
     }
     /// The home portrait in small: the sphere is the switch, and its ring draws the state once hidden.
+    private func actionFill(_ on:Bool)->LinearGradient {
+        let top=on ? VeilbirdStyle.selected:VeilbirdStyle.light
+        let bottom=on ? VeilbirdStyle.raised:VeilbirdStyle.accent
+        return LinearGradient(colors:[top,bottom],startPoint:.top,endPoint:.bottom)
+    }
+
+    // Static decoration sits behind live routes and never intercepts a tap.
+    private var portraitBackground:some View {
+        let accent=VeilbirdStyle.accent
+        let ground=VeilbirdStyle.ground
+        return ZStack {
+            RadialGradient(colors:[accent.opacity(0.21),accent.opacity(0)],center:.center,startRadius:40,endRadius:128)
+                .frame(width:256,height:256).scaleEffect(x:1.08,y:0.72).offset(x:-12,y:-10)
+            Ellipse().stroke(accent.opacity(0.22),lineWidth:0.7).frame(width:240,height:56).rotationEffect(.degrees(-17))
+            Ellipse().stroke(accent.opacity(0.16),style:StrokeStyle(lineWidth:0.8,dash:[1,2]))
+                .frame(width:286,height:78).rotationEffect(.degrees(-17))
+            Circle().fill(ground).frame(width:136,height:136)
+                .overlay(Circle().fill(RadialGradient(colors:[accent.opacity(0.32),accent.opacity(0)],center:UnitPoint(x:0.28,y:0),startRadius:0,endRadius:106)))
+                .overlay(Circle().stroke(LinearGradient(colors:[VeilbirdStyle.light.opacity(0.54),Color.clear],startPoint:.topLeading,endPoint:.center),lineWidth:0.8))
+        }.frame(height:136).allowsHitTesting(false).accessibilityHidden(true)
+    }
     private func menuPortrait(_ on:Bool)->some View {
         Button {act(model.trouble?.primaryDo)} label:{
-            LivePortrait(state:model.ringState,since:on ? model.since:nil,small:true).frame(maxWidth:.infinity).frame(height:136).contentShape(Circle())
+            LivePortrait(state:model.ringState,since:on ? model.since:nil,small:true).frame(maxWidth:.infinity).frame(height:136)
+                .background {portraitBackground.opacity(on ? 1:0.52)}.contentShape(Circle())
         }.buttonStyle(.plain).accessibilityLabel(model.actionLabel)
     }
     /// What a failure's button does here; a page of the app (devices, account, locations) opens the window.
