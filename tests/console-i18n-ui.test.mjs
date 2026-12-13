@@ -49,6 +49,28 @@ test("Console locales: all routes, persisted choice, forms and mobile layout", {
     await page.locator('input[type="password"]').fill("test-password");
     await page.locator('button[type="submit"]').click();
     await page.locator(".app-shell").waitFor();
+    // System mode should also update the browser chrome. Explicit choices survive reload.
+    const expectTheme = async (scheme) => {
+      await page.waitForFunction(expected => getComputedStyle(document.documentElement).colorScheme === expected, scheme);
+      const colors = await page.evaluate(() => [
+        getComputedStyle(document.documentElement).getPropertyValue("--bg").trim(),
+        document.querySelector('meta[name="theme-color"]').content,
+      ]);
+      assert.deepEqual(colors, Array(2).fill(scheme === "dark" ? "#141416" : "#f7f7f9"));
+    };
+    const themes = page.locator(".theme-switch button");
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expectTheme("dark");
+    await themes.first().click();
+    await expectTheme("light");
+    await page.reload();
+    await themes.first().waitFor();
+    await expectTheme("light");
+    await themes.nth(1).click();
+    await page.emulateMedia({ colorScheme: "light" });
+    await expectTheme("dark");
+    await themes.last().click();
+    await expectTheme("light");
     const routes = ["overview", "topology", "users", "subscriptions", "nodes", "services", "regions", "controller", "logs", "releases"];
     for (const locale of ["en", "ru"]) {
       await page.locator(".console-language-picker select").selectOption(locale);
