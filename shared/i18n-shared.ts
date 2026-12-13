@@ -5,6 +5,16 @@ import { onboardingCatalog } from "./i18n-onboarding";
  */
 export const sharedCatalog: Record<string, readonly [en: string, ru: string]> = {
   ...onboardingCatalog,
+  "设备已超限（{0}/{1}），仅最早的 {1} 个可用。": ["Device limit exceeded ({0}/{1}). Only the first {1} can connect.", "Лимит устройств превышен ({0}/{1}). Доступ есть только у первых {1}."],
+  "管理设备与配置": ["Manage devices and configs", "Устройства и конфигурации"],
+  "隐私与数据使用": ["Privacy and data use", "Конфиденциальность и данные"],
+  "本服务记录设备登录、最近活动和流量用量，用于管理设备名额和套餐。订阅更新时会记录时间和客户端名称。": ["Device sign-ins, recent activity and usage help manage device and plan limits. Subscription updates record the time and app name.", "Входы, недавняя активность и расход трафика учитываются для лимитов тарифа. При обновлении подписки сохраняются время и имя клиента."],
+  "订阅链接相当于访问凭据。泄露后请在二维码窗口重置链接，并在各客户端重新导入。": ["Keep your subscription link private. If exposed, reset it in the QR dialog and import it again in each app.", "Храните ссылку в секрете. При утечке сбросьте её в окне QR-кода и снова импортируйте во все приложения."],
+  "智能分流允许部分流量直连。VPN 无法阻止网站通过登录账号或 Cookie 识别你。": ["Smart routing sends some traffic directly. Sites can still identify you by your account or cookies.", "При умной маршрутизации часть трафика идёт напрямую. Сайты могут узнать вас по аккаунту или cookie."],
+  "仅显示本机客户端": ["Show apps for this device", "Только для этого устройства"],
+  "显示全部客户端": ["Show all apps", "Все приложения"],
+  "已请求打开 {0}，请在应用中确认。": ["Requested to open {0}. Confirm in the app.", "Запрошен запуск {0}. Подтвердите в приложении."],
+  "如未导入，请复制链接，在客户端添加订阅并更新。请勿分享链接。": ["If import fails, copy the link, add a subscription in the app and refresh it. Keep the link private.", "Если импорт не удался, скопируйте ссылку, добавьте подписку в приложении и обновите её. Не передавайте ссылку другим."],
   "下载客户端，登录即用": ["Get the app and sign in", "Скачайте приложение и войдите"],
   "自动选择最快的线路，断线时自动切换。": ["Picks the fastest route and switches automatically if it drops.", "Само выбирает самый быстрый маршрут и переключается при обрыве."],
   "演示一次连接": ["Play a connection", "Показать подключение"],

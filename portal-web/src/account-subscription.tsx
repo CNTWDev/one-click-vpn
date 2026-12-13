@@ -5,7 +5,7 @@ import { PRODUCT_NAME } from "../../shared/brand-name";
 import { useSite } from "../../shared/site";
 import { api, isUnauthorized } from "./api";
 import { appOrder as order, apps, type AppId } from "./client-options";
-import { importUrls, subscriptionLink } from "./format";
+import { detectPlatform, importUrls, subscriptionLink } from "./format";
 import { Icon, InlineError, Modal, QrCode, Skeleton, type Notify } from "./ui";
 
 /** The account's one subscription; null until first used. token is null for an early link that was never stored. */
@@ -40,6 +40,11 @@ export function AccountSubscription({ state, nodes, notify, onLogout, solo }: {
   const site = useSite();
   const name = site?.name || PRODUCT_NAME;
   const { subscription, error, ensure, setSubscription } = state;
+  const [selected, setSelected] = useState<AppId | null>(null);
+  const [all, setAll] = useState(false);
+  const platform = { android: "Android", ios: "iPhone", windows: "Windows", mac: "Mac", linux: "Linux" }[detectPlatform()];
+  const matching = order.filter(id => apps[id].platforms.includes(platform));
+  const shown = all || !matching.length ? order : matching;
   const [busy, setBusy] = useState(false);
   // One dialog: the QR code and link, or the reset form opened from it.
   const [dialog, setDialog] = useState<"share" | "reset" | null>(null), [password, setPassword] = useState(""), [resetError, setResetError] = useState("");
@@ -58,10 +63,12 @@ export function AccountSubscription({ state, nodes, notify, onLogout, solo }: {
     finally { setBusy(false); }
   }
   function copy(text: string, message = t("链接已复制。在客户端选择「添加订阅」或「从剪贴板导入」即可。")) {
+    if (!navigator.clipboard) { setDialog("share"); return; }
     void navigator.clipboard.writeText(text).then(() => notify(message)).catch(() => notify(t("浏览器不允许自动复制，请在二维码下方手动复制链接。"), "error"));
   }
   function open(id: AppId) {
     void withLink((value) => {
+      setSelected(id);
       const kind = apps[id].import;
       if (kind === "copy") { copy(value, copied[id]); return; }
       window.location.assign(importUrls[kind](value, name));
@@ -101,8 +108,8 @@ export function AccountSubscription({ state, nodes, notify, onLogout, solo }: {
     {solo ? <h1 id="third-title">{t("选择客户端，一键导入")}</h1> : <h2 id="third-title">{t("已经在用别的客户端？")}</h2>}
     <p className="hint">{solo ? t("账号已包含全部节点。节点有增减时，客户端会自动更新，不需要再创建订阅。")
       : nodes === null ? t("点一下即可导入，自动同步。") : t("点一下即可导入，含全部 {0} 个节点，自动同步。", [nodes])}</p>
-    {loading ? <div className="import-apps">{[...order, "copy"].map((key) => <Skeleton key={key} height={44} />)}</div>
-      : <ul className="import-apps">{order.map((id) => <li key={id}><button type="button" className="import-app" disabled={busy || blocked} onClick={() => open(id)}>
+    {loading ? <div className="import-apps">{[...shown, "copy"].map((key) => <Skeleton key={key} height={44} />)}</div>
+      : <ul className="import-apps">{shown.map((id) => <li key={id}><button type="button" className="import-app" disabled={busy || blocked} onClick={() => open(id)}>
         <span className="home-code" aria-hidden="true">{apps[id].code}</span>
         <span className="home-row-main"><b>{apps[id].name}</b><small>{apps[id].platforms}</small></span>
         <span className="import-icon" aria-hidden="true">{apps[id].import === "copy" ? Icon.copy(16)
@@ -113,9 +120,17 @@ export function AccountSubscription({ state, nodes, notify, onLogout, solo }: {
           <span className="home-row-main"><b>{t("复制链接")}</b><small>{t("粘贴到任意客户端")}</small></span>
         </button></li>
       </ul>}
+    {matching.length > 0 && matching.length < order.length && <button type="button" className="ghost" aria-expanded={all} onClick={() => setAll(!all)}>
+      {all ? t("仅显示本机客户端") : t("显示全部客户端")}
+    </button>}
+    {selected && !blocked && <div className="import-help" role="status">
+      <b>{apps[selected].import === "copy" ? apps[selected].name : t("已请求打开 {0}，请在应用中确认。", [apps[selected].name])}</b>
+      <p>{t("如未导入，请复制链接，在客户端添加订阅并更新。请勿分享链接。")}</p>
+      <button type="button" className="ghost" disabled={busy} onClick={() => void withLink(value => copy(value))}>{t("复制链接")}</button>
+    </div>}
     {error && <InlineError message={error} onRetry={() => void state.reload()} />}
     {blocked && <p className="hint warning-text">{t("账号暂时无法连接，恢复后才能导入。")}</p>}
-    <p className="hint import-install">{t("还没安装？")} {downloads(order)}</p>
+    <p className="hint import-install">{t("还没安装？")} {downloads(shown)}</p>
     <button type="button" className="import-qr" disabled={busy || blocked || loading} onClick={() => void share()}>
       <span className="import-qr-mini" aria-hidden="true" />
       <span className="home-row-main"><b className="wide-only">{t("用手机扫码导入")}</b><b className="narrow-only">{t("在另一台设备上导入")}</b>

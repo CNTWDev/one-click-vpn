@@ -267,7 +267,7 @@ if command -v curl >/dev/null 2>&1; then
       *) echo "Error: $service_name map returned $map_type instead of image/webp. Deployment verification failed." >&2; exit 1 ;;
     esac
   }
-  if includes veilbird; then check_endpoint veilbird 3000 /api/health; fi
+  if includes veilbird; then check_endpoint veilbird 3000 /api/ready; fi
   if includes portal-web; then
     check_frontend_map portal-web 3100
     check_endpoint portal-web 3100 /health

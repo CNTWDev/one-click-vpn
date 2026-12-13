@@ -212,10 +212,10 @@
   <data name="error_session_title" xml:space="preserve"><value>Signed out</value></data>
   <data name="error_update_detail" xml:space="preserve"><value>This version is no longer supported. Update to keep connecting.</value></data>
   <data name="error_update_title" xml:space="preserve"><value>Update needed</value></data>
-  <data name="exposed_detail" xml:space="preserve"><value>Any site can see all of this right now</value></data>
+  <data name="exposed_detail" xml:space="preserve"><value>VPN disconnected</value></data>
   <data name="exposed_ip" xml:space="preserve"><value>Sites can see your real IP: {0}</value></data>
   <data name="exposed_plain" xml:space="preserve"><value>Sites can see your real IP</value></data>
-  <data name="exposed_status" xml:space="preserve"><value>Visible</value></data>
+  <data name="exposed_status" xml:space="preserve"><value>Disconnected</value></data>
   <data name="extension_guide_continue" xml:space="preserve"><value>Continue</value></data>
   <data name="extension_guide_detail" xml:space="preserve"><value>TrackNothing makes its encrypted connection through a macOS network extension, and the first time you switch it on yourself.
 
@@ -224,6 +224,7 @@ Continue opens System Settings: turn TrackNothing on under General › Login Ite
 macOS also shows a prompt; its OK only closes it and does not turn anything on.</value></data>
   <data name="extension_guide_title" xml:space="preserve"><value>Turn on the network extension</value></data>
   <data name="favorite_add" xml:space="preserve"><value>Add to favorites</value></data>
+  <data name="favorite_hint" xml:space="preserve"><value>Hold a location to add or remove a favorite</value></data>
   <data name="favorite_remove" xml:space="preserve"><value>Remove from favorites</value></data>
   <data name="favorites" xml:space="preserve"><value>Favorites</value></data>
   <data name="file_device" xml:space="preserve"><value>Device</value></data>
@@ -241,7 +242,7 @@ macOS also shows a prompt; its OK only closes it and does not turn anything on.<
   <data name="globe_show_me_detail" xml:space="preserve"><value>The globe on the home page marks your city, worked out from your address or time zone. It stays on this device. Turn it off if you share screenshots.</value></data>
   <data name="got_it" xml:space="preserve"><value>Got it</value></data>
   <data name="hide_password" xml:space="preserve"><value>Hide password</value></data>
-  <data name="hiding_status" xml:space="preserve"><value>Hiding</value></data>
+  <data name="hiding_status" xml:space="preserve"><value>Connecting</value></data>
   <data name="hold_to_reveal" xml:space="preserve"><value>Hold to reveal</value></data>
   <data name="hop_note" xml:space="preserve"><value>Hysteria2 changes port every 20–40 s</value></data>
   <data name="incorrect_email_or_password" xml:space="preserve"><value>Incorrect email or password.</value></data>
@@ -255,6 +256,7 @@ macOS also shows a prompt; its OK only closes it and does not turn anything on.<
   <data name="language_system" xml:space="preserve"><value>Follow system</value></data>
   <data name="last_30_days" xml:space="preserve"><value>Last 30 days</value></data>
   <data name="last_active" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="last_location" xml:space="preserve"><value>Last connected</value></data>
   <data name="latency_ms" xml:space="preserve"><value>{0} ms</value></data>
   <data name="line_down" xml:space="preserve"><value>No answer</value></data>
   <data name="line_in_use" xml:space="preserve"><value>In use</value></data>
@@ -267,6 +269,7 @@ macOS also shows a prompt; its OK only closes it and does not turn anything on.<
   <data name="lines_only" xml:space="preserve"><value>Only {0} works</value></data>
   <data name="location" xml:space="preserve"><value>Location</value></data>
   <data name="location_retrying" xml:space="preserve"><value>Location not answering. Retrying · you can switch</value></data>
+  <data name="location_switch_title" xml:space="preserve"><value>Switching routes</value></data>
   <data name="location_unavailable_select_another" xml:space="preserve"><value>Location unavailable. Select another.</value></data>
   <data name="locations" xml:space="preserve"><value>Locations</value></data>
   <data name="logs_detail" xml:space="preserve"><value>Connection steps only: no addresses, keys or browsing. Kept for 7 days, up to 512 KB.</value></data>
@@ -433,8 +436,8 @@ macOS also shows a prompt; its OK only closes it and does not turn anything on.<
   <data name="running_apps" xml:space="preserve"><value>Running apps</value></data>
   <data name="running_in_tray" xml:space="preserve"><value>TrackNothing keeps running in the tray. Click the icon to switch.</value></data>
   <data name="seal_action" xml:space="preserve"><value>Connect</value></data>
-  <data name="sealed_status" xml:space="preserve"><value>Hidden</value></data>
-  <data name="sealing_detail" xml:space="preserve"><value>Hiding…</value></data>
+  <data name="sealed_status" xml:space="preserve"><value>VPN connected</value></data>
+  <data name="sealing_detail" xml:space="preserve"><value>Connecting…</value></data>
   <data name="search_apps" xml:space="preserve"><value>Search apps</value></data>
   <data name="search_locations_or_regions" xml:space="preserve"><value>Search locations or regions</value></data>
   <data name="section_account" xml:space="preserve"><value>§04 Holder</value></data>
@@ -487,7 +490,7 @@ macOS also shows a prompt; its OK only closes it and does not turn anything on.<
   <data name="tap_ring_to_connect" xml:space="preserve"><value>Tap the ring to connect</value></data>
   <data name="tap_to_change" xml:space="preserve"><value>Tap to change location</value></data>
   <data name="tap_to_check" xml:space="preserve"><value>Tap to check</value></data>
-  <data name="tap_to_hide" xml:space="preserve"><value>Tap to hide</value></data>
+  <data name="tap_to_hide" xml:space="preserve"><value>Tap to connect</value></data>
   <data name="tap_to_retry" xml:space="preserve"><value>Tap to try again</value></data>
   <data name="test_after_disconnecting" xml:space="preserve"><value>Latency is tested while disconnected. Showing the last results.</value></data>
   <data name="the_simulator_is_for_ui_testing_only_test_the" xml:space="preserve"><value>The simulator is for UI testing only. Test the VPN on a signed physical-device build.</value></data>
@@ -508,7 +511,7 @@ macOS also shows a prompt; its OK only closes it and does not turn anything on.<
   <data name="trail_copied" xml:space="preserve"><value>Copied</value></data>
   <data name="trail_copy" xml:space="preserve"><value>Copy image</value></data>
   <data name="trail_empty" xml:space="preserve"><value>Once you connect, the cities you went out from appear here</value></data>
-  <data name="trail_hidden" xml:space="preserve"><value>Hidden here</value></data>
+  <data name="trail_hidden" xml:space="preserve"><value>VPN connected</value></data>
   <data name="trail_hours" xml:space="preserve"><value>{0} h</value></data>
   <data name="trail_make_poster" xml:space="preserve"><value>Make a poster</value></data>
   <data name="trail_poster_slogan" xml:space="preserve"><value>Where I really am: not telling</value></data>
@@ -587,7 +590,7 @@ Valid until · </value></data>
   <data name="waiting_for_network" xml:space="preserve"><value>Waiting for network…</value></data>
   <data name="waiting_title" xml:space="preserve"><value>No network</value></data>
   <data name="whats_new" xml:space="preserve"><value>What's new</value></data>
-  <data name="whats_new_notes" xml:space="preserve"><value>Fixed slow photo and file sending in WeChat while connected: on networks with IPv6, WeChat's IPv6 connections were refused and had to fall back to IPv4 one by one; they now go direct</value></data>
+  <data name="whats_new_notes" xml:space="preserve"><value>Clearer VPN status. Android now shows route changes separately, highlights the last location and lets you hold a location to favorite it.</value></data>
   <data name="whats_new_title" xml:space="preserve"><value>What's new in {0}</value></data>
   <data name="where_would_you_like_to_connect" xml:space="preserve"><value>Where would you like to connect?</value></data>
   <data name="why_ai" xml:space="preserve"><value>AI service</value></data>
@@ -611,7 +614,7 @@ Valid until · </value></data>
   <data name="widget_globe" xml:space="preserve"><value>TrackNothing globe</value></data>
   <data name="widget_in_use" xml:space="preserve"><value>In use</value></data>
   <data name="widget_lines" xml:space="preserve"><value>{0} lines</value></data>
-  <data name="widget_mac_description" xml:space="preserve"><value>See whether you're hidden and where you go out from; the buttons connect, disconnect, switch location and mode without opening the app</value></data>
+  <data name="widget_mac_description" xml:space="preserve"><value>Check VPN status and exit location, connect, disconnect or switch location and mode</value></data>
   <data name="widget_mac_place_description" xml:space="preserve"><value>Pick a location and click to connect there; add several for several shortcuts</value></data>
   <data name="widget_mac_place_name" xml:space="preserve"><value>One location</value></data>
   <data name="widget_strip" xml:space="preserve"><value>TrackNothing status</value></data>

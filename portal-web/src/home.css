@@ -190,3 +190,11 @@ a.home-stat-note { color: var(--accent); justify-self: start; }
   .usage-figure strong.pixel-figure { font-size: 28px; }
   .usage-chart { gap: 2px; }
 }
+
+.home .topbar + .callout { margin-top: 20px; }
+.account-alert { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; }
+#devices-title { scroll-margin: 24px; }
+.privacy-note, .import-help { padding: 16px; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius); line-height: 1.6; overflow-wrap: anywhere; }
+.privacy-note summary { cursor: pointer; }
+.privacy-note p, .import-help p { font-size: 14px; color: var(--text-2); margin: 10px 0; }
+.home-third > .ghost, .import-help button { min-height: 44px; }

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { addAudit, findRegion, findRegionByLabel, insertNode, listNodes, NodeIdentityConflictError, publicNode } from "../../../server/db";
+import { dbQuery, addAudit, findRegion, findRegionByLabel, insertNode, listNodes, NodeIdentityConflictError, publicNode } from "../../../server/db";
 import { currentUser } from "../../../server/auth";
 import { encryptSecret } from "../../../server/crypto";
 import { cleanText, isValidIp, isValidPort, jsonError, readJson } from "../../../server/http";
@@ -15,8 +15,13 @@ export const runtime = "nodejs";
 export async function GET() {
   const user = await currentUser();
   if (!user) return jsonError("Authentication required", 401);
-  const [nodes, monthlyTraffic] = await Promise.all([listNodes(), currentMonthTrafficByNode()]);
-  return NextResponse.json({ nodes: nodes.map((node) => ({ ...publicNode(node), monthlyTraffic: monthlyTraffic.get(node.id) || null })) });
+  const [nodes, monthlyTraffic, services] = await Promise.all([
+    listNodes(), currentMonthTrafficByNode(),
+    dbQuery<{ node_id: string; healthy: number }>(`SELECT node_id, count(*) FILTER (WHERE status = 'healthy')::int AS healthy
+      FROM vpn_services WHERE enabled = 1 GROUP BY node_id`),
+  ]);
+  const healthy = new Map(services.map(row => [row.node_id, row.healthy]));
+  return NextResponse.json({ nodes: nodes.map((node) => ({ ...publicNode(node), healthyServices: healthy.get(node.id) ?? 0, monthlyTraffic: monthlyTraffic.get(node.id) || null })) });
 }
 
 export async function POST(request: Request) {

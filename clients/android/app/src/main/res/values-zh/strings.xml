@@ -210,14 +210,15 @@
   <string name="error_session_title">登录已过期</string>
   <string name="error_update_detail">这个版本已停止支持，更新后就能继续连接。</string>
   <string name="error_update_title">需要更新</string>
-  <string name="exposed_detail">任何网站此刻都能看到上面这些</string>
+  <string name="exposed_detail">当前未连接 VPN</string>
   <string name="exposed_ip">网站能看到你的真实 IP：%1$s</string>
   <string name="exposed_plain">网站能看到你的真实 IP</string>
-  <string name="exposed_status">未隐身</string>
+  <string name="exposed_status">未连接</string>
   <string name="extension_guide_continue">继续</string>
   <string name="extension_guide_detail">TrackNothing 用 macOS 的网络扩展建立加密连接，第一次要你亲手打开开关。\n\n点「继续」后会打开系统设置：在「通用 › 登录项与扩展 › 网络扩展」里打开 TrackNothing，打开后自动连接。\n\nmacOS 同时会弹出一个提示框，点里面的「好」只是关掉它，并不会开启。</string>
   <string name="extension_guide_title">先打开网络扩展</string>
   <string name="favorite_add">加入收藏</string>
+  <string name="favorite_hint">长按位置可添加或取消收藏</string>
   <string name="favorite_remove">取消收藏</string>
   <string name="favorites">收藏</string>
   <string name="file_device">设备</string>
@@ -235,7 +236,7 @@
   <string name="globe_show_me_detail">首页地球会标出你所在的城市（根据 IP 或时区估算），只保存在这台设备上。经常截图分享的话可以关掉。</string>
   <string name="got_it">知道了</string>
   <string name="hide_password">隐藏密码</string>
-  <string name="hiding_status">正在隐身</string>
+  <string name="hiding_status">正在连接</string>
   <string name="hold_to_reveal">按住查看</string>
   <string name="hop_note">Hysteria2 每 20–40 秒换一次端口</string>
   <string name="incorrect_email_or_password">邮箱或密码不正确。</string>
@@ -249,6 +250,7 @@
   <string name="language_system">跟随系统</string>
   <string name="last_30_days">近 30 天</string>
   <string name="last_active">%1$s · %2$s</string>
+  <string name="last_location">最近连接</string>
   <string name="latency_ms">%1$s ms</string>
   <string name="line_down">不通</string>
   <string name="line_in_use">在用</string>
@@ -261,6 +263,7 @@
   <string name="lines_only">只有 %1$s 能用</string>
   <string name="location">连接位置</string>
   <string name="location_retrying">该位置无响应，正在重试 · 可换位置</string>
+  <string name="location_switch_title">切换线路中</string>
   <string name="location_unavailable_select_another">节点不可用，请重新选择</string>
   <string name="locations">节点</string>
   <string name="logs_detail">只记录连接过程，不含地址、密钥和访问记录。保留 7 天，最多 512 KB。</string>
@@ -426,9 +429,9 @@
   <string name="rules_title">分流规则</string>
   <string name="running_apps">正在运行的应用</string>
   <string name="running_in_tray">TrackNothing 仍在托盘运行，点击图标即可切换。</string>
-  <string name="seal_action">开始隐身</string>
-  <string name="sealed_status">隐身中</string>
-  <string name="sealing_detail">正在隐身…</string>
+  <string name="seal_action">连接 VPN</string>
+  <string name="sealed_status">VPN 已连接</string>
+  <string name="sealing_detail">正在连接…</string>
   <string name="search_apps">搜索应用</string>
   <string name="search_locations_or_regions">搜索节点或地区</string>
   <string name="section_account">§04 持有人</string>
@@ -481,7 +484,7 @@
   <string name="tap_ring_to_connect">轻触圆环，一键连接</string>
   <string name="tap_to_change">点击更换节点</string>
   <string name="tap_to_check">轻点体检</string>
-  <string name="tap_to_hide">轻触开始隐身</string>
+  <string name="tap_to_hide">轻触连接 VPN</string>
   <string name="tap_to_retry">轻触重试</string>
   <string name="test_after_disconnecting">连接中无法测速，显示的是上次结果。</string>
   <string name="the_simulator_is_for_ui_testing_only_test_the">模拟器仅用于界面测试，请使用已签名的真机版本测试 VPN。</string>
@@ -502,7 +505,7 @@
   <string name="trail_copied">已复制</string>
   <string name="trail_copy">复制图片</string>
   <string name="trail_empty">连接之后，这里会画出你从哪些城市出门</string>
-  <string name="trail_hidden">本机隐身</string>
+  <string name="trail_hidden">VPN 已连接</string>
   <string name="trail_hours">%1$s 小时</string>
   <string name="trail_make_poster">生成海报</string>
   <string name="trail_poster_slogan">真实位置：不告诉你</string>
@@ -519,7 +522,7 @@
   <string name="unable_to_connect_check_your_network_and_try_again">暂时无法连接，请检查网络后重试。</string>
   <string name="unable_to_reach_the_service_check_your_network_and">暂时无法连接服务，请检查网络后重试。</string>
   <string name="unable_to_reach_the_service_check_your_network_or">暂时无法连接服务，请检查网络或联系管理员。</string>
-  <string name="unseal_action">停止隐身</string>
+  <string name="unseal_action">断开 VPN</string>
   <string name="up_to_date">已是最新</string>
   <string name="update_action">升级</string>
   <string name="update_allow_installs">请允许 TrackNothing 安装更新，然后返回再点一次“立即更新”。</string>
@@ -580,7 +583,7 @@
   <string name="waiting_for_network">等待网络恢复…</string>
   <string name="waiting_title">等待网络</string>
   <string name="whats_new">本版更新</string>
-  <string name="whats_new_notes">修复开着 VPN 时微信发图片、发文件很慢：在有 IPv6 的网络里，微信走 IPv6 的连接之前会被拒绝，只能一次次退回 IPv4，现在可以正常直连</string>
+  <string name="whats_new_notes">更清楚地显示 VPN 连接状态。Android 现在单独显示线路切换，长按位置即可收藏，最近连接的位置更容易找到。</string>
   <string name="whats_new_title">%1$s 更新内容</string>
   <string name="where_would_you_like_to_connect">你想从哪里连接？</string>
   <string name="why_ai">AI 服务</string>
@@ -604,7 +607,7 @@
   <string name="widget_globe">TrackNothing 地球</string>
   <string name="widget_in_use">正在使用</string>
   <string name="widget_lines">%1$s 条线路</string>
-  <string name="widget_mac_description">一眼看到有没有隐身、从哪座城市出门；按钮直接连接、断开、换地点、切模式，不用打开应用</string>
+  <string name="widget_mac_description">查看 VPN 状态和出口位置，直接连接、断开、换地点或切换模式</string>
   <string name="widget_mac_place_description">选一个地点，点一下就连过去；放几个就是几个快捷入口</string>
   <string name="widget_mac_place_name">常用地点</string>
   <string name="widget_strip">TrackNothing 状态</string>

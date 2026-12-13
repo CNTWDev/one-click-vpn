@@ -1,3 +1,4 @@
+import { needsAttention, serving } from "../fleet-health";
 import { t, useConsoleLanguage } from "../i18n";
 import { useEffect, useState } from "react";
 import { api } from "../api";
@@ -12,8 +13,8 @@ export function OverviewPage({ pendingUsers: pending, pendingCount, activeUsers,
   pendingUsers: AdminUser[]; pendingCount: number; activeUsers: number; nodes: NodeRecord[]; onRefresh: () => Promise<void>;
 }) {
   useConsoleLanguage();
-  const attention = nodes.filter((node) => node.status !== "online");
-  const online = nodes.length - attention.length;
+  const attention = nodes.filter(needsAttention);
+  const online = nodes.filter(node => node.status === "online").length;
   const [stats, setStats] = useState<OverviewStats | null>(null);
   const loadStats = (fresh = false) => api<OverviewStats>(`/api/v1/admin/overview-stats${fresh ? "?fresh=1" : ""}`).then(setStats).catch(() => undefined);
   useEffect(() => { void loadStats(); }, []);
@@ -32,7 +33,7 @@ export function OverviewPage({ pendingUsers: pending, pendingCount, activeUsers,
   return <>
     <PageHeader title={t("运维总览")} description={t("从账号准入到边缘节点，集中查看当前需要处理的事项。")} actions={<button className="button ghost" onClick={() => { void onRefresh(); void loadStats(true); }}><Icon name="refresh" size={16} />{t("刷新")}</button>} />
     <section className="metric-grid">
-      <a href={href("nodes", { filter: attention.length ? "attention" : "online" })} ><small>{t("在线节点")}</small><b>{online}<em> / {nodes.length}</em></b><span className={attention.length ? "danger" : ""}>{attention.length ? t("{0} 个需关注 →", [attention.length]) : t("查看节点 →")}</span></a>
+      <a href={href("nodes", { filter: attention.length ? "attention" : "online" })} ><small>{t("心跳在线")}</small><b>{online}<em> / {nodes.length}</em></b><small>{t("有健康服务且未暂停或摘除：{0}", [nodes.filter(serving).length])}</small><span className={attention.length ? "danger" : ""}>{attention.length ? t("{0} 个需关注 →", [attention.length]) : t("查看节点 →")}</span></a>
       <a href={href("users", { filter: "active" })}><small>{t("当前在线")}</small><b>{stats ? stats.online.users : "—"}</b><span>{stats ? t("{0} 台设备 · 共 {1} 个账号", [stats.online.devices, activeUsers]) : t("共 {0} 个账号", [activeUsers])}</span></a>
       <a href={href("nodes", { sort: "traffic" })} title={t("公网网卡出站流量，按 UTC 自然月累计")}><small>{t("本月流量")}</small><b>{tracked.length ? formatBytes(monthTx) : "—"}</b><span>{t("入 {0}", [formatBytes(monthRx)])}{stats?.lastMonth ? ` · ${t("上月 {0}", [formatBytes(stats.lastMonth.txBytes)])}` : ""}</span></a>
       <a href={href("nodes", { sort: "rate" })}><small>{t("当前速率")}</small><b>{live.length ? formatRate(rateTx) : "—"}</b><span>{t("入 {0} · {1} 个节点", [formatRate(rateRx), live.length])}</span></a>
@@ -42,7 +43,7 @@ export function OverviewPage({ pendingUsers: pending, pendingCount, activeUsers,
         <div className="panel-head"><h2>{t("需要处理")}</h2>{todo > 0 && <span className="count-badge">{todo}</span>}</div>
         {!todo ? <Empty>{t("当前没有待处理事项。")}</Empty> : <div className="attention-list">
           {pending.slice(0, 5).map((user) => <a key={user.id} href={href("users", { filter: "pending", q: user.email })}><span className="attention-icon warning"><Icon name="user" size={16} /></span><span><b>{t("{0} · 等待账号审核", [user.displayName])}</b><small>{user.email} · <Time value={user.createdAt} /></small></span><em>{t("审核 →")}</em></a>)}
-          {attention.slice(0, 6).map((node) => <a key={node.id} href={href("nodes", { focus: node.id })}><span className={`attention-icon ${node.status === "provisioning" ? "progress" : "danger"}`}><Icon name="nodes" size={16} /></span><span><b>{node.name}</b><small>{node.ip} · {node.last_seen}</small></span><Pill value={node.status} /><em>{t("诊断 →")}</em></a>)}
+          {attention.slice(0, 6).map((node) => <a key={node.id} href={href("nodes", { focus: node.id })}><span className={`attention-icon ${node.status === "provisioning" ? "progress" : "danger"}`}><Icon name="nodes" size={16} /></span><span><b>{node.name}</b><small>{node.ip} · {node.last_seen}</small></span>{node.drained_at ? <Pill value="drained" tone="danger" label={t("已摘除")} /> : <Pill value={node.status === "online" ? "attention" : node.status} />}<em>{t("诊断 →")}</em></a>)}
           {expiring.slice(0, 5).map((account) => <a key={`e-${account.userId}`} href={href("users", { q: account.email })}><span className="attention-icon warning"><Icon name="plans" size={16} /></span><span><b>{t("{0} · 即将到期", [account.displayName])}</b><small>{account.email} · <Time value={account.expiresAt} /></small></span><em>{t("续期 →")}</em></a>)}
           {nearQuota.slice(0, 5).map((account) => <a key={`q-${account.userId}`} href={href("users", { q: account.email })}><span className="attention-icon warning"><Icon name="plans" size={16} /></span><span><b>{t("{0} · 流量已用 {1}%", [account.displayName, Math.floor(account.usedBytes / account.quotaBytes * 100)])}</b><small>{account.email} · {formatBytes(account.usedBytes)} / {formatBytes(account.quotaBytes)}</small></span><em>{t("调整 →")}</em></a>)}
         </div>}

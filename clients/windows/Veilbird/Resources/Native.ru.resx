@@ -212,10 +212,10 @@
   <data name="error_session_title" xml:space="preserve"><value>Сеанс истёк</value></data>
   <data name="error_update_detail" xml:space="preserve"><value>Эта версия больше не поддерживается. Обновите приложение.</value></data>
   <data name="error_update_title" xml:space="preserve"><value>Нужно обновление</value></data>
-  <data name="exposed_detail" xml:space="preserve"><value>Любой сайт сейчас видит всё это</value></data>
+  <data name="exposed_detail" xml:space="preserve"><value>VPN отключён</value></data>
   <data name="exposed_ip" xml:space="preserve"><value>Сайты видят ваш настоящий IP: {0}</value></data>
   <data name="exposed_plain" xml:space="preserve"><value>Сайты видят ваш настоящий IP</value></data>
-  <data name="exposed_status" xml:space="preserve"><value>Видно</value></data>
+  <data name="exposed_status" xml:space="preserve"><value>Нет связи</value></data>
   <data name="extension_guide_continue" xml:space="preserve"><value>Продолжить</value></data>
   <data name="extension_guide_detail" xml:space="preserve"><value>TrackNothing создаёт зашифрованное соединение через сетевое расширение macOS; в первый раз его нужно включить вручную.
 
@@ -224,6 +224,7 @@
 macOS также покажет окно; кнопка OK в нём только закрывает его и ничего не включает.</value></data>
   <data name="extension_guide_title" xml:space="preserve"><value>Включите сетевое расширение</value></data>
   <data name="favorite_add" xml:space="preserve"><value>В избранное</value></data>
+  <data name="favorite_hint" xml:space="preserve"><value>Удерживайте локацию, чтобы добавить в избранное или убрать из него</value></data>
   <data name="favorite_remove" xml:space="preserve"><value>Убрать из избранного</value></data>
   <data name="favorites" xml:space="preserve"><value>Избранное</value></data>
   <data name="file_device" xml:space="preserve"><value>Устройство</value></data>
@@ -241,7 +242,7 @@ macOS также покажет окно; кнопка OK в нём только
   <data name="globe_show_me_detail" xml:space="preserve"><value>Глобус на главной отмечает ваш город (по адресу или часовому поясу). Это хранится только на устройстве. Выключите, если делитесь скриншотами.</value></data>
   <data name="got_it" xml:space="preserve"><value>Понятно</value></data>
   <data name="hide_password" xml:space="preserve"><value>Скрыть пароль</value></data>
-  <data name="hiding_status" xml:space="preserve"><value>Скрываем</value></data>
+  <data name="hiding_status" xml:space="preserve"><value>Подключение</value></data>
   <data name="hold_to_reveal" xml:space="preserve"><value>Удерживайте, чтобы увидеть</value></data>
   <data name="hop_note" xml:space="preserve"><value>Hysteria2 меняет порт каждые 20–40 с</value></data>
   <data name="incorrect_email_or_password" xml:space="preserve"><value>Неверная почта или пароль.</value></data>
@@ -255,6 +256,7 @@ macOS также покажет окно; кнопка OK в нём только
   <data name="language_system" xml:space="preserve"><value>Как в системе</value></data>
   <data name="last_30_days" xml:space="preserve"><value>За 30 дней</value></data>
   <data name="last_active" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="last_location" xml:space="preserve"><value>Недавнее подключение</value></data>
   <data name="latency_ms" xml:space="preserve"><value>{0} мс</value></data>
   <data name="line_down" xml:space="preserve"><value>Нет ответа</value></data>
   <data name="line_in_use" xml:space="preserve"><value>Сейчас</value></data>
@@ -267,6 +269,7 @@ macOS также покажет окно; кнопка OK в нём только
   <data name="lines_only" xml:space="preserve"><value>Работает только {0}</value></data>
   <data name="location" xml:space="preserve"><value>Локация</value></data>
   <data name="location_retrying" xml:space="preserve"><value>Локация не отвечает. Повтор · можно сменить</value></data>
+  <data name="location_switch_title" xml:space="preserve"><value>Смена маршрута</value></data>
   <data name="location_unavailable_select_another" xml:space="preserve"><value>Локация недоступна. Выберите другую.</value></data>
   <data name="locations" xml:space="preserve"><value>Локации</value></data>
   <data name="logs_detail" xml:space="preserve"><value>Только шаги подключения: без адресов, ключей и посещённых сайтов. Хранится 7 дней, до 512 КБ.</value></data>
@@ -433,8 +436,8 @@ macOS также покажет окно; кнопка OK в нём только
   <data name="running_apps" xml:space="preserve"><value>Запущенные программы</value></data>
   <data name="running_in_tray" xml:space="preserve"><value>TrackNothing работает в трее. Нажмите на значок, чтобы переключить.</value></data>
   <data name="seal_action" xml:space="preserve"><value>Подключиться</value></data>
-  <data name="sealed_status" xml:space="preserve"><value>Скрыто</value></data>
-  <data name="sealing_detail" xml:space="preserve"><value>Скрываем…</value></data>
+  <data name="sealed_status" xml:space="preserve"><value>VPN подключён</value></data>
+  <data name="sealing_detail" xml:space="preserve"><value>Подключение…</value></data>
   <data name="search_apps" xml:space="preserve"><value>Поиск приложений</value></data>
   <data name="search_locations_or_regions" xml:space="preserve"><value>Поиск локаций или регионов</value></data>
   <data name="section_account" xml:space="preserve"><value>§04 Владелец</value></data>
@@ -487,7 +490,7 @@ macOS также покажет окно; кнопка OK в нём только
   <data name="tap_ring_to_connect" xml:space="preserve"><value>Нажмите на кольцо, чтобы подключиться</value></data>
   <data name="tap_to_change" xml:space="preserve"><value>Нажмите, чтобы сменить</value></data>
   <data name="tap_to_check" xml:space="preserve"><value>Нажмите для проверки</value></data>
-  <data name="tap_to_hide" xml:space="preserve"><value>Нажмите, чтобы скрыться</value></data>
+  <data name="tap_to_hide" xml:space="preserve"><value>Нажмите для подключения</value></data>
   <data name="tap_to_retry" xml:space="preserve"><value>Нажмите, чтобы повторить</value></data>
   <data name="test_after_disconnecting" xml:space="preserve"><value>Задержка проверяется без подключения. Показаны последние результаты.</value></data>
   <data name="the_simulator_is_for_ui_testing_only_test_the" xml:space="preserve"><value>Симулятор предназначен только для интерфейса. Проверяйте VPN на подписанной сборке для устройства.</value></data>
@@ -508,7 +511,7 @@ macOS также покажет окно; кнопка OK в нём только
   <data name="trail_copied" xml:space="preserve"><value>Скопировано</value></data>
   <data name="trail_copy" xml:space="preserve"><value>Копировать</value></data>
   <data name="trail_empty" xml:space="preserve"><value>После подключения здесь появятся города, из которых вы выходили в сеть</value></data>
-  <data name="trail_hidden" xml:space="preserve"><value>Скрыто здесь</value></data>
+  <data name="trail_hidden" xml:space="preserve"><value>VPN подключён</value></data>
   <data name="trail_hours" xml:space="preserve"><value>{0} ч</value></data>
   <data name="trail_make_poster" xml:space="preserve"><value>Сделать постер</value></data>
   <data name="trail_poster_slogan" xml:space="preserve"><value>Где я на самом деле: секрет</value></data>
@@ -587,7 +590,7 @@ macOS также покажет окно; кнопка OK в нём только
   <data name="waiting_for_network" xml:space="preserve"><value>Ожидание сети…</value></data>
   <data name="waiting_title" xml:space="preserve"><value>Нет сети</value></data>
   <data name="whats_new" xml:space="preserve"><value>Что нового</value></data>
-  <data name="whats_new_notes" xml:space="preserve"><value>Исправлена медленная отправка фото и файлов в WeChat при подключении: в сетях с IPv6 соединения WeChat по IPv6 отклонялись и по одному переходили на IPv4; теперь они идут напрямую</value></data>
+  <data name="whats_new_notes" xml:space="preserve"><value>Статус VPN стал понятнее. На Android отдельно видна смена маршрута и последняя локация. Удерживайте локацию, чтобы добавить её в избранное.</value></data>
   <data name="whats_new_title" xml:space="preserve"><value>Что нового в {0}</value></data>
   <data name="where_would_you_like_to_connect" xml:space="preserve"><value>Откуда вы хотите подключиться?</value></data>
   <data name="why_ai" xml:space="preserve"><value>AI-сервис</value></data>
@@ -611,7 +614,7 @@ macOS также покажет окно; кнопка OK в нём только
   <data name="widget_globe" xml:space="preserve"><value>Глобус TrackNothing</value></data>
   <data name="widget_in_use" xml:space="preserve"><value>Используется</value></data>
   <data name="widget_lines" xml:space="preserve"><value>Линий: {0}</value></data>
-  <data name="widget_mac_description" xml:space="preserve"><value>Видно, скрыты ли вы и откуда выходите в сеть; кнопки подключают, отключают, меняют место и режим, не открывая приложение</value></data>
+  <data name="widget_mac_description" xml:space="preserve"><value>Статус VPN и точка выхода, подключение, отключение, смена локации и режима</value></data>
   <data name="widget_mac_place_description" xml:space="preserve"><value>Выберите место и подключайтесь к нему одним нажатием; добавьте несколько для нескольких ярлыков</value></data>
   <data name="widget_mac_place_name" xml:space="preserve"><value>Одно место</value></data>
   <data name="widget_strip" xml:space="preserve"><value>Статус TrackNothing</value></data>

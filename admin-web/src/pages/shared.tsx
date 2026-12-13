@@ -89,7 +89,7 @@ export function Meter({ label, value }: { label: string; value: number }) {
   return <span className={`meter tone-${tone}`} title={`${label} ${percent}%`}><small>{label}</small><i><b style={{ width: `${percent}%` }} /></i><em>{percent}%</em></span>;
 }
 
-export function Modal({ title, description, onClose, children, footer, wide = false, dirty = false }: { title: string; description?: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean; dirty?: boolean }) {
+export function Modal({ title, description, onClose, children, footer, wide = false, drawer = false, dirty = false }: { title: string; description?: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean; drawer?: boolean; dirty?: boolean }) {
   useConsoleLanguage();
   const confirm = useConfirm();
   const dirtyRef = useRef(dirty);
@@ -107,7 +107,7 @@ export function Modal({ title, description, onClose, children, footer, wide = fa
     window.addEventListener("keydown", closeOnEscape);
     return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", closeOnEscape); };
   }, [requestClose]);
-  return <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) void requestClose(); }}>
+  return <div className={drawer ? "modal-backdrop node-drawer" : "modal-backdrop"} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) void requestClose(); }}>
     <section className={`modal ${wide ? "wide" : ""}`} role="dialog" aria-modal="true" aria-label={title}>
       <div className="modal-head"><div><h2>{title}</h2>{description && <p>{description}</p>}</div><button className="icon-button" onClick={() => void requestClose()} aria-label={t("关闭")}><Icon name="close" /></button></div>
       <div className="modal-body">{children}</div>

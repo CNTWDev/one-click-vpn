@@ -105,15 +105,19 @@ export function Home({ user, onLogout, onManual }: { user: User; onLogout: () =>
   return <main className="dashboard home">
     {dialog}{toasts}
     <Topbar user={user} onLogout={onLogout} />
+    {paused && <p className="callout warning home-access-notice" role="status">{access.state === "exhausted" ? t("流量已用完，暂时无法连接。请联系管理员增加流量。") : access.state === "expired" ? t("账号已到期，暂时无法连接。请联系管理员续期。") : t("账号暂未开通使用权限，请联系管理员。")}</p>}
+    {!paused && tight ? <p className="callout warning home-access-notice" role="status">{runsOut !== null ? t("流量还剩 {0}%，按最近 7 天的用量大约 {1} 天后用完。", [share, runsOut]) : t("流量还剩 {0}%。", [share])}</p>
+      : !paused && ending && <p className="callout warning home-access-notice" role="status">{t("账号还剩 {0} 天到期，到期后无法连接。请联系管理员续期。", [left ?? 0])}</p>}
+    {over && <div className="callout warning account-alert" role="status">
+      <span>{t("设备已超限（{0}/{1}），仅最早的 {1} 个可用。", [account.deviceCount, account.deviceLimit!])}</span>
+      <button type="button" className="ghost small" onClick={() => document.getElementById("devices-title")?.focus()}>{t("管理设备与配置")}</button>
+    </div>}
     <p className="file-label home-sec home-sec-first">{t("§01 客户端")}</p>
     <section className={`home-start${ownApps ? "" : " solo"}`}>
       {ownApps && <OwnApps exits={exits} />}
       <AccountSubscription state={subscription} nodes={nodes} notify={notify} onLogout={onLogout} solo={!ownApps} />
     </section>
 
-    {paused && <p className="callout warning home-access-notice" role="status">{access.state === "exhausted" ? t("流量已用完，暂时无法连接。请联系管理员增加流量。") : access.state === "expired" ? t("账号已到期，暂时无法连接。请联系管理员续期。") : t("账号暂未开通使用权限，请联系管理员。")}</p>}
-    {!paused && tight ? <p className="callout warning home-access-notice" role="status">{runsOut !== null ? t("流量还剩 {0}%，按最近 7 天的用量大约 {1} 天后用完。", [share, runsOut]) : t("流量还剩 {0}%。", [share])}</p>
-      : !paused && ending && <p className="callout warning home-access-notice" role="status">{t("账号还剩 {0} 天到期，到期后无法连接。请联系管理员续期。", [left ?? 0])}</p>}
     <p className="file-label home-sec">{t("§02 账号")}</p>
     <section className="card home-stats" aria-label={t("账号概况")}>
       <div><small>{access?.state === "expired" ? t("已到期") : t("有效期至")}</small>{account ? account.expiresAt ? <strong className={`pixel-figure${ending ? " warning-text" : ""}`}>{isoDate(account.expiresAt)}</strong> : <strong>{t("长期有效")}</strong> : <Skeleton height={30} width="60%" />}
@@ -132,7 +136,7 @@ export function Home({ user, onLogout, onManual }: { user: User; onLogout: () =>
 
     <p className="file-label home-sec">{t("§04 设备")}</p>
     <section className="card home-list" aria-labelledby="devices-title">
-      <h2 id="devices-title">{t("我的设备")}</h2>
+      <h2 id="devices-title" tabIndex={-1}>{t("我的设备")}</h2>
       {!account ? <ul><li><Skeleton height={36} /></li><li><Skeleton height={36} /></li></ul>
         : devices.length || sub ? <ul>{devices.map((device) => <li key={device.id}>
           <span className={`presence ${device.connected ? "online" : ""}`} role="img" aria-label={device.connected ? t("正在使用") : t("未连接")} />
@@ -155,6 +159,12 @@ export function Home({ user, onLogout, onManual }: { user: User; onLogout: () =>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
     </button>
 
+    <details className="privacy-note">
+      <summary>{t("隐私与数据使用")}</summary>
+      <p>{t("本服务记录设备登录、最近活动和流量用量，用于管理设备名额和套餐。订阅更新时会记录时间和客户端名称。")}</p>
+      <p>{t("订阅链接相当于访问凭据。泄露后请在二维码窗口重置链接，并在各客户端重新导入。")}</p>
+      <p>{t("智能分流允许部分流量直连。VPN 无法阻止网站通过登录账号或 Cookie 识别你。")}</p>
+    </details>
     <footer className="home-footer"><span className="home-footer-mark" aria-hidden="true">{siteName.toUpperCase()}</span><span>{t("{0} · 账号仅供本人使用，请勿分享。", [siteName])}</span></footer>
   </main>;
 }

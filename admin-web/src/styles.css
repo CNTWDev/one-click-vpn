@@ -3,7 +3,7 @@
    --border --text --text-2 --success --warning --danger. */
 :root {
   color-scheme: dark;
-  /* Same palette as the Portal and the apps: warm near-black, one amber; "healthy" uses the accent, no second colour. */
+  /* Same palette as the Portal and the apps: warm near-black, amber actions and distinct health indicators. */
   --bg: #080706;
   --surface: #12100e;
   --surface-2: #191714;
@@ -19,8 +19,8 @@
   --accent-strong: #ecbf85;
   --accent-soft: rgba(224, 164, 88, .12);
   --accent-contrast: #1c1206;
-  --success: #e0a458;
-  --success-soft: rgba(224, 164, 88, .12);
+  --success: #8ed6bc;
+  --success-soft: rgba(142, 214, 188, .12);
   --progress: #7aa7ff;
   --progress-soft: rgba(122, 167, 255, .12);
   --warning: #e8866a;
@@ -56,7 +56,7 @@
     --border: rgba(16, 24, 40, .1); --border-strong: rgba(16, 24, 40, .18);
     --text: #1c1915; --text-2: #5a5249; --text-3: #7a7065;
     --accent: #9a5d12; --accent-strong: #7d4a0c; --accent-soft: rgba(154, 93, 18, .1); --accent-contrast: #ffffff;
-    --success: #9a5d12; --success-soft: rgba(154, 93, 18, .1); --progress: #2463c7; --progress-soft: rgba(36, 99, 199, .09);
+    --success: #126449; --success-soft: rgba(18, 100, 73, .1); --progress: #2463c7; --progress-soft: rgba(36, 99, 199, .09);
     --warning: #b4532f; --warning-soft: rgba(180, 83, 47, .1); --danger: #cf3a24; --danger-soft: rgba(207, 58, 36, .09);
     --neutral: #687182; --neutral-soft: rgba(104, 113, 130, .1); --data: color-mix(in srgb, var(--accent) 55%, #ffffff);
     --shadow-sm: 0 1px 2px rgba(15, 25, 45, .06); --shadow: 0 8px 24px rgba(15, 25, 45, .08); --shadow-lg: 0 24px 70px rgba(15, 25, 45, .18);
@@ -68,7 +68,7 @@
   --border: rgba(16, 24, 40, .1); --border-strong: rgba(16, 24, 40, .18);
   --text: #1c1915; --text-2: #5a5249; --text-3: #7a7065;
   --accent: #9a5d12; --accent-strong: #7d4a0c; --accent-soft: rgba(154, 93, 18, .1); --accent-contrast: #ffffff;
-  --success: #9a5d12; --success-soft: rgba(154, 93, 18, .1); --progress: #2463c7; --progress-soft: rgba(36, 99, 199, .09);
+  --success: #126449; --success-soft: rgba(18, 100, 73, .1); --progress: #2463c7; --progress-soft: rgba(36, 99, 199, .09);
   --warning: #b4532f; --warning-soft: rgba(180, 83, 47, .1); --danger: #cf3a24; --danger-soft: rgba(207, 58, 36, .09);
   --neutral: #687182; --neutral-soft: rgba(104, 113, 130, .1); --data: color-mix(in srgb, var(--accent) 55%, #ffffff);
   --shadow-sm: 0 1px 2px rgba(15, 25, 45, .06); --shadow: 0 8px 24px rgba(15, 25, 45, .08); --shadow-lg: 0 24px 70px rgba(15, 25, 45, .18);
@@ -832,3 +832,10 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .alerts-panel .form-note { margin-bottom: 14px; }
 .install-command + .form-note { margin-top: 14px; }
 .agent-domain .stack-form { margin-top: 16px; }
+
+.detail-switch { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:16px; }
+.detail-switch select { max-width:100%; min-width:0; flex:1 1 230px; }
+@media (min-width: 1101px) {
+  .modal-backdrop.node-drawer { padding:0; place-items:stretch end; backdrop-filter:none; }
+  .node-drawer .modal.wide { width:min(1100px, 94vw); max-height:100dvh; border-radius:16px 0 0 16px; }
+}
