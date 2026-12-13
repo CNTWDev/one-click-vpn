@@ -973,19 +973,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Favorite locations, lock a location to one protocol, protocol names in the connection check"
+            "value": "Lock protocols by location and show protocol names in connection checks"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "收藏位置、给位置锁定协议、连接检查里显示协议名"
+            "value": "为位置锁定协议，在连接检查里显示协议名"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Избранные локации, один протокол для локации, названия протоколов в проверке соединения"
+            "value": "Выбор протокола для локации и названия протоколов при проверке связи"
           }
         }
       }
@@ -4837,19 +4837,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sites can see your real IP: %1$@"
+            "value": "Public IP · %1$@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "网站能看到你的真实 IP：%1$@"
+            "value": "当前公网 IP · %1$@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сайты видят ваш настоящий IP: %1$@"
+            "value": "Внешний IP · %1$@"
           }
         }
       }
@@ -4860,19 +4860,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sites can see your real IP"
+            "value": "VPN disconnected"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "网站能看到你的真实 IP"
+            "value": "当前未连接 VPN"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сайты видят ваш настоящий IP"
+            "value": "VPN отключён"
           }
         }
       }
@@ -9322,19 +9322,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All traffic goes through TrackNothing"
+            "value": "VPN by default, except local networks and routing exceptions"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部流量经过 TrackNothing"
+            "value": "默认通过 VPN，局域网及例外规则除外"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Весь трафик через TrackNothing"
+            "value": "VPN по умолчанию, кроме локальной сети и исключений"
           }
         }
       }
@@ -9368,19 +9368,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sites in mainland China go direct, the rest through TrackNothing"
+            "value": "Local networks and mainland China go direct by default. Other traffic uses VPN."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "国内网站直连，其余经过 TrackNothing"
+            "value": "局域网和中国大陆流量默认直连，其他流量通过 VPN"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сайты материкового Китая напрямую, остальное через TrackNothing"
+            "value": "Локальные сети и материковый Китай по умолчанию напрямую, остальное через VPN."
           }
         }
       }
@@ -10150,19 +10150,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sites only see %1$@"
+            "value": "VPN exit · %1$@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "网站只能看到%1$@"
+            "value": "VPN 出口 · %1$@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сайты видят только %1$@"
+            "value": "Выход VPN · %1$@"
           }
         }
       }

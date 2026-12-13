@@ -45,7 +45,7 @@
   <data name="activity_traffic" xml:space="preserve"><value>Трафик</value></data>
   <data name="add_program" xml:space="preserve"><value>Добавить программу…</value></data>
   <data name="advanced" xml:space="preserve"><value>Расширенные функции</value></data>
-  <data name="advanced_detail" xml:space="preserve"><value>Избранные локации, один протокол для локации, названия протоколов в проверке соединения</value></data>
+  <data name="advanced_detail" xml:space="preserve"><value>Выбор протокола для локации и названия протоколов при проверке связи</value></data>
   <data name="all_locations" xml:space="preserve"><value>Все локации</value></data>
   <data name="all_locations_count" xml:space="preserve"><value>Все локации: {0}</value></data>
   <data name="allow_system_extension" xml:space="preserve"><value>macOS должна разрешить сетевое расширение TrackNothing, иначе подключиться нельзя. Нажмите «Открыть Системные настройки» и включите TrackNothing в разделе «Основные › Объекты входа и расширения › Сетевые расширения» (macOS 14 и раньше: «Конфиденциальность и безопасность»). Подключение начнётся сразу после разрешения.</value></data>
@@ -213,8 +213,8 @@
   <data name="error_update_detail" xml:space="preserve"><value>Эта версия больше не поддерживается. Обновите приложение.</value></data>
   <data name="error_update_title" xml:space="preserve"><value>Нужно обновление</value></data>
   <data name="exposed_detail" xml:space="preserve"><value>VPN отключён</value></data>
-  <data name="exposed_ip" xml:space="preserve"><value>Сайты видят ваш настоящий IP: {0}</value></data>
-  <data name="exposed_plain" xml:space="preserve"><value>Сайты видят ваш настоящий IP</value></data>
+  <data name="exposed_ip" xml:space="preserve"><value>Внешний IP · {0}</value></data>
+  <data name="exposed_plain" xml:space="preserve"><value>VPN отключён</value></data>
   <data name="exposed_status" xml:space="preserve"><value>Нет связи</value></data>
   <data name="extension_guide_continue" xml:space="preserve"><value>Продолжить</value></data>
   <data name="extension_guide_detail" xml:space="preserve"><value>TrackNothing создаёт зашифрованное соединение через сетевое расширение macOS; в первый раз его нужно включить вручную.
@@ -412,9 +412,9 @@ macOS также покажет окно; кнопка OK в нём только
   <data name="route_unknown" xml:space="preserve"><value>Место неизвестно</value></data>
   <data name="route_via" xml:space="preserve"><value>Через {0}</value></data>
   <data name="routing_global" xml:space="preserve"><value>Глобальная</value></data>
-  <data name="routing_global_detail" xml:space="preserve"><value>Весь трафик через TrackNothing</value></data>
+  <data name="routing_global_detail" xml:space="preserve"><value>VPN по умолчанию, кроме локальной сети и исключений</value></data>
   <data name="routing_smart" xml:space="preserve"><value>Умная</value></data>
-  <data name="routing_smart_detail" xml:space="preserve"><value>Сайты материкового Китая напрямую, остальное через TrackNothing</value></data>
+  <data name="routing_smart_detail" xml:space="preserve"><value>Локальные сети и материковый Китай по умолчанию напрямую, остальное через VPN.</value></data>
   <data name="routing_tile" xml:space="preserve"><value>Умный режим</value></data>
   <data name="rule_added" xml:space="preserve"><value>Правило добавлено: {0} — {1}, уже действует</value></data>
   <data name="rule_added_later" xml:space="preserve"><value>Правило добавлено: {0} — {1}, со следующего подключения</value></data>
@@ -448,7 +448,7 @@ macOS также покажет окно; кнопка OK в нём только
   <data name="section_sign_in" xml:space="preserve"><value>§00 Вход</value></data>
   <data name="section_status" xml:space="preserve"><value>§01 Статус</value></data>
   <data name="secure_storage_is_unavailable_unlock_your_device_and_try" xml:space="preserve"><value>Защищённое хранилище недоступно. Разблокируйте устройство и повторите.</value></data>
-  <data name="seen_as" xml:space="preserve"><value>Сайты видят только {0}</value></data>
+  <data name="seen_as" xml:space="preserve"><value>Выход VPN · {0}</value></data>
   <data name="select_an_available_location_for_you" xml:space="preserve"><value>Самая быстрая локация, при сбое — следующая</value></data>
   <data name="selected_state" xml:space="preserve"><value>выбрано</value></data>
   <data name="send_check_action" xml:space="preserve"><value>Отправить</value></data>

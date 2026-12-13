@@ -85,7 +85,6 @@ class MainActivity : Activity() {
     // The last account summary, so pages show usage at once and refresh it quietly.
     private var accountData: JSONObject? = null
     // Connect page views that the once-a-second refresh updates.
-    private var stamp: View? = null
     private var action: View? = null
     private var dock: LinearLayout? = null
     private var actionLabel: TextView? = null
@@ -310,7 +309,7 @@ class MainActivity : Activity() {
     // ---- Pages
     private fun render() {
         banner = null; updateRowValue = null; onNodes = null; onMeasured = null
-        stamp = null; portrait = null; action = null; actionLabel = null; actionDot = null; scan = null; fileLines = null; stateTitle = null; stateDot = null; stateDetail = null; accountDot = null; nodeTitle = null; nodeDetail = null; nodeBadge = null
+        portrait = null; action = null; actionLabel = null; actionDot = null; scan = null; fileLines = null; stateTitle = null; stateDot = null; stateDetail = null; accountDot = null; nodeTitle = null; nodeDetail = null; nodeBadge = null
         rateBars = null; switchNote = null; switchText = null; activityBody = null; stepsRow = null; firstNote = null; secondary = null; shownTrouble = null
         val side = maxOf(20.dp, (resources.displayMetrics.widthPixels - 560.dp) / 2)
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(side, 4.dp, side, 20.dp) }
@@ -1079,7 +1078,6 @@ class MainActivity : Activity() {
         val trouble = if (state == LinkState.FAILED) Guidance.trouble(selectedId.isEmpty()) else null
         space.lit = !active
         if (state != shownState || trouble != shownTrouble) {
-            stamp?.fade(connected)
             action?.apply {
                 contentDescription = when (state) { LinkState.IDLE -> L10n.text(R.string.connect_action); LinkState.FAILED -> L10n.text(trouble!!.primary); LinkState.CONNECTING -> L10n.text(R.string.cancel); else -> L10n.text(R.string.disconnect_action) }
                 background = RippleDrawable(ColorStateList.valueOf(Palette.alpha(if (on) Palette.text else Palette.onAccent, if (on) 22 else 40)), rounded(if (on) Palette.raised else Palette.accent, 16), null)
@@ -1111,7 +1109,7 @@ class MainActivity : Activity() {
             })
             setTextColor(when (state) { LinkState.FAILED -> Palette.fair; LinkState.CONNECTED -> Palette.accent; else -> Palette.text })
         }
-        // Mask private fields immediately, but only stamp a confirmed connection.
+        // Mask private fields while connecting. Only the connected state lights the action dot.
         val seal = active
         if (sealedShown != seal) {
             val moving = sealedShown != null && ValueAnimator.areAnimatorsEnabled()
@@ -2110,6 +2108,10 @@ class MainActivity : Activity() {
         val status = text("", 12f, Palette.secondary).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
         head.addView(status, LinearLayout.LayoutParams(-2, -2).apply { marginStart = 12.dp })
         box.addView(head, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 18.dp })
+        val smart = getSharedPreferences("preferences", MODE_PRIVATE).getString("routing", "smart") == "smart"
+        val mode = L10n.text(if (smart) R.string.routing_smart else R.string.routing_global)
+        val scope = L10n.text(if (smart) R.string.routing_smart_detail else R.string.routing_global_detail)
+        box.addView(text("$mode · $scope", 13f, Palette.secondary).apply { setPadding(0, 8.dp, 0, 8.dp) })
         class Leg(val mark: View, val value: TextView)
         fun leg(title: String, detail: String): Leg {
             val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = 58.dp }

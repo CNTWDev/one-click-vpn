@@ -60,6 +60,10 @@ test("built controller: login throttling turns into a ban enforced by the proxy"
       if (!ready) await new Promise((resolve) => setTimeout(resolve, 100));
     }
     assert.ok(ready, "built controller must start");
+    const unavailable = await fetch(`${base}/api/ready`);
+    assert.equal(unavailable.status, 503);
+    assert.deepEqual(await unavailable.json(), { status: "unavailable" });
+    assert.equal((await fetch(`${base}/api/health`)).status, 200);
     const login = (ip) => fetch(`${base}/api/v1/auth/login`, { method: "POST", headers: { "Content-Type": "application/json", "X-Real-IP": ip },
       body: JSON.stringify({ email: "nobody@example.com", password: "wrong" }) });
     // 30 attempts pass the login window; every later one is throttled and counts as a failure.

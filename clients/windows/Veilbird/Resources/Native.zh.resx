@@ -45,7 +45,7 @@
   <data name="activity_traffic" xml:space="preserve"><value>流量</value></data>
   <data name="add_program" xml:space="preserve"><value>添加程序…</value></data>
   <data name="advanced" xml:space="preserve"><value>高级功能</value></data>
-  <data name="advanced_detail" xml:space="preserve"><value>收藏位置、给位置锁定协议、连接检查里显示协议名</value></data>
+  <data name="advanced_detail" xml:space="preserve"><value>为位置锁定协议，在连接检查里显示协议名</value></data>
   <data name="all_locations" xml:space="preserve"><value>全部节点</value></data>
   <data name="all_locations_count" xml:space="preserve"><value>全部 {0} 个位置</value></data>
   <data name="allow_system_extension" xml:space="preserve"><value>macOS 需要你允许 TrackNothing 的网络扩展才能连接。点「打开系统设置」，在「通用 › 登录项与扩展 › 网络扩展」（macOS 14 及更早：「隐私与安全性」）里打开 TrackNothing，允许后会自动连接。</value></data>
@@ -213,8 +213,8 @@
   <data name="error_update_detail" xml:space="preserve"><value>这个版本已停止支持，更新后就能继续连接。</value></data>
   <data name="error_update_title" xml:space="preserve"><value>需要更新</value></data>
   <data name="exposed_detail" xml:space="preserve"><value>当前未连接 VPN</value></data>
-  <data name="exposed_ip" xml:space="preserve"><value>网站能看到你的真实 IP：{0}</value></data>
-  <data name="exposed_plain" xml:space="preserve"><value>网站能看到你的真实 IP</value></data>
+  <data name="exposed_ip" xml:space="preserve"><value>当前公网 IP · {0}</value></data>
+  <data name="exposed_plain" xml:space="preserve"><value>当前未连接 VPN</value></data>
   <data name="exposed_status" xml:space="preserve"><value>未连接</value></data>
   <data name="extension_guide_continue" xml:space="preserve"><value>继续</value></data>
   <data name="extension_guide_detail" xml:space="preserve"><value>TrackNothing 用 macOS 的网络扩展建立加密连接，第一次要你亲手打开开关。
@@ -412,9 +412,9 @@ macOS 同时会弹出一个提示框，点里面的「好」只是关掉它，�
   <data name="route_unknown" xml:space="preserve"><value>位置不明</value></data>
   <data name="route_via" xml:space="preserve"><value>途经 {0}</value></data>
   <data name="routing_global" xml:space="preserve"><value>全局</value></data>
-  <data name="routing_global_detail" xml:space="preserve"><value>全部流量经过 TrackNothing</value></data>
+  <data name="routing_global_detail" xml:space="preserve"><value>默认通过 VPN，局域网及例外规则除外</value></data>
   <data name="routing_smart" xml:space="preserve"><value>智能分流</value></data>
-  <data name="routing_smart_detail" xml:space="preserve"><value>国内网站直连，其余经过 TrackNothing</value></data>
+  <data name="routing_smart_detail" xml:space="preserve"><value>局域网和中国大陆流量默认直连，其他流量通过 VPN</value></data>
   <data name="routing_tile" xml:space="preserve"><value>智能分流</value></data>
   <data name="rule_added" xml:space="preserve"><value>已添加规则：{0} {1}，已生效</value></data>
   <data name="rule_added_later" xml:space="preserve"><value>已添加规则：{0} {1}，下次连接时生效</value></data>
@@ -448,7 +448,7 @@ macOS 同时会弹出一个提示框，点里面的「好」只是关掉它，�
   <data name="section_sign_in" xml:space="preserve"><value>§00 身份验证</value></data>
   <data name="section_status" xml:space="preserve"><value>§01 状态</value></data>
   <data name="secure_storage_is_unavailable_unlock_your_device_and_try" xml:space="preserve"><value>无法访问安全存储，请解锁设备后重试。</value></data>
-  <data name="seen_as" xml:space="preserve"><value>网站只能看到{0}</value></data>
+  <data name="seen_as" xml:space="preserve"><value>VPN 出口 · {0}</value></data>
   <data name="select_an_available_location_for_you" xml:space="preserve"><value>选延迟最低的节点，连不上自动换</value></data>
   <data name="selected_state" xml:space="preserve"><value>已选中</value></data>
   <data name="send_check_action" xml:space="preserve"><value>发送诊断</value></data>

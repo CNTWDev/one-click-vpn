@@ -45,7 +45,7 @@
   <data name="activity_traffic" xml:space="preserve"><value>Traffic</value></data>
   <data name="add_program" xml:space="preserve"><value>Add a program…</value></data>
   <data name="advanced" xml:space="preserve"><value>Advanced</value></data>
-  <data name="advanced_detail" xml:space="preserve"><value>Favorite locations, lock a location to one protocol, protocol names in the connection check</value></data>
+  <data name="advanced_detail" xml:space="preserve"><value>Lock protocols by location and show protocol names in connection checks</value></data>
   <data name="all_locations" xml:space="preserve"><value>All locations</value></data>
   <data name="all_locations_count" xml:space="preserve"><value>All {0} locations</value></data>
   <data name="allow_system_extension" xml:space="preserve"><value>macOS needs you to allow the TrackNothing network extension before it can connect. Choose Open System Settings and turn TrackNothing on under General › Login Items &amp; Extensions › Network Extensions (macOS 14 and earlier: Privacy &amp; Security). It connects as soon as you allow it.</value></data>
@@ -213,8 +213,8 @@
   <data name="error_update_detail" xml:space="preserve"><value>This version is no longer supported. Update to keep connecting.</value></data>
   <data name="error_update_title" xml:space="preserve"><value>Update needed</value></data>
   <data name="exposed_detail" xml:space="preserve"><value>VPN disconnected</value></data>
-  <data name="exposed_ip" xml:space="preserve"><value>Sites can see your real IP: {0}</value></data>
-  <data name="exposed_plain" xml:space="preserve"><value>Sites can see your real IP</value></data>
+  <data name="exposed_ip" xml:space="preserve"><value>Public IP · {0}</value></data>
+  <data name="exposed_plain" xml:space="preserve"><value>VPN disconnected</value></data>
   <data name="exposed_status" xml:space="preserve"><value>Disconnected</value></data>
   <data name="extension_guide_continue" xml:space="preserve"><value>Continue</value></data>
   <data name="extension_guide_detail" xml:space="preserve"><value>TrackNothing makes its encrypted connection through a macOS network extension, and the first time you switch it on yourself.
@@ -412,9 +412,9 @@ macOS also shows a prompt; its OK only closes it and does not turn anything on.<
   <data name="route_unknown" xml:space="preserve"><value>Place unknown</value></data>
   <data name="route_via" xml:space="preserve"><value>Via {0}</value></data>
   <data name="routing_global" xml:space="preserve"><value>Global</value></data>
-  <data name="routing_global_detail" xml:space="preserve"><value>All traffic goes through TrackNothing</value></data>
+  <data name="routing_global_detail" xml:space="preserve"><value>VPN by default, except local networks and routing exceptions</value></data>
   <data name="routing_smart" xml:space="preserve"><value>Smart</value></data>
-  <data name="routing_smart_detail" xml:space="preserve"><value>Sites in mainland China go direct, the rest through TrackNothing</value></data>
+  <data name="routing_smart_detail" xml:space="preserve"><value>Local networks and mainland China go direct by default. Other traffic uses VPN.</value></data>
   <data name="routing_tile" xml:space="preserve"><value>Smart routing</value></data>
   <data name="rule_added" xml:space="preserve"><value>Rule added: {0} {1}, in effect now</value></data>
   <data name="rule_added_later" xml:space="preserve"><value>Rule added: {0} {1}, applies from the next connection</value></data>
@@ -448,7 +448,7 @@ macOS also shows a prompt; its OK only closes it and does not turn anything on.<
   <data name="section_sign_in" xml:space="preserve"><value>§00 Identify</value></data>
   <data name="section_status" xml:space="preserve"><value>§01 Status</value></data>
   <data name="secure_storage_is_unavailable_unlock_your_device_and_try" xml:space="preserve"><value>Secure storage is unavailable. Unlock your device and try again.</value></data>
-  <data name="seen_as" xml:space="preserve"><value>Sites only see {0}</value></data>
+  <data name="seen_as" xml:space="preserve"><value>VPN exit · {0}</value></data>
   <data name="select_an_available_location_for_you" xml:space="preserve"><value>Fastest location, switches if one fails</value></data>
   <data name="selected_state" xml:space="preserve"><value>selected</value></data>
   <data name="send_check_action" xml:space="preserve"><value>Send check</value></data>

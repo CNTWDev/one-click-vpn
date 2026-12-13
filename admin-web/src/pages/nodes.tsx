@@ -6,7 +6,7 @@ import { api } from "../api";
 import { useConfirm } from "../confirm-dialog";
 import { Icon } from "../icons";
 import { setQuery, useQueryParam, useRoute } from "../router";
-import { protocolName, statusLabel, statusTone } from "../status";
+import { statusLabel, statusTone } from "../status";
 import { useToast } from "../toast";
 import type { NodeDiagnostics, NodeRecord, Region } from "../types";
 import { liveRate, NodeDiagnosticsView } from "./node-diagnostics";
@@ -426,7 +426,7 @@ export function NodesPage({ nodes, regions, loading, onRefresh }: { nodes: NodeR
     {diagnosticNode && <Modal drawer wide title={t("{0} · 节点详情", [diagnosticNode.name])} description={`${diagnosticNode.ip} · ${diagnosticNode.place} · ${diagnosticNode.version || "—"}`} onClose={closeDetail}>
       <div className="detail-switch">
         <span>{t("状态")} · {statusLabel(diagnosticNode.status)}</span>
-        <b>{diagnosticNode.paused_at ? t("已暂停") : diagnosticNode.drained_at ? t("已摘除") : serving(diagnosticNode) ? t("在服") : t("未确认在服")}</b>
+        <b>{diagnosticNode.paused_at ? t("已暂停") : diagnosticNode.drained_at ? t("已摘除") : serving({ ...diagnosticNode, healthyServices: nodes.find(n => n.id === diagnosticNode.id)?.healthyServices }) ? t("在服") : t("未确认在服")}</b>
         {visible.length > 1 && <select aria-label={t("切换节点")} value={diagnosticNode.id} onChange={e => setQuery({ focus: e.target.value })}>
           {!visible.some(item => item.id === diagnosticNode.id) && <option value={diagnosticNode.id}>{diagnosticNode.name}</option>}
           {visible.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
