@@ -1,34 +1,30 @@
-/* TrackNothing Portal, "the file": dark only like the apps. A warm near-black ground under one lamp, hairlines, square
-   corners, section numbers and crop marks; amber only for the brand, the main action, the scan light and "now". */
 /* Doto Black (SIL OFL, public/fonts): the pixel face for figures, Latin only; text stays sans, labels mono. */
 @font-face { font-family: "Doto Black"; src: url("/fonts/doto-black.woff2") format("woff2"); font-display: swap; }
 :root {
-  color-scheme: dark;
-  --bg: #080706;
-  --surface: #100e0c;
-  --surface-2: #17140f;
-  --border: rgba(255, 214, 160, .09);
-  --border-strong: rgba(255, 214, 160, .18);
-  --text: #ede7df;
-  --text-2: #a39b91;
-  --text-3: #9c948c;
-  --accent: #e0a458;
-  --accent-strong: #ebb777;
-  --accent-soft: rgb(224 164 88 / .1);
-  --accent-contrast: #1c1206;
-  /* Past figures in charts; the amber accent is kept for the brand, the main action and "now". */
-  --data: #6f5a3f;
-  --warning: #e8866a;
-  --warning-soft: rgb(232 134 106 / .07);
-  --danger: #f0675a;
-  --danger-soft: #34160f;
-  --danger-contrast: #2a0b05;
-  /* One shape scale, almost square (a file, not an app store): controls 2px, inner blocks 3px, cards and dialogs 4px. Circles only for dots. */
+  color-scheme: light;
+  --bg: #fbfaff;
+  --surface: #fff;
+  --surface-2: #eeeff9;
+  --border: #24284721;
+  --border-strong: #24284742;
+  --text: #242847;
+  --text-2: #535977;
+  --text-3: #636884;
+  --accent: #4655a2;
+  --accent-strong: #303c82;
+  --accent-soft: #e9ebfa;
+  --accent-contrast: #fff;
+  --data: #8794d3;
+  --warning: #943f20;
+  --warning-soft: #ffede5;
+  --danger: #af2a3f;
+  --danger-soft: #ffebee;
+  --danger-contrast: #fff;
   --radius-lg: 14px;
   --radius: 10px;
   --radius-sm: 7px;
   --shadow: none;
-  --shadow-pop: 0 18px 60px rgb(0 0 0 / .6);
+  --shadow-pop: 0 18px 60px rgb(23 28 63 / .18);
   --mono: ui-monospace, "Geist Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --pixel: "Doto Black", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
@@ -58,12 +54,12 @@ code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospac
 
 /* Buttons: one system, no underlined link-buttons */
 .primary, .secondary, .danger, .ghost { min-height: 42px; padding: 0 16px; border-radius: var(--radius-sm); border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 650; text-decoration: none; white-space: nowrap; transition: background .15s, border-color .15s, color .15s; }
-.auth-panel .primary, .home-app .primary.big {
+.auth-panel .primary, .home-app-head .primary.big {
   color: var(--accent-contrast);
-  background: linear-gradient(#f5c282, var(--accent));
+  background: var(--text);
   border-color: transparent;
 }
-.auth-panel .primary:not(:disabled):hover, .home-app .primary.big:hover {
+.auth-panel .primary:not(:disabled):hover, .home-app-head .primary.big:hover {
   background: var(--accent-strong);
   color: var(--accent-contrast);
 }
@@ -150,7 +146,7 @@ button.wide { white-space: normal; text-align: center; padding-block: 8px; }
 .auth-intro { min-width: 0; container-type: inline-size; display: grid; align-content: start; gap: 28px; color: var(--text); }
 .file-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border-strong); }
 .file-no, .file-label { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); }
-.cover-title { margin: 12px 0 0; font-size: clamp(44px, 15cqi, 136px); line-height: .9; letter-spacing: -.055em; font-weight: 700; overflow-wrap: anywhere; }
+.cover-title { margin: 12px 0 0; font: 500 clamp(42px, 13cqi, 120px)/1.22 Georgia, "Liberation Serif", serif; letter-spacing: -.045em; overflow-wrap: anywhere; }
 .cover-title span { display: block; }
 .cover-title .outline { color: transparent; -webkit-text-stroke: 1.2px color-mix(in srgb, var(--text) 50%, transparent); }
 .cover-sub { margin: 0; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.55; color: var(--text-2); }
@@ -166,26 +162,20 @@ button.wide { white-space: normal; text-align: center; padding-block: 8px; }
 
 /* The visitor file (dossier.tsx): rows of what a website can read; sealing turns each into a dim dot matrix. */
 .visitor-file { max-width: 560px; display: grid; }
-.file-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border-strong); }
-.file-state { display: grid; justify-items: end; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
-.file-state > span { grid-area: 1 / 1; transition: opacity .7s ease; }
-.file-state .when-on, .is-sealed .file-state .when-off { opacity: 0; }
-.is-sealed .file-state .when-on { opacity: 1; }
-.stamp { display: inline-block; margin-left: 10px; padding: 3px 6px; font: 500 9px/1 var(--mono); letter-spacing: .2em; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 80%, transparent); vertical-align: 4px; opacity: 0; transform: scale(1.25); transition: opacity .4s ease 1.2s, transform .4s cubic-bezier(.2, .9, .3, 1.3) 1.2s; }
-.is-sealed .stamp { opacity: 1; transform: none; }
+.file-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border-strong); }
 .file-rows { position: relative; }
 .file-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; min-height: 46px; border-bottom: 1px solid var(--border); }
 .file-key { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--text-3); }
 .sealed-text { position: relative; justify-self: start; max-width: 100%; font-family: var(--mono); font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .35s ease; }
 .sealed-text.scrambling { color: var(--accent); }
-.sealed-text::after { content: ""; position: absolute; inset: 4px 0 3px; opacity: 0; transition: opacity .5s ease; background: radial-gradient(circle, rgb(255 214 160 / .38) 0 .85px, transparent 1.25px) 0 0 / 4px 4px; }
+.sealed-text::after { content: ""; position: absolute; inset: 4px 0 3px; opacity: 0; transition: opacity .5s ease; background: radial-gradient(circle, rgb(174 183 245 / .38) 0 .85px, transparent 1.25px) 0 0 / 4px 4px; }
 .sealed-text.sealed { color: transparent; }
 .sealed-text.sealed::after { opacity: 1; }
 .file-scan { position: absolute; left: 0; right: 0; height: 90px; pointer-events: none; z-index: 1; }
 .file-scan::after { content: ""; position: absolute; left: 0; right: 0; height: 1px; background: var(--accent); box-shadow: 0 0 10px 1px color-mix(in srgb, var(--accent) 80%, transparent), 0 0 30px 4px color-mix(in srgb, var(--accent) 25%, transparent); }
-.file-scan.down { background: linear-gradient(rgb(224 164 88 / 0), rgb(224 164 88 / .1)); animation: scan-down 1.3s linear both; }
+.file-scan.down { background: linear-gradient(rgb(70 85 162 / 0), rgb(70 85 162 / .1)); animation: scan-down 1.3s linear both; }
 .file-scan.down::after { bottom: 0; }
-.file-scan.up { background: linear-gradient(rgb(224 164 88 / .1), rgb(224 164 88 / 0)); animation: scan-up 1.3s linear both; }
+.file-scan.up { background: linear-gradient(rgb(70 85 162 / .1), rgb(70 85 162 / 0)); animation: scan-up 1.3s linear both; }
 .file-scan.up::after { top: 0; }
 @keyframes scan-down { 0% { top: -90px; opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { top: calc(100% - 50px); opacity: 0; } }
 @keyframes scan-up { 0% { top: calc(100% - 40px); opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { top: -10px; opacity: 0; } }
@@ -285,14 +275,8 @@ footer { color: var(--text-2); text-align: center; font-size: 12px; padding-top:
 
 /* Backdrop (space.tsx): fixed behind every page, never takes clicks. One lamp from above, grain, crop marks at the window corners. */
 .backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); }
-.backdrop-lamp { position: absolute; inset: 0 0 auto; height: 70vh; background: radial-gradient(ellipse 60% 70% at 62% -10%, rgb(255 214 160 / .11), rgb(255 214 160 / .03) 55%, rgb(255 214 160 / 0) 78%); }
-.backdrop-grain { position: absolute; inset: 0; opacity: .05; mix-blend-mode: screen; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.crop { position: absolute; width: 14px; height: 14px; border: 0 solid rgb(255 214 160 / .26); }
-.crop.tl { top: 14px; left: 14px; border-top-width: 1px; border-left-width: 1px; }
-.crop.tr { top: 14px; right: 14px; border-top-width: 1px; border-right-width: 1px; }
-.crop.bl { bottom: 14px; left: 14px; border-bottom-width: 1px; border-left-width: 1px; }
-.crop.br { bottom: 14px; right: 14px; border-bottom-width: 1px; border-right-width: 1px; }
-@media (prefers-reduced-motion: reduce) { .file-scan { display: none; } .stamp, .file-state > span, .sealed-text, .sealed-text::after { transition: none; } }
+.backdrop-lamp { position: absolute; inset: 0 0 auto; height: 70vh; background: radial-gradient(ellipse 60% 70% at 62% -10%, rgb(174 183 245 / .11), rgb(174 183 245 / .03) 55%, rgb(174 183 245 / 0) 78%); }
+@media (prefers-reduced-motion: reduce) { .file-scan { display: none; } .sealed-text, .sealed-text::after { transition: none; } }
 
 /* Sign in with the phone (qr-sign-in.tsx): under the password form on a computer, no outline. */
 .qr-sign-in { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: center; margin-top: 4px; padding: 14px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--text) 5%, transparent); }

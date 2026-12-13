@@ -232,7 +232,7 @@ class Portrait(context: Context) : View(context) {
         val cx = width / 2f; val cy = height / 2f; val radius = s / 2f; val u = s / 320f
         val clock = if (still) 0.0 else now / 1000.0
         val since = if (still) 9.0 else (now - stateAt) / 1000.0
-        val breath = (.5 - .5 * cos(clock / 3 * PI * 2)).toFloat()
+        val breath = (.5 - .5 * cos(clock / 5.6 * PI * 2)).toFloat()
         val st = state; val connected = st == LinkState.CONNECTED
         val busy = st == LinkState.CONNECTING || st == LinkState.SWITCHING
         val lost = st == LinkState.RECONNECTING || st == LinkState.WAITING

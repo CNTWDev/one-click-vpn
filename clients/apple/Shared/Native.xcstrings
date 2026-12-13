@@ -13416,19 +13416,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cleaner Mac menu bar and Windows tray panels. Open the gear for quick settings.\nClearer VPN status. Android now shows route changes separately, highlights the last location and lets you hold a location to favorite it."
+            "value": "Dusk replaces Amber and Moon halo with a deep blue background, coral accents and a gentler pulse.\nOnce connected, see your last 40 download and upload speed readings in two live charts."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "精简 Mac 菜单栏和 Windows 托盘，点齿轮即可打开快捷设置。\n更清楚地显示 VPN 连接状态。Android 现在单独显示线路切换，长按位置即可收藏，最近连接的位置更容易找到。"
+            "value": "新的暮色界面采用深蓝底色、珊瑚色点缀和更柔和的呼吸动效，取代原来的琥珀和月晕两种外观。\n连接后可查看最近 40 个采样点的下载与上传速率曲线。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Упрощены панели macOS и Windows. Быстрые настройки доступны по значку шестерёнки.\nСтатус VPN стал понятнее. На Android отдельно видна смена маршрута и последняя локация. Удерживайте локацию, чтобы добавить её в избранное."
+            "value": "Новая тема «Сумерки» с тёмно-синим фоном, коралловыми акцентами и плавной пульсацией заменила темы «Янтарь» и «Лунный ореол».\nПосле подключения на графиках видны последние 40 замеров скорости загрузки и отправки данных."
           }
         }
       }

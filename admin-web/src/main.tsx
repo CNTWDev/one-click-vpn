@@ -1,3 +1,4 @@
+import { recordTraffic, type TrafficSample } from "./traffic-history";
 import { BrandMark, BrandWordmark } from "../../shared/brand";
 import { applySiteToDocument, loadSite, useSite } from "../../shared/site";
 import { ConsoleLanguage, ConsoleLanguagePicker, t, useConsoleLanguage } from "./i18n";
@@ -84,6 +85,12 @@ function App() {
   const [pendingUsers, setPendingUsers] = useState<AdminUser[]>([]);
   const [userCounts, setUserCounts] = useState<UserListCounts | null>(null);
   const [nodes, setNodes] = useState<NodeRecord[]>([]);
+  const [traffic, setTraffic] = useState<TrafficSample[]>([]);
+  const receiveNodes = useCallback((records: NodeRecord[]) => {
+    const at = Date.now();
+    setNodes(records);
+    setTraffic(previous => recordTraffic(previous, records, at));
+  }, []);
   const [regions, setRegions] = useState<Region[]>([]);
   const [controllerSettings, setControllerSettings] = useState<ControllerInfo["settings"] | null>(null);
   const route = useRoute();
@@ -101,13 +108,13 @@ function App() {
         api<{ regions: Region[] }>("/api/regions"),
         api<ControllerInfo>("/api/controller"),
       ]);
-      setPendingUsers(userResult.users || []); setUserCounts(userResult.counts || null); setNodes(nodeResult.nodes || []); setRegions(regionResult.regions || []); setControllerSettings(controllerResult.settings);
+      setPendingUsers(userResult.users || []); setUserCounts(userResult.counts || null); receiveNodes(nodeResult.nodes || []); setRegions(regionResult.regions || []); setControllerSettings(controllerResult.settings);
     } catch (reason) { if (!isUnauthorized(reason)) setError((reason as Error).message); }
     finally { setDataLoading(false); }
-  }, []);
+  }, [receiveNodes]);
 
   const clearSession = useCallback(() => {
-    setUser(null); setPendingUsers([]); setUserCounts(null); setNodes([]); setRegions([]); setControllerSettings(null); setMenuOpen(false); setError("");
+    setUser(null); setPendingUsers([]); setUserCounts(null); setNodes([]); setTraffic([]); setRegions([]); setControllerSettings(null); setMenuOpen(false); setError("");
   }, []);
   useEffect(() => {
     setUnauthorizedHandler(clearSession);
@@ -123,13 +130,14 @@ function App() {
   useEffect(() => { if (user) void refreshCore(); }, [user, refreshCore]);
   // Heartbeats arrive every 30 s; refresh node rows quietly so speeds stay current without a full reload.
   useEffect(() => {
-    if (!user || page !== "nodes") return;
+    if (!user || (page !== "nodes" && page !== "overview")) return;
+    let disposed = false;
     const timer = window.setInterval(() => {
       if (document.visibilityState !== "visible") return;
-      void api<{ nodes: NodeRecord[] }>("/api/nodes").then((result) => setNodes(result.nodes || [])).catch(() => undefined);
-    }, 15_000);
-    return () => window.clearInterval(timer);
-  }, [user, page]);
+      void api<{ nodes: NodeRecord[] }>("/api/nodes").then((result) => { if (!disposed) receiveNodes(result.nodes || []); }).catch(() => undefined);
+    }, page === "overview" ? 30_000 : 15_000);
+    return () => { disposed = true; window.clearInterval(timer); };
+  }, [user, page, receiveNodes]);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST", credentials: "include" }).catch(() => undefined);
@@ -156,7 +164,7 @@ function App() {
       <div className="content">
         {error && <div className="inline-notice error" role="alert"><span>{error}</span><button className="text-button" onClick={() => void refreshCore()}>{t("重试")}</button></div>}
         <Suspense fallback={<div className="page-loading" role="status"><i /><i /><i /></div>}>
-          {page === "overview" && <OverviewPage pendingUsers={pendingUsers} pendingCount={pendingCount} activeUsers={userCounts?.active ?? 0} nodes={nodes} onRefresh={refreshCore} />}
+          {page === "overview" && <OverviewPage traffic={traffic} pendingUsers={pendingUsers} pendingCount={pendingCount} activeUsers={userCounts?.active ?? 0} nodes={nodes} onRefresh={refreshCore} />}
           {page === "topology" && <TopologyPage nodes={nodes} regions={regions} controllerSettings={controllerSettings} onRefresh={refreshCore} />}
           {page === "users" && <UsersPage onChanged={() => void refreshCore()} />}
           {page === "plans" && <PlansPage />}

@@ -220,7 +220,7 @@ public sealed class Portrait:FrameworkElement {
         double radius=s/2,u=s/320,now=clock.Elapsed.TotalSeconds;
         var still=!Animations;
         double time=still?0:now,since=still?9:now-stateAt;
-        var breath=0.5-0.5*Math.Cos(time/3*Math.PI*2);
+        var breath=0.5-0.5*Math.Cos(time/5.6*Math.PI*2);
         var connected=state==LinkState.Connected;var busy=state is LinkState.Connecting or LinkState.Switching;var lost=state is LinkState.Reconnecting or LinkState.Waiting;
         var dim=state==LinkState.Failed?0.42:lost?0.5:connected?0.55:busy?0.6:0.8+0.12*breath;
         var accent=Look.AccentColor;var light=Look.LightColor;var text=((SolidColorBrush)Look.Text).Color;var secondary=((SolidColorBrush)Look.Secondary).Color;var fair=((SolidColorBrush)Look.Fair).Color;

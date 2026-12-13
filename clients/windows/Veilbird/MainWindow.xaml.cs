@@ -378,7 +378,7 @@ public partial class MainWindow : Window {
             e.Handled=true;
         };
 
-        window.Content=new Border {Background=Look.Hex("#0E0D0C"),BorderBrush=Look.Edge,BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(3),Padding=new Thickness(16),Child=root};
+        window.Content=new Border {Background=Look.Ground,BorderBrush=Look.Edge,BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(3),Padding=new Thickness(16),Child=root};
         TextElement.SetForeground(window,Look.Text);
         fly=(card,mark,title,detail,toggle,badge,place,placeDetail,usage,until);
         flyRate=rate;flyNote=note;flyNoteText=noteText;
@@ -487,7 +487,6 @@ public partial class MainWindow : Window {
         if(id==nodeId&&(id.Length==0||!connection.Active||connection.NodeId==id)) return;
         Select(id,name,showConnect:false);UpdateTray();
     }
-    private static readonly Brush ConnectedInk=Look.Hex("#8ED6BC");
     private void UpdateFlyout() {
         if(fly is not { } f||flyout?.IsVisible!=true&&flyState is not null) return;
         var state=State();
@@ -498,7 +497,7 @@ public partial class MainWindow : Window {
             f.Mark.Content=Look.Mark(34,state switch {LinkState.Idle=>Look.Faint,LinkState.Failed=>Look.Danger,_=>Look.Accent});
         }
         f.Title.Text=StatusTitle(state);
-        f.Title.Foreground=state==LinkState.Connected?ConnectedInk:Look.Text;
+        f.Title.Foreground=state==LinkState.Connected?Look.Connected:Look.Text;
         f.Detail.Text=state==LinkState.Connected?Guidance.Bypass(connection.Bypass)??Elapsed()??"":StatusDetail(state);
         f.Detail.ToolTip=f.Detail.Text;
         if(flyUpdateRow is not null && update is not null) flyUpdateRow.Visibility=Visibility.Visible;
@@ -1100,7 +1099,7 @@ public partial class MainWindow : Window {
         stack.Children.Add(other);
         var again=Plain(L10n.Text("check_again"));again.Height=40;again.Margin=new Thickness(0,10,0,0);
         stack.Children.Add(again);
-        window.Content=new Border {Background=Look.Hex("#0E0D0C"),BorderBrush=Look.Edge,BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(3),Padding=new Thickness(20,14,14,18),Child=stack};
+        window.Content=new Border {Background=Look.Ground,BorderBrush=Look.Edge,BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(3),Padding=new Thickness(20,14,14,18),Child=stack};
         TextElement.SetForeground(window,Look.Text);
         void Paint((Rectangle Mark,TextBlock Value) leg,long ms,long limit) {
             var color=ms<0?Look.Danger:ms>limit?Look.Fair:Look.Accent;
@@ -1166,19 +1165,7 @@ public partial class MainWindow : Window {
             var button=new Button {Content=globe,Height=32,Padding=new Thickness(10,0,10,0)};
             AutomationProperties.SetName(button,L10n.Text("language")+": "+LanguageName(L10n.Preference));
             button.Click+=(_,_)=>ChooseLanguage(button);
-            // Beside it, the look as two small swatches, so a new user sees the choice; afterwards it is the Appearance row.
-            var header=new StackPanel {Orientation=Orientation.Horizontal};
-            foreach(var (code,key,color) in new[]{("amber","theme_amber",Color.FromRgb(224,164,88)),("moon","theme_moon",Color.FromRgb(235,184,195))}) {
-                var chosen=Look.Theme==code;var brush=new SolidColorBrush(color);
-                var dot=new Grid {Width=20,Height=20};
-                dot.Children.Add(new Ellipse {Width=12,Height=12,Fill=brush});
-                if(chosen) dot.Children.Add(new Ellipse {Width=20,Height=20,Stroke=brush,StrokeThickness=1});
-                var swatch=new Button {Content=dot,Width=30,Height=32,Padding=new Thickness(0)};
-                AutomationProperties.SetName(swatch,L10n.Text("appearance")+": "+L10n.Text(key)+(chosen?L10n.Text("current_page"):""));
-                swatch.Click+=(_,_)=>ApplyAppearance(code);
-                header.Children.Add(swatch);
-            }
-            header.Children.Add(button);HeaderSlot.Content=header;
+            HeaderSlot.Content=button;
             Login();return;
         }
         if(Onboarded) foreach(var (id,key) in new[]{("connect","connect_tab"),("nodes","locations"),("account","account")}) {
@@ -1230,15 +1217,17 @@ public partial class MainWindow : Window {
         center.Children.Add(stepsHost);
         // The portrait is the switch (the action below says what a tap does); hidden, its ring draws the state and holds
         // the time and the rates (or the phase, the countdown).
-        portrait=new Portrait {Height=236,Margin=new Thickness(0,6,0,0)};
+        portrait=new Portrait {Height=212,Margin=new Thickness(0,6,0,0)};
         portrait.MouseLeftButtonUp+=(_,_)=>Toggle();
         portrait.KeyDown+=(_,e)=>{if(e.Key is System.Windows.Input.Key.Enter or System.Windows.Input.Key.Space) {e.Handled=true;Toggle();}};
         center.Children.Add(portrait);
+        rateBars=new RateBars {Height=22,Opacity=0};
+        center.Children.Add(rateBars);
         // No separate address and device lines any more: the state line below says which address sites can see.
         fileLines=new List<SealedText>();
         // The state (or the cause of a failure) and two lines held for its detail (or the next step): one height in
         // every state, so nothing below moves when a connection comes up, drops or fails.
-        statusTitle=new TextBlock {FontSize=24,FontWeight=FontWeights.Medium,TextWrapping=TextWrapping.NoWrap,TextTrimming=TextTrimming.CharacterEllipsis};
+        statusTitle=new TextBlock {FontSize=26,FontFamily=new FontFamily("Georgia, Segoe UI"),TextWrapping=TextWrapping.NoWrap,TextTrimming=TextTrimming.CharacterEllipsis};
         statusDetail=new TextBlock {FontSize=13,Foreground=Look.Secondary,Height=38,Margin=new Thickness(0,2,0,0),TextWrapping=TextWrapping.Wrap,TextTrimming=TextTrimming.CharacterEllipsis};
         var stateBlock=new StackPanel {Margin=new Thickness(4,8,4,0)};
         stateBlock.Children.Add(statusTitle);stateBlock.Children.Add(statusDetail);
@@ -1315,7 +1304,7 @@ public partial class MainWindow : Window {
         if(dotBreathing==on) return;
         dotBreathing=on;
         actionDot.BeginAnimation(OpacityProperty,null);actionDot.Opacity=1;
-        if(on) actionDot.BeginAnimation(OpacityProperty,new DoubleAnimation(1,0.35,TimeSpan.FromMilliseconds(1800)) {AutoReverse=true,RepeatBehavior=RepeatBehavior.Forever,EasingFunction=new SineEase {EasingMode=EasingMode.EaseInOut}});
+        if(on) actionDot.BeginAnimation(OpacityProperty,new DoubleAnimation(1,0.55,TimeSpan.FromMilliseconds(2800)) {AutoReverse=true,RepeatBehavior=RepeatBehavior.Forever,EasingFunction=new SineEase {EasingMode=EasingMode.EaseInOut}});
     }
     private bool OnScreen=>IsVisible&&WindowState!=WindowState.Minimized;
     /// The window or the tray flyout is on screen.
@@ -1347,12 +1336,12 @@ public partial class MainWindow : Window {
                 secondaryButton.Content=trouble?.Secondary??"";
                 secondaryButton.Visibility=trouble?.Secondary is null?Visibility.Collapsed:Visibility.Visible;
             }
-            actionDot.Fill=ConnectedInk;actionDot.Visibility=state==LinkState.Connected?Visibility.Visible:Visibility.Collapsed;
+            actionDot.Fill=Look.Connected;actionDot.Visibility=state==LinkState.Connected?Visibility.Visible:Visibility.Collapsed;
             shownState=key;dotBreathing=null;BreatheDot();
             ShowChecks(state);
         }
         if(actionButton is not null) actionButton.IsEnabled=!busy||connection.Active;
-        if(statusTitle is not null) statusTitle.Foreground=state switch {LinkState.Connected=>ConnectedInk,LinkState.Failed=>Look.Fair,_=>Look.Text};
+        if(statusTitle is not null) statusTitle.Foreground=state switch {LinkState.Connected=>Look.Connected,LinkState.Failed=>Look.Fair,_=>Look.Text};
         if(portrait is not null) portrait.Invite="";
         if(sealedShown==seal||portrait is null||fileLines is null) return;
         var moving=sealedShown is not null&&Motion;
@@ -1745,7 +1734,6 @@ public partial class MainWindow : Window {
         var devices=SettingRow(L10n.Text("authorized_devices"),$"{Number(account["used"]).ToString("N0",L10n.Culture)} / {DeviceLimit(account)}",_=>{page="devices";Render();});
         var password=SettingRow(L10n.Text("change_password"),"",_=>ResetPassword(email,L10n.Text("reset_change_detail",email),L10n.Text("reset_link_sent_to",email)));
         var language=SettingRow(L10n.Text("language"),LanguageName(L10n.Preference),ChooseLanguage);
-        var appearance=SettingRow(L10n.Text("appearance"),L10n.Text(Look.Theme=="moon"?"theme_moon":"theme_amber"),ChooseAppearance);
         var startup=new ToggleButton {Style=(Style)FindResource("Switch"),IsChecked=LoginTask.Enabled,VerticalAlignment=VerticalAlignment.Center};
         AutomationProperties.SetName(startup,L10n.Text("open_at_login"));
         startup.Click+=(_,_)=>{var on=startup.IsChecked==true;if(!LoginTask.Set(on)) {startup.IsChecked=!on;Notify(L10n.Text("unable_to_reach_the_service_check_your_network_and"));}};
@@ -1774,7 +1762,7 @@ public partial class MainWindow : Window {
         var showMeText=TwoLines(L10n.Text("globe_show_me"),L10n.Text("globe_show_me_detail"));showMeText.Margin=new Thickness(0,0,12,0);
         if(showMeText.Children[1] is TextBlock showMeDetail) {showMeDetail.TextWrapping=TextWrapping.Wrap;showMeDetail.TextTrimming=TextTrimming.None;}
         var showMeRow=new Border {MinHeight=56,Padding=new Thickness(14,8,14,8),Child=Columns(new FrameworkElement(),showMeText,showMe)};
-        var rows=new List<FrameworkElement>{devices,password,language,appearance,startupRow,guardRow,apps,showMeRow,SettingRow(L10n.Text("rules_title"),RulesValue(),_=>{page="rules";Render();})};
+        var rows=new List<FrameworkElement>{devices,password,language,startupRow,guardRow,apps,showMeRow,SettingRow(L10n.Text("rules_title"),RulesValue(),_=>{page="rules";Render();})};
         rows.Add(updates);rows.Add(whatsNew);
         Add(Card(rows,14));
 
@@ -2305,28 +2293,6 @@ public partial class MainWindow : Window {
             list.Children.Add(item);
         }
         popup.IsOpen=true;
-    }
-    /// Amber (the default) or Moon: the same file, lit in a softer pearl-to-rose light. Applies at once.
-    private void ChooseAppearance(FrameworkElement anchor) {
-        var list=new StackPanel {MinWidth=200};
-        var popup=new Popup {PlacementTarget=anchor,Placement=PlacementMode.Bottom,StaysOpen=false,AllowsTransparency=true,
-            Child=new Border {Background=Look.Raised,BorderBrush=Look.Edge,BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(3),Padding=new Thickness(4),Child=list,Margin=new Thickness(0,4,0,0)}};
-        if(anchor.ActualWidth>200) popup.HorizontalOffset=anchor.ActualWidth-212;
-        foreach(var (code,key) in new[]{("amber","theme_amber"),("moon","theme_moon")}) {
-            var chosen=Look.Theme==code;
-            var item=new Button {Height=34,Padding=new Thickness(10,0,10,0),Content=Columns(new FrameworkElement(),Single(L10n.Text(key),13),chosen?Look.Icon("\uE73E",12,Look.Accent):null)};
-            AutomationProperties.SetName(item,L10n.Text(key)+(chosen?L10n.Text("current_page"):""));
-            item.Click+=(_,_)=>{
-                popup.IsOpen=false;ApplyAppearance(code);
-            };
-            list.Children.Add(item);
-        }
-        popup.IsOpen=true;
-    }
-    private void ApplyAppearance(string code) {
-        if(Look.Theme==code) return;
-        Look.Apply(code);TitleLogo.Content=Look.Mark(16,Look.Accent);Backdrop.InvalidateVisual();
-        flyout?.Close();flyout=null;fly=null;activity=null;ShowActivity(api.SignedIn);Render();
     }
     /// The new page eases in: a short fade and an 8 px rise.
     private static void Enter(FrameworkElement panel) {

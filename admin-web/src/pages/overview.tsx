@@ -1,3 +1,4 @@
+import type { TrafficSample } from "../traffic-history";
 import { needsAttention, serving } from "../fleet-health";
 import { t, useConsoleLanguage } from "../i18n";
 import { useEffect, useState } from "react";
@@ -9,8 +10,8 @@ import { Empty, formatBytes, formatRate, PageHeader, Pill, StateDot, Time } from
 
 
 /** pendingUsers is the newest few; pendingCount counts them all. */
-export function OverviewPage({ pendingUsers: pending, pendingCount, activeUsers, nodes, onRefresh }: {
-  pendingUsers: AdminUser[]; pendingCount: number; activeUsers: number; nodes: NodeRecord[]; onRefresh: () => Promise<void>;
+export function OverviewPage({ traffic, pendingUsers: pending, pendingCount, activeUsers, nodes, onRefresh }: {
+  traffic: TrafficSample[]; pendingUsers: AdminUser[]; pendingCount: number; activeUsers: number; nodes: NodeRecord[]; onRefresh: () => Promise<void>;
 }) {
   useConsoleLanguage();
   const attention = nodes.filter(needsAttention);
@@ -22,9 +23,7 @@ export function OverviewPage({ pendingUsers: pending, pendingCount, activeUsers,
   const tracked = nodes.filter((node) => node.monthlyTraffic);
   const monthTx = tracked.reduce((sum, node) => sum + node.monthlyTraffic!.txBytes, 0);
   const monthRx = tracked.reduce((sum, node) => sum + node.monthlyTraffic!.rxBytes, 0);
-  const live = nodes.filter((node) => node.status === "online" && node.metrics?.network?.wanTxBytesPerSecond !== undefined);
-  const rateTx = live.reduce((sum, node) => sum + (node.metrics!.network!.wanTxBytesPerSecond ?? 0), 0);
-  const rateRx = live.reduce((sum, node) => sum + (node.metrics!.network!.wanRxBytesPerSecond ?? 0), 0);
+  const latest = traffic.at(-1);
   const byTraffic = [...nodes].sort((left, right) => (right.monthlyTraffic?.txBytes ?? -1) - (left.monthlyTraffic?.txBytes ?? -1)).slice(0, 8);
   const topTx = byTraffic[0]?.monthlyTraffic?.txBytes || 0;
   const expiring = stats?.expiring ?? [];
@@ -36,8 +35,9 @@ export function OverviewPage({ pendingUsers: pending, pendingCount, activeUsers,
       <a href={href("nodes", { filter: attention.length ? "attention" : "online" })} ><small>{t("心跳在线")}</small><b>{online}<em> / {nodes.length}</em></b><small>{t("有健康服务且未暂停或摘除：{0}", [nodes.filter(serving).length])}</small><span className={attention.length ? "danger" : ""}>{attention.length ? t("{0} 个需关注 →", [attention.length]) : t("查看节点 →")}</span></a>
       <a href={href("users", { filter: "active" })}><small>{t("当前在线")}</small><b>{stats ? stats.online.users : "—"}</b><span>{stats ? t("{0} 台设备 · 共 {1} 个账号", [stats.online.devices, activeUsers]) : t("共 {0} 个账号", [activeUsers])}</span></a>
       <a href={href("nodes", { sort: "traffic" })} title={t("公网网卡出站流量，按 UTC 自然月累计")}><small>{t("本月流量")}</small><b>{tracked.length ? formatBytes(monthTx) : "—"}</b><span>{t("入 {0}", [formatBytes(monthRx)])}{stats?.lastMonth ? ` · ${t("上月 {0}", [formatBytes(stats.lastMonth.txBytes)])}` : ""}</span></a>
-      <a href={href("nodes", { sort: "rate" })}><small>{t("当前速率")}</small><b>{live.length ? formatRate(rateTx) : "—"}</b><span>{t("入 {0} · {1} 个节点", [formatRate(rateRx), live.length])}</span></a>
+      <a href={href("nodes", { sort: "rate" })}><small>{t("当前速率")}</small><b>{latest ? formatRate(latest.tx) : "—"}</b><span>{t("入 {0} · {1} 个节点", [formatRate(latest?.rx), latest?.count ?? 0])}</span></a>
     </section>
+    {traffic.length >= 2 && <TrafficTrend samples={traffic} />}
     <div className="two-column">
       <section className="panel">
         <div className="panel-head"><h2>{t("需要处理")}</h2>{todo > 0 && <span className="count-badge">{todo}</span>}</div>
@@ -54,4 +54,26 @@ export function OverviewPage({ pendingUsers: pending, pendingCount, activeUsers,
       </section>
     </div>
   </>;
+}
+
+function TrafficTrend({ samples }: { samples: TrafficSample[] }) {
+  const { tx, rx } = samples[samples.length - 1];
+  const first = samples[0].at, last = samples[samples.length - 1].at;
+  const peak = Math.max(1, ...samples.map(s => Math.max(s.tx, s.rx)));
+  const points = (key: "tx" | "rx") => samples.map(s =>
+    `${(s.at - first) * 800 / (last - first)},${92 - 86 * s[key] / peak}`
+  ).join(" ");
+  const time = (at: number) => new Date(at).toLocaleTimeString(undefined, { hour12: false });
+  return <section className="panel rate-trend">
+    <div className="panel-head">
+      <h2>{t("速率趋势")}</h2>
+      <div><span>{t("出站 {0}", [formatRate(tx)])}</span><span>{t("入站 {0}", [formatRate(rx)])}</span></div>
+    </div>
+    <svg viewBox="0 0 800 96" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 6H800 M0 49H800 M0 92H800" stroke="var(--border)" />
+      <polyline points={points("tx")} stroke="var(--accent)" />
+      <polyline points={points("rx")} stroke="var(--warning)" />
+    </svg>
+    <footer><time>{time(first)}</time><time>{time(last)}</time></footer>
+  </section>;
 }

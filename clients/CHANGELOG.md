@@ -4,6 +4,20 @@
 发布时（CI 或 `npm run release:client`）这一节自动成为「更新说明」；客户端按自己的语言显示，更新横幅显示第一条，点开看全部。
 格式固定：`## 版本号`，下面 `### zh` / `### en` / `### ru`，每条以 `- ` 开头。
 
+## 1.0.56
+
+### zh
+- 新的暮色界面采用深蓝底色、珊瑚色点缀和更柔和的呼吸动效，取代原来的琥珀和月晕两种外观。
+- 连接后可查看最近 40 个采样点的下载与上传速率曲线。
+
+### en
+- Dusk replaces Amber and Moon halo with a deep blue background, coral accents and a gentler pulse.
+- Once connected, see your last 40 download and upload speed readings in two live charts.
+
+### ru
+- Новая тема «Сумерки» с тёмно-синим фоном, коралловыми акцентами и плавной пульсацией заменила темы «Янтарь» и «Лунный ореол».
+- После подключения на графиках видны последние 40 замеров скорости загрузки и отправки данных.
+
 ## 1.0.55
 
 ### zh

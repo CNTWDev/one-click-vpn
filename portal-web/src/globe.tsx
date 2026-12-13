@@ -62,7 +62,7 @@ function unproject(nx: number, ny: number, v: View): View {
   return { lat: lat / D, lon: lon / D };
 }
 
-const COLOR = { light: [255, 214, 160], accent: [224, 164, 88], text: [237, 231, 223] } as const;
+const COLOR = { light: [255, 210, 184], accent: [255, 174, 140], text: [237, 231, 223] } as const;
 const rgba = (c: readonly number[], a: number) => `rgba(${c[0]},${c[1]},${c[2]},${clamp(a, 0, 1)})`;
 
 /** Where the globe looks: idle, a little below this device; on, the middle of the route, low enough that the arc fits. */

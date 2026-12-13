@@ -17,17 +17,12 @@ using System.Windows.Threading;
 using Forms=System.Windows.Forms;
 namespace Veilbird;
 
-/// The palette and the small drawn pieces every page uses, in the file language every TrackNothing client shares
-/// (warm near-black, amber only for light, nearly square corners) with the ∅ mark on a 16×16 grid, rings of square dots and the Doto dot-matrix face for figures.
+/// Dusk resources shared by the main window and tray.
 public static class Look {
     public static Brush Hex(string hex) {var brush=(Brush)new BrushConverter().ConvertFromString(hex)!;brush.Freeze();return brush;}
-    /// "amber" (the default) or "moon", a softer look where the light is pearl to rose; chosen in Account → Appearance.
-    /// Pages are rebuilt on change, and the window's own chrome follows through dynamic resources (Apply).
-    public static string Theme {get;private set;}=Settings.Get("appearance","amber")=="moon"?"moon":"amber";
+    public const string Theme="dusk";
     private sealed record Set(Brush Ground,Brush Surface,Brush Raised,Brush Selected,Brush Text,Brush Secondary,Brush Faint,Brush Accent,Brush Fair,Brush Hairline,Brush Edge,Brush AccentWash,Brush AccentLine,Brush Light,Brush Past,Color AccentColor,Color LightColor);
-    private static readonly Set Amber=new(Hex("#080706"),Hex("#171513"),Hex("#211F1C"),Hex("#2E2B26"),Hex("#EDE7DF"),Hex("#A39B91"),Hex("#958B7C"),Hex("#E0A458"),Hex("#E8866A"),Hex("#0FEDE7DF"),Hex("#17FFD6A0"),Hex("#10E0A458"),Hex("#B3E0A458"),Hex("#FFD6A0"),Hex("#6F5A3F"),Color.FromRgb(224,164,88),Color.FromRgb(255,214,160));
-    private static readonly Set Moon=new(Hex("#0A0809"),Hex("#181416"),Hex("#221D1F"),Hex("#30292C"),Hex("#F4EEE8"),Hex("#ACA0A2"),Hex("#988A8E"),Hex("#EBB8C3"),Hex("#E29678"),Hex("#0FF4EEE8"),Hex("#17F8E2E6"),Hex("#10EBB8C3"),Hex("#B3EBB8C3"),Hex("#F8E2E6"),Hex("#70565E"),Color.FromRgb(235,184,195),Color.FromRgb(248,226,230));
-    private static Set Current=>Theme=="moon"?Moon:Amber;
+    private static readonly Set Current=new(Hex("#161933"),Hex("#242943"),Hex("#2B3152"),Hex("#383F63"),Hex("#F8F7FF"),Hex("#C2C5DF"),Hex("#A5ACCE"),Hex("#FFAE8C"),Hex("#FFA28B"),Hex("#0FF8F7FF"),Hex("#17FFD2B8"),Hex("#10FFAE8C"),Hex("#B3FFAE8C"),Hex("#FFD2B8"),Hex("#7984BB"),Color.FromRgb(255,174,140),Color.FromRgb(255,210,184));
     public static Brush Ground=>Current.Ground;
     public static Brush Surface=>Current.Surface;
     public static Brush Raised=>Current.Raised;
@@ -36,9 +31,8 @@ public static class Look {
     public static Brush Secondary=>Current.Secondary;
     public static Brush Faint=>Current.Faint;
     public static Brush Accent=>Current.Accent;
-    /// Controls are filled, never outlined: text on a solid amber (or pink) control is near-black.
-    public static Brush OnAccent=>Theme=="moon"?MoonInk:AmberInk;
-    private static readonly Brush AmberInk=Hex("#1C1307"),MoonInk=Hex("#26141A");
+    public static readonly Brush Connected=Hex("#B8C9FF");
+    public static readonly Brush OnAccent=Hex("#241831");
     public static Brush Fair=>Current.Fair;
     public static Brush Hairline=>Current.Hairline;
     public static Brush Edge=>Current.Edge;
@@ -53,13 +47,6 @@ public static class Look {
     public static Color AccentColor=>Current.AccentColor;
     public static Color LightColor=>Current.LightColor;
     public static readonly Brush Danger=Hex("#F0675A"),Off=Hex("#34312B");
-    /// Switches the look, saves it, and updates the application resources the XAML reads dynamically.
-    public static void Apply(string theme) {
-        Theme=theme=="moon"?"moon":"amber";Settings.Set("appearance",Theme);
-        var resources=Application.Current.Resources;
-        resources["Ground"]=Ground;resources["Surface"]=Surface;resources["Raised"]=Raised;resources["Selected"]=Selected;resources["Text"]=Text;
-        resources["Secondary"]=Secondary;resources["Faint"]=Faint;resources["Accent"]=Accent;resources["OnAccent"]=OnAccent;resources["AccentWash"]=AccentWash;resources["Hairline"]=Hairline;
-    }
     public static readonly FontFamily Icons=new("Segoe Fluent Icons, Segoe MDL2 Assets");
     /// Doto Black (SIL OFL, under Assets/Fonts), Latin only: wordmark, timers, totals and country codes.
     public static readonly FontFamily Dots=new(new Uri("pack://application:,,,/"),"./Assets/Fonts/#Doto Black");

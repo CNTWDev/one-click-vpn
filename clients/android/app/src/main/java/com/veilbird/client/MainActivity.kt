@@ -147,7 +147,6 @@ class MainActivity : Activity() {
         // A new activity (also after a language change) looks the language up once more.
         L10n.forget(); super.onCreate(savedInstanceState); api = NativeApi(this); updater = Updater(this, api); NodeCache.restore(this)
         val settings = getSharedPreferences("preferences", MODE_PRIVATE)
-        Palette.theme = settings.getString("appearance", "amber")!!
         selectedId = settings.getString("nodeId", "")!!; selectedName = settings.getString("nodeName", "")!!; selectedCode = settings.getString("nodeCode", "")!!
         // Someone already signed in when this version arrives is not new: only a fresh install gets the first-run steps.
         if (!settings.contains("onboarded")) settings.edit().putBoolean("onboarded", api.secret("token") != null).apply()
@@ -737,9 +736,10 @@ class MainActivity : Activity() {
             isClickable = true; isFocusable = true
             setOnClickListener { if (!busy) toggleConnection() }
         }.also { add(it, height = 0, top = 8, bottom = 12).apply { (layoutParams as LinearLayout.LayoutParams).weight = 1f } }
+        rateBars = RateBars(this).apply { alpha = 0f }.also { add(it, height = 22.dp, bottom = 4) }
         // The state: a title (or the cause of a failure) and two lines held for the detail (or the next step), the same
         // height in every state, so nothing below moves when a connection comes up, drops or fails.
-        stateTitle = text("", 26f, Palette.text, 500).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; setPadding(4.dp, 0, 4.dp, 0) }
+        stateTitle = text("", 28f, Palette.text, 400).apply { typeface = Typeface.SERIF; maxLines = 1; ellipsize = TextUtils.TruncateAt.END; setPadding(4.dp, 0, 4.dp, 0) }
         add(stateTitle!!)
         stateDetail = text("", 14f, Palette.secondary).apply { minLines = 2; maxLines = 2; ellipsize = TextUtils.TruncateAt.END; setPadding(4.dp, 0, 4.dp, 0) }
         add(stateDetail!!, top = 6)
@@ -1279,8 +1279,8 @@ class MainActivity : Activity() {
     /** The action's dot breathes slowly while a connection is up; it stops when the view is gone or the state changes. */
     private fun breathe(dot: View) {
         if (!dot.isAttachedToWindow && dot.parent == null) return
-        dot.animate().alpha(0.35f).setDuration(1800).setInterpolator(android.view.animation.AccelerateDecelerateInterpolator()).withEndAction {
-            dot.animate().alpha(1f).setDuration(1800).withEndAction { if (ConnectionStateStore.active && actionDot === dot) breathe(dot) }.start()
+        dot.animate().alpha(0.55f).setDuration(2800).setInterpolator(android.view.animation.AccelerateDecelerateInterpolator()).withEndAction {
+            dot.animate().alpha(1f).setDuration(2800).withEndAction { if (ConnectionStateStore.active && actionDot === dot) breathe(dot) }.start()
         }.start()
     }
     private fun showCurrentNode() {
@@ -1319,28 +1319,6 @@ class MainActivity : Activity() {
 
     private fun login() {
         val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL or Gravity.END }
-        // Before sign-in the look is two small swatches (amber, moon halo) so a new user sees the choice; afterwards it
-        // is the Appearance row on the account page.
-        header.addView(LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(4.dp, 0, 4.dp, 0)
-            for ((theme, label, color) in listOf(Triple("amber", R.string.theme_amber, Color.rgb(224, 164, 88)), Triple("moon", R.string.theme_moon, Color.rgb(235, 184, 195)))) {
-                val chosen = Palette.theme == theme
-                addView(FrameLayout(this@MainActivity).apply {
-                    background = pressable(Color.TRANSPARENT, 10)
-                    addView(View(this@MainActivity).apply {
-                        background = GradientDrawable().apply {
-                            shape = GradientDrawable.OVAL; setColor(color)
-                            if (chosen) setStroke(2.dp, Palette.ground)
-                        }
-                    }, FrameLayout.LayoutParams(14.dp, 14.dp, Gravity.CENTER))
-                    if (chosen) addView(View(this@MainActivity).apply {
-                        background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.TRANSPARENT); setStroke(1.dp, color) }
-                    }, FrameLayout.LayoutParams(20.dp, 20.dp, Gravity.CENTER))
-                    contentDescription = L10n.text(R.string.appearance) + ": " + L10n.text(label); isSelected = chosen
-                    setOnClickListener { if (!busy) applyAppearance(theme) }
-                }, LinearLayout.LayoutParams(32.dp, 40.dp))
-            }
-        }, LinearLayout.LayoutParams(-2, 40.dp))
         // Before sign-in the only language entry is this small globe; afterwards it is a row on the account page.
         header.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(10.dp, 0, 10.dp, 0); background = pressable(Color.TRANSPARENT, 10)
@@ -1770,7 +1748,6 @@ class MainActivity : Activity() {
                 settingRow(L10n.text(R.string.qr_scan_computer), "") { scanComputer() },
                 settingRow(L10n.text(R.string.change_password), "") { resetPassword(email, L10n.text(R.string.reset_change_detail, email), L10n.text(R.string.reset_link_sent_to, email)) },
                 settingRow(L10n.text(R.string.language), currentLanguage().second) { chooseLanguage() },
-                settingRow(L10n.text(R.string.appearance), L10n.text(if (Palette.theme == "moon") R.string.theme_moon else R.string.theme_amber)) { chooseAppearance() },
                 // The globe on the home page marks this device's city; someone sharing screenshots can leave it out.
                 settingRow(L10n.text(R.string.globe_show_me), L10n.text(if (VisitorPlace.shown(this)) R.string.setting_on else R.string.setting_off)) {
                     val shown = VisitorPlace.shown(this)
@@ -2051,17 +2028,6 @@ class MainActivity : Activity() {
         sheet(L10n.text(R.string.language), languages.map { it.second }, languages.indexOfFirst { it.first == current }) { which ->
             if (languages[which].first != current) { L10n.select(languages[which].first); if (Build.VERSION.SDK_INT < 33) recreate() }
         }
-    }
-    /** Amber (the default) or Moon: the same file, lit in a softer pearl-to-rose light. Applies at once. */
-    private fun chooseAppearance() {
-        val themes = listOf("amber" to R.string.theme_amber, "moon" to R.string.theme_moon)
-        sheet(L10n.text(R.string.appearance), themes.map { L10n.text(it.second) }, themes.indexOfFirst { it.first == Palette.theme }) { which -> applyAppearance(themes[which].first) }
-    }
-    private fun applyAppearance(theme: String) {
-        if (theme == Palette.theme) return
-        Palette.theme = theme; getSharedPreferences("preferences", MODE_PRIVATE).edit().putString("appearance", theme).apply()
-        @Suppress("DEPRECATION") window.apply { statusBarColor = Palette.ground; navigationBarColor = Palette.ground }
-        space.invalidate(); render()
     }
     private fun sheet(title: String, options: List<String>, checked: Int, note: String? = null, onPick: (Int) -> Unit) {
         val dialog = Dialog(this).apply { requestWindowFeature(Window.FEATURE_NO_TITLE) }

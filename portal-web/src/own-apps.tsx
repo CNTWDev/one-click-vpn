@@ -55,8 +55,14 @@ export function OwnApps({ exits = [] }: { exits?: Spot[] }) {
   const hero = mine && releases ? pick(mine) : undefined;
   const rows = clientPlatforms.filter((platform) => !(hero && platform === mine)).sort((a, b) => Number(b === mine) - Number(a === mine));
 
-  return <article className="home-app" aria-labelledby="home-title">
+  return <>
     <div className="home-app-head">
+      <svg className="dusk-sky" viewBox="0 0 816 244" fill="none" aria-hidden="true">
+        <g stroke="currentColor" strokeLinecap="round">
+          <path d="M499 43q4 0 6 3q2-3 6-3 M527 32q3 0 5 2q2-2 5-2 M545 45q3 0 4 2q2-2 4-2 M565 25q2 0 3 2q1-2 3-2"/>
+        </g>
+        <path stroke="#fff4dc" strokeWidth="1.6" d="M604 157h12m-7 5h18m-21 6h9m-1 5h15m-24 8h17m-5 6h13m-16 5h9m-2 8h5"/>
+      </svg>
       <div className="home-app-text">
         <p className="home-tagline"><span className="home-meta">{site?.name || PRODUCT_NAME}</span></p>
         <h1 id="home-title">{t("下载客户端，登录即用")}</h1>
@@ -70,28 +76,32 @@ export function OwnApps({ exits = [] }: { exits?: Spot[] }) {
             <span className="home-app-meta">{meta(hero)}</span>
           </div>}
       </div>
-      <HeroGlobe exits={exits} />
     </div>
-    {error ? <InlineError message={t("暂时无法获取客户端版本，请稍后重试。")} onRetry={load} />
-      : <div className="home-app-others">
-        {hero && <p className="home-app-label">{t("其他平台")}</p>}
-        <ul className="home-app-rows">{rows.map((platform) => {
-          const item = releases ? pick(platform) : undefined;
-          return <li key={platform}>
-            <span className={`home-code${item ? "" : " off"}`} aria-hidden="true">{platformCodes[platform]}</span>
-            <span className="home-row-main"><b>{platformNames[platform]}{platform === mine && <span className="import-tag">{t("本机")}</span>}</b><small>{!releases ? <Skeleton height={12} width={90} /> : item ? meta(item) : t("即将推出")}</small></span>
-            {item && <a className={`${platform === mine ? "primary" : "secondary"} small`} href={href(item)} target="_blank" rel="noopener noreferrer">{label(item)}</a>}
-          </li>;
-        })}</ul>
-      </div>}
-    {releases && releases.releases.length > 0 && <details className="disclosure compact home-versions-wrap">
-      <summary>{t("版本详情与历史版本")}</summary>
-      <ul className="home-versions">{[...releases.releases.map((item) => ({ item, current: true })), ...releases.history.map((item) => ({ item, current: false }))].map(({ item, current }) => <li key={`${item.platform}:${item.arch}:${item.build}`}>
-        <span className="home-row-main"><b>{platformNames[item.platform]} {meta(item)}</b><small>{[item.minOs, date(item.publishedAt)].filter(Boolean).join(" · ")}</small>
-          {item.notes && <small className="release-notes">{item.notes}</small>}
-          {item.sha256 && <code>SHA-256 {item.sha256}</code>}</span>
-        <a className="ghost small" href={href(item, current)} target="_blank" rel="noopener noreferrer">{label(item)}</a>
-      </li>)}</ul>
-    </details>}
-  </article>;
-}
+    <article className="home-app" aria-labelledby="home-title">
+      <div className="platform-head">
+        <h2>{hero ? t("其他平台") : t("客户端")}</h2>
+        <HeroGlobe exits={exits} />
+      </div>
+      {error ? <InlineError message={t("暂时无法获取客户端版本，请稍后重试。")} onRetry={load} />
+        : <div className="home-app-others">
+          <ul className="home-app-rows">{rows.map((platform) => {
+            const item = releases ? pick(platform) : undefined;
+            return <li key={platform}>
+              <span className={`home-code${item ? "" : " off"}`} aria-hidden="true">{platformCodes[platform]}</span>
+              <span className="home-row-main"><b>{platformNames[platform]}{platform === mine && <span className="import-tag">{t("本机")}</span>}</b><small>{!releases ? <Skeleton height={12} width={90} /> : item ? meta(item) : t("即将推出")}</small></span>
+              {item && <a className={`${platform === mine ? "primary" : "secondary"} small`} href={href(item)} target="_blank" rel="noopener noreferrer">{label(item)}</a>}
+            </li>;
+          })}</ul>
+        </div>}
+      {releases && releases.releases.length > 0 && <details className="disclosure compact home-versions-wrap">
+        <summary>{t("版本详情与历史版本")}</summary>
+        <ul className="home-versions">{[...releases.releases.map((item) => ({ item, current: true })), ...releases.history.map((item) => ({ item, current: false }))].map(({ item, current }) => <li key={`${item.platform}:${item.arch}:${item.build}`}>
+          <span className="home-row-main"><b>{platformNames[item.platform]} {meta(item)}</b><small>{[item.minOs, date(item.publishedAt)].filter(Boolean).join(" · ")}</small>
+            {item.notes && <small className="release-notes">{item.notes}</small>}
+            {item.sha256 && <code>SHA-256 {item.sha256}</code>}</span>
+          <a className="ghost small" href={href(item, current)} target="_blank" rel="noopener noreferrer">{label(item)}</a>
+        </li>)}</ul>
+      </details>}
+      </article>
+    </>;
+  }

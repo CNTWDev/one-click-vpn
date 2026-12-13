@@ -97,7 +97,7 @@ function Auth({ mode, onMode, onUser, notice }: {
     <section className="auth-intro">
       <header className="file-top"><Brand /><span className="file-no">№ ————</span></header>
       <h1 className="cover-title"><CoverTitle name={siteName} /></h1>
-      <p className="cover-sub">{t("每个网站都有一份关于你的档案。")}<br /><b>{t("连接之后，它是空的。")}</b></p>
+      <p className="cover-sub">{t("通过 VPN 访问的网站")}<br /><b>{t("看到的是节点的 IP 地址。")}</b></p>
       <VisitorFile />
     </section>
     <form className="auth-panel" onSubmit={submit}>
