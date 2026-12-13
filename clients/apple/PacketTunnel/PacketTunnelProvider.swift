@@ -66,6 +66,14 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         set {stateLock.lock();defer {stateLock.unlock()};wokeFlag=newValue}
     }
     private let monitor=NWPathMonitor()
+    /// The tun has IPv6 (an address and the default route) only while the network outside has it (Transports.ipv6).
+    /// Once the first settings are applied, a change outside re-applies them (followIPv6).
+    private var ipv6Flag=false
+    private var settingsApplied=false
+    private var ipv6:Bool {
+        get {stateLock.lock();defer {stateLock.unlock()};return ipv6Flag}
+        set {stateLock.lock();defer {stateLock.unlock()};ipv6Flag=newValue}
+    }
     /// The watchdog (core Health) looks at the user's traffic on every tick; a stall is handled at most this often.
     private var lastStall=Date.distantPast
     private let stallSpacing:TimeInterval=20
@@ -86,7 +94,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     private var home:String {Shared.folder.appendingPathComponent("core").path}
 
     override func startTunnel(options:[String:NSObject]?,completionHandler:@escaping (Error?)->Void) {
-        monitor.pathUpdateHandler={[weak self] _ in self?.networkChanged=true}
+        monitor.pathUpdateHandler={[weak self] path in self?.networkChanged=true;self?.followIPv6(path)}
         monitor.start(queue:.global())
         // Started by the app (or Shortcuts); otherwise by iOS On Demand, after it killed the tunnel or at a network change.
         let fromApp=options?["fromApp"] != nil
@@ -104,14 +112,16 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                 locks=configuration["locks"] as? [String:String] ?? [:];rules=configuration["rules"] as? [String] ?? []
                 try await Task.sleep(nanoseconds:200_000_000) // let the path monitor report the current network
                 network=Transports.networkKey(monitor.currentPath);online=Transports.online(monitor.currentPath);networkChanged=false
+                ipv6=Transports.ipv6(monitor.currentPath)
                 sessionNet=String(network.split(separator:":").first ?? "unknown")
                 let began=Date()
                 api?.attempt=String(UUID().uuidString.replacingOccurrences(of:"-",with:"").prefix(16)).lowercased()
                 // The attempt id is also the request id of this attempt's lines in Console → 运行日志.
-                Journal.add("connect: start \(api?.attempt ?? ""), network \(network), routing \(smart ? "smart":"global")")
+                Journal.add("connect: start \(api?.attempt ?? ""), network \(network)\(ipv6 ? "":" (no IPv6)"), routing \(smart ? "smart":"global")")
                 let request=api?.attempt ?? "";publish {$0["request"]=request;$0["bypass"]=""}
                 if nodeId.isEmpty {await chooseFastest()}
                 try await setTunnelNetworkSettings(networkSettings())
+                settingsReady(monitor.currentPath)
                 try await connectWithFallback()
                 sessionConnected(began)
                 completionHandler(nil)
@@ -136,10 +146,37 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         let settings=NEPacketTunnelNetworkSettings(tunnelRemoteAddress:"127.0.0.1")
         // The core's tun address is the first of fake-ip-range/30; its DNS answers on the next address.
         let ipv4=NEIPv4Settings(addresses:["198.18.0.1"],subnetMasks:["255.255.255.252"]);ipv4.includedRoutes=[NEIPv4Route.default()]
-        let ipv6=NEIPv6Settings(addresses:["fdfe:dcba:9876::1"],networkPrefixLengths:[126]);ipv6.includedRoutes=[NEIPv6Route.default()]
         let dns=NEDNSSettings(servers:["198.18.0.2"]);dns.matchDomains=[""]
-        settings.ipv4Settings=ipv4;settings.ipv6Settings=ipv6;settings.dnsSettings=dns;settings.mtu=1500
+        settings.ipv4Settings=ipv4;settings.dnsSettings=dns;settings.mtu=1500
+        // IPv6 only while the network outside has it. There the default route keeps apps' IPv6 inside the tunnel (the
+        // core carries it, direct or through the node). Without it there is no IPv6 to keep in, and the route would only
+        // send apps to addresses the core cannot reach: the tun accepts the connection, the direct dial fails, and the
+        // app sees it open and close with nothing back instead of falling back to IPv4 (WeChat photos, see Transports.ipv6).
+        if ipv6 {
+            let v6=NEIPv6Settings(addresses:["fdfe:dcba:9876::1"],networkPrefixLengths:[126]);v6.includedRoutes=[NEIPv6Route.default()]
+            settings.ipv6Settings=v6
+        }
         return settings
+    }
+    /// The first settings are applied: from now on IPv6 changes outside re-apply them.
+    private func settingsReady(_ path:Network.NWPath) {
+        stateLock.lock();settingsApplied=true;stateLock.unlock()
+        followIPv6(path) // IPv6 may have come or gone while the first settings were applied
+    }
+    /// IPv6 appearing or going away outside changes the tun's settings at once rather than at the next tick: an IPv6
+    /// network the tun does not cover would carry apps' IPv6 around the tunnel meanwhile. Offline changes nothing.
+    private func followIPv6(_ path:Network.NWPath) {
+        guard path.status == .satisfied else {return}
+        let carries=Transports.ipv6(path)
+        stateLock.lock()
+        let changed=settingsApplied && carries != ipv6Flag
+        if changed {ipv6Flag=carries}
+        stateLock.unlock()
+        guard changed else {return}
+        Journal.add(carries ? "network: IPv6 available, the tunnel takes it":"network: no IPv6 here, the tunnel leaves it")
+        setTunnelNetworkSettings(networkSettings()) {error in
+            if let error {Journal.add("network: settings not applied (\(Journal.scrub(error.localizedDescription)))")}
+        }
     }
     /// The utun descriptor the system created for this tunnel: the only utun control socket in this process.
     private func tunnelDescriptor() -> Int32? {
@@ -338,6 +375,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     /// Online state, transport memory key, and a clean start on a new network: old connections would hang.
     private func checkNetwork() {
         let path=monitor.currentPath
+        followIPv6(path) // the path monitor normally did this already
         let wasOnline=online;online=Transports.online(path)
         let current=Transports.networkKey(path)
         guard current != network || online != wasOnline else {return}

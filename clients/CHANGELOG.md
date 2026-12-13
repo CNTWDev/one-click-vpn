@@ -4,6 +4,17 @@
 发布时（CI 或 `npm run release:client`）这一节自动成为「更新说明」；客户端按自己的语言显示，更新横幅显示第一条，点开看全部。
 格式固定：`## 版本号`，下面 `### zh` / `### en` / `### ru`，每条以 `- ` 开头。
 
+## 1.0.54
+
+### zh
+- Mac：修复在没有 IPv6 的网络里（很多家用和办公 Wi‑Fi）开着 VPN 时，微信发图片一直转圈、几分钟才发出去：这种网络里隧道不再接管 IPv6，微信直接走 IPv4
+
+### en
+- Mac: fixed WeChat photos spinning for minutes before sending while connected on networks without IPv6 (many home and office Wi‑Fi networks): the tunnel no longer takes IPv6 there, so WeChat goes straight to IPv4
+
+### ru
+- Mac: исправлено: в сетях без IPv6 (многие домашние и офисные Wi‑Fi) при подключении фото в WeChat отправлялись по несколько минут; теперь туннель не забирает IPv6 в таких сетях, и WeChat сразу идёт по IPv4
+
 ## 1.0.53
 
 ### zh
