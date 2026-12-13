@@ -117,8 +117,8 @@ export function Home({ user, onLogout, onManual }: { user: User; onLogout: () =>
       <AccountSubscription state={subscription} nodes={nodes} notify={notify} onLogout={onLogout} solo={!ownApps} />
     </section>
 
-    <h2 className="home-sec">{t("账号")}</h2>
-    <section className="card home-stats" aria-label={t("账号概况")}>
+    <section className="card home-stats" aria-labelledby="account-title">
+      <h2 id="account-title">{t("账号概况")}</h2>
       <div><small>{access?.state === "expired" ? t("已到期") : t("有效期至")}</small>{account ? account.expiresAt ? <strong className={`pixel-figure${ending ? " warning-text" : ""}`}>{isoDate(account.expiresAt)}</strong> : <strong>{t("长期有效")}</strong> : <Skeleton height={30} width="60%" />}
         {account?.expiresAt && <span className={`home-stat-note${ending ? " warning-text" : ""}`}>{ending ? t("还剩 {0} 天", [left ?? 0]) : date(account.expiresAt)}</span>}</div>
       <div><small>{t("剩余流量")}</small>{!account ? <Skeleton height={30} width="40%" /> : quota !== null && access ? <>
@@ -130,10 +130,8 @@ export function Home({ user, onLogout, onManual }: { user: User; onLogout: () =>
           : account && <span className={`home-stat-note${crowded ? " warning-text" : ""}`}>{t("现在在线 {0} 处", [account.online.total])}</span>}</div>
     </section>
     {accountError && <InlineError message={accountError} onRetry={() => void loadAccount()} />}
-    <h2 className="home-sec">{t("用量")}</h2>
     <UsageCard usage={usage} onLogout={onLogout} />
 
-    <h2 className="home-sec">{t("设备")}</h2>
     <section className="card home-list" aria-labelledby="devices-title">
       <h2 id="devices-title" tabIndex={-1}>{t("我的设备")}</h2>
       {!account ? <ul><li><Skeleton height={36} /></li><li><Skeleton height={36} /></li></ul>

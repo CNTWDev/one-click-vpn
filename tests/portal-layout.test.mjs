@@ -60,6 +60,12 @@ test("Portal layout: no overflow, spill or overlap in any state, locale or width
         await page.setViewportSize({ width, height: 900 });
         await page.waitForTimeout(300);
         for (const issue of await page.evaluate(`(${auditLayout})()`)) failures.push(`${locale.slice(0, 2)} ${width}px ${view.name}: [${issue.kind}] ${issue.detail}`);
+        if (view.name === "home") {
+          const headings = await page.locator(".home > h2, .home-stats h2, .usage-card h2, .home-list h2").evaluateAll(nodes =>
+            nodes.map(node => node.getBoundingClientRect().left));
+          assert.equal(headings.length, 3, `${locale} ${width}px: one heading per account, usage and devices card`);
+          assert.ok(Math.max(...headings) - Math.min(...headings) <= 1, `${locale} ${width}px: misaligned headings ${headings}`);
+        }
         if (shots) await page.screenshot({ path: path.join(shots, `${locale.slice(0, 2)}-${width}-${view.name}.png`), fullPage: true });
       }
       await context.close();

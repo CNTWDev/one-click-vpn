@@ -4,8 +4,6 @@
 .home .topbar { padding-bottom: 18px; border-bottom: 1px solid var(--border); }
 .home .topbar .brand { font-size: 19px; }
 .home .topbar + * { margin-top: 0; }
-.home > .home-sec { margin: 32px 0 0; font-size: 20px; font-weight: 600; letter-spacing: -.015em; }
-.home > .home-sec + * { margin-top: 16px; }
 .topbar-file { display: flex; align-items: center; gap: 20px; min-width: 0; }
 @media (max-width: 600px) { .topbar-file .file-no { display: none; } }
 /* First section: our own app on the left (the recommended way, the page's focal point: lit card, big ring, big
@@ -94,7 +92,8 @@ div.import-apps { gap: 6px; padding-top: 6px; border-top: 0; }
 .hero-globe:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .hero-globe canvas { display: block; width: 100%; height: 100%; }
 .home .home-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; overflow: hidden; }
-.home-stats > div { padding: 22px 24px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.home-stats > h2 { grid-column: 1 / -1; margin: 24px 24px 16px; font-size: 16px; }
+.home-stats > div { padding: 0 24px 22px; display: grid; gap: 10px; align-content: start; min-width: 0; }
 .home-stats > div + div { border-left: 1px solid var(--border); }
 .home-stats small { color: var(--text-2); font-size: 13px; }
 .home-stats strong { font-size: 24px; line-height: 1.2; overflow-wrap: break-word; }
@@ -153,6 +152,7 @@ a.home-stat-note { color: var(--accent); justify-self: start; }
   .wide-only { display: none; }
   .narrow-only { display: block; }
   .home .home-stats { grid-template-columns: minmax(0, 1fr); }
+  .home-stats > h2 { margin: 20px 20px 8px; }
   .home-stats > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; padding: 14px 20px; }
   .home-stats > div + div { border-left: 0; border-top: 1px solid var(--border); }
   .home-stats strong { font-size: 16px; text-align: right; }
