@@ -13393,19 +13393,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Switching between Smart and Global now reconnects an active VPN automatically. If disconnected, the app saves your choice for next time."
+            "value": "Android: fixed WeChat photos that could keep spinning while connected on networks without IPv6. Apps now go straight to IPv4.\nWindows: fixed the same problem on networks where the router only hands out local IPv6 addresses."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "切换智能分流和全局模式时，已连接的 VPN 会自动重连。未连接时只保存选择。"
+            "value": "安卓：修复开着 VPN 时，微信在没有 IPv6 的网络里发图片可能一直转圈。应用现在直接走 IPv4。\nWindows：路由器只分配局域网 IPv6 地址时，同样的问题也已修复。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "При переключении между умным и глобальным режимами активное VPN-соединение автоматически перезапускается. Если VPN отключён, выбор сохраняется до следующего подключения."
+            "value": "Android: в сетях без IPv6 фото в WeChat при включённом VPN могли подолгу не отправляться. Теперь приложения сразу используют IPv4.\nWindows: та же проблема исправлена в сетях, где роутер выдаёт только локальные адреса IPv6."
           }
         }
       }

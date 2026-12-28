@@ -583,7 +583,7 @@
   <string name="waiting_for_network">Waiting for network…</string>
   <string name="waiting_title">No network</string>
   <string name="whats_new">What\'s new</string>
-  <string name="whats_new_notes">Switching between Smart and Global now reconnects an active VPN automatically. If disconnected, the app saves your choice for next time.</string>
+  <string name="whats_new_notes">Android: fixed WeChat photos that could keep spinning while connected on networks without IPv6. Apps now go straight to IPv4.\nWindows: fixed the same problem on networks where the router only hands out local IPv6 addresses.</string>
   <string name="whats_new_title">What\'s new in %1$s</string>
   <string name="where_would_you_like_to_connect">Where would you like to connect?</string>
   <string name="why_ai">AI service</string>

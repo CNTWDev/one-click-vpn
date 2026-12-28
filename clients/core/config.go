@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"net"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"strings"
@@ -76,10 +78,11 @@ func Build(o Options) (string, error) {
 	filter := []string{"+.lan", "+.local", "time.*.com", "+.ntp.org.cn"}
 	var tun map[string]any
 	rules := []string{}
-	// IPv6 on in the core on every platform. The apps' tun takes the IPv6 default route, so an app that connects to an
-	// IPv6 address itself (WeChat gets its upload servers from its own DNS, and most mainland networks have IPv6)
-	// reaches the core; with IPv6 off the core refused every such connection, even direct ones, and the app only
-	// got through after falling back to IPv4, connection by connection. Names still resolve to IPv4 only (dns.ipv6).
+	// IPv6 on in the core on every platform. Where the tun takes the IPv6 default route (Apple and Windows, on networks
+	// that have IPv6; never on Android), an app that connects to an IPv6 address itself (WeChat gets its upload servers
+	// from its own DNS) reaches the core; with IPv6 off the core refused every such connection, even direct ones, and
+	// the app only got through after falling back to IPv4, connection by connection. Names still resolve to IPv4 only
+	// (dns.ipv6).
 	ipv6 := true
 	findProcess := "off"
 	switch o.Platform {
@@ -96,6 +99,10 @@ func Build(o Options) (string, error) {
 		// mihomo creates the adapter; strict-route keeps DNS and other traffic from leaking around it.
 		tun = map[string]any{"enable": true, "device": "TrackNothing", "stack": "mixed", "auto-route": true, "strict-route": true,
 			"auto-detect-interface": true, "dns-hijack": []string{"any:53"}, "mtu": 1500}
+		if !internetIPv6(interfaceAddresses()) {
+			// strict-route then refuses IPv6 to every program at once: they use IPv4, and nothing goes around the tunnel.
+			tun["inet6-address"] = []string{}
+		}
 		filter = append(filter, "+.msftconnecttest.com", "+.msftncsi.com")
 		// The app's own requests (API, latency tests) and the core's stay outside the tunnel, as on the phones.
 		rules = append(rules, "PROCESS-NAME,Veilbird.exe,DIRECT")
@@ -165,6 +172,27 @@ func Build(o Options) (string, error) {
 	config["rules"] = append(rules, "MATCH,"+final)
 	out, err := json.Marshal(config)
 	return string(out), err
+}
+
+// interfaceAddresses is replaced in the tests.
+var interfaceAddresses = net.InterfaceAddrs
+
+// internetIPv6 tells whether the computer has IPv6 to the internet: a global address (2000::/3). mihomo leaves IPv6 out
+// of its adapter by itself on a computer without any, but it counts local addresses (fc00::/7) too: routers and other
+// VPNs hand those out without IPv6 to the internet, and our own adapter still has one when the configuration is applied
+// again. The adapter would then accept IPv6 connections that lead nowhere (WeChat photos, see the Mac's Transports.ipv6).
+// When the addresses cannot be read, IPv6 stays in the tunnel.
+func internetIPv6(addresses []net.Addr, err error) bool {
+	if err != nil {
+		return true
+	}
+	global := netip.MustParsePrefix("2000::/3")
+	for _, address := range addresses {
+		if prefix, err := netip.ParsePrefix(address.String()); err == nil && global.Contains(prefix.Addr()) {
+			return true
+		}
+	}
+	return false
 }
 
 // programNames keeps the names a rule can hold (no separators that would split it), once each.

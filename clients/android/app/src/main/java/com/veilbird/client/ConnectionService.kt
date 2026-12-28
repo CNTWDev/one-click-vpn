@@ -313,9 +313,12 @@ class ConnectionService : VpnService() {
         ConnectionStateStore.lines = transports.size
         Journal.add("node: ${ConnectionStateStore.node}, transports ${transports.joinToString(" > ")}" + (if (blocked.isNotEmpty()) " (blocked here before: ${blocked.joinToString()})" else "") + (if (locked.isNotEmpty()) " (locked to $locked)" else ""))
         Core.stop()
+        // IPv4 only. With no IPv6 address, route or DNS server, Android refuses IPv6 to the apps in the VPN at once: they use
+        // IPv4, and nothing goes around the tunnel. A route would make the tun accept every IPv6 connection before the core
+        // dials out; on a network without IPv6 the app then sees it open and close empty, and keeps trying (WeChat photos,
+        // see the Mac's Transports.ipv6).
         val tun = Builder().setSession("TrackNothing").setMtu(1500)
-            .addAddress("198.18.0.1", 30).addAddress("fdfe:dcba:9876::1", 126)
-            .addRoute("0.0.0.0", 0).addRoute("::", 0).addDnsServer("198.18.0.2")
+            .addAddress("198.18.0.1", 30).addRoute("0.0.0.0", 0).addDnsServer("198.18.0.2")
             .apply { if (android.os.Build.VERSION.SDK_INT >= 29) setMetered(false) }
             // This app stays outside the tun (its own API calls and the core's dials); per-app routing may leave out more.
             .also { Journal.add("apps: " + AppRouting.apply(this, it)) }

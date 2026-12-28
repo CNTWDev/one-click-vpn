@@ -583,7 +583,7 @@
   <string name="waiting_for_network">等待网络恢复…</string>
   <string name="waiting_title">等待网络</string>
   <string name="whats_new">本版更新</string>
-  <string name="whats_new_notes">切换智能分流和全局模式时，已连接的 VPN 会自动重连。未连接时只保存选择。</string>
+  <string name="whats_new_notes">安卓：修复开着 VPN 时，微信在没有 IPv6 的网络里发图片可能一直转圈。应用现在直接走 IPv4。\nWindows：路由器只分配局域网 IPv6 地址时，同样的问题也已修复。</string>
   <string name="whats_new_title">%1$s 更新内容</string>
   <string name="where_would_you_like_to_connect">你想从哪里连接？</string>
   <string name="why_ai">AI 服务</string>

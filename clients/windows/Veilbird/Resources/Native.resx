@@ -590,7 +590,8 @@ Valid until · </value></data>
   <data name="waiting_for_network" xml:space="preserve"><value>Waiting for network…</value></data>
   <data name="waiting_title" xml:space="preserve"><value>No network</value></data>
   <data name="whats_new" xml:space="preserve"><value>What's new</value></data>
-  <data name="whats_new_notes" xml:space="preserve"><value>Switching between Smart and Global now reconnects an active VPN automatically. If disconnected, the app saves your choice for next time.</value></data>
+  <data name="whats_new_notes" xml:space="preserve"><value>Android: fixed WeChat photos that could keep spinning while connected on networks without IPv6. Apps now go straight to IPv4.
+Windows: fixed the same problem on networks where the router only hands out local IPv6 addresses.</value></data>
   <data name="whats_new_title" xml:space="preserve"><value>What's new in {0}</value></data>
   <data name="where_would_you_like_to_connect" xml:space="preserve"><value>Where would you like to connect?</value></data>
   <data name="why_ai" xml:space="preserve"><value>AI service</value></data>
