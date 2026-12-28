@@ -583,7 +583,7 @@
   <string name="waiting_for_network">Ожидание сети…</string>
   <string name="waiting_title">Нет сети</string>
   <string name="whats_new">Что нового</string>
-  <string name="whats_new_notes">При переключении между умным и глобальным режимами активное VPN-соединение автоматически перезапускается. Если VPN отключён, выбор сохраняется до следующего подключения.</string>
+  <string name="whats_new_notes">Android: в сетях без IPv6 фото в WeChat при включённом VPN могли подолгу не отправляться. Теперь приложения сразу используют IPv4.\nWindows: та же проблема исправлена в сетях, где роутер выдаёт только локальные адреса IPv6.</string>
   <string name="whats_new_title">Что нового в %1$s</string>
   <string name="where_would_you_like_to_connect">Откуда вы хотите подключиться?</string>
   <string name="why_ai">AI-сервис</string>

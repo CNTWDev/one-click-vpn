@@ -4,6 +4,20 @@
 发布时（CI 或 `npm run release:client`）这一节自动成为「更新说明」；客户端按自己的语言显示，更新横幅显示第一条，点开看全部。
 格式固定：`## 版本号`，下面 `### zh` / `### en` / `### ru`，每条以 `- ` 开头。
 
+## 1.0.59
+
+### zh
+- 安卓：修复开着 VPN 时，微信在没有 IPv6 的网络里发图片可能一直转圈。应用现在直接走 IPv4。
+- Windows：路由器只分配局域网 IPv6 地址时，同样的问题也已修复。
+
+### en
+- Android: fixed WeChat photos that could keep spinning while connected on networks without IPv6. Apps now go straight to IPv4.
+- Windows: fixed the same problem on networks where the router only hands out local IPv6 addresses.
+
+### ru
+- Android: в сетях без IPv6 фото в WeChat при включённом VPN могли подолгу не отправляться. Теперь приложения сразу используют IPv4.
+- Windows: та же проблема исправлена в сетях, где роутер выдаёт только локальные адреса IPv6.
+
 ## 1.0.58
 
 ### zh

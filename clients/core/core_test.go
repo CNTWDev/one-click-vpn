@@ -2,6 +2,7 @@ package core
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
@@ -88,6 +89,47 @@ func TestBuildParsesOnEveryPlatform(t *testing.T) {
 	}
 	if _, err := Build(Options{Platform: "linux", Proxies: proxies, Order: []string{"wireguard"}}); err == nil {
 		t.Fatal("unknown platform accepted")
+	}
+}
+
+// The Windows adapter takes IPv6 only where the computer has it to the internet, whatever mihomo's own check says.
+func TestWindowsTakesIPv6OnlyWithInternetIPv6(t *testing.T) {
+	t.Setenv("SKIP_SYSTEM_IPV6_CHECK", "1") // mihomo's own check would look at this machine
+	defer func(real func() ([]net.Addr, error)) { interfaceAddresses = real }(interfaceAddresses)
+	proxies := []map[string]any{{"name": "a", "type": "ss", "server": "1.2.3.4", "port": 1, "cipher": "aes-128-gcm", "password": "x"}}
+	for name, c := range map[string]struct {
+		addresses []string
+		err       error
+		want      int
+	}{
+		"IPv4 only":                {[]string{"127.0.0.1/8", "::1/128", "192.168.1.5/24", "fe80::1/64"}, nil, 0},
+		"local IPv6 from a router": {[]string{"192.168.1.5/24", "fd12:3456:789a::5/64"}, nil, 0},
+		"our own adapter":          {[]string{"192.168.1.5/24", "198.18.0.1/30", "fdfe:dcba:9876::1/126"}, nil, 0},
+		"IPv6 to the internet":     {[]string{"192.168.1.5/24", "fe80::1/64", "2408:8000::5/64"}, nil, 1},
+		"addresses not readable":   {nil, errors.New("no access"), 1},
+	} {
+		interfaceAddresses = func() ([]net.Addr, error) {
+			out := []net.Addr{}
+			for _, text := range c.addresses {
+				ip, network, err := net.ParseCIDR(text)
+				if err != nil {
+					t.Fatal(err)
+				}
+				out = append(out, &net.IPNet{IP: ip, Mask: network.Mask})
+			}
+			return out, c.err
+		}
+		text, err := Build(Options{Platform: "windows", Proxies: proxies, Order: []string{"a"}})
+		if err != nil {
+			t.Fatal(name, err)
+		}
+		cfg, err := config.Parse(normalize([]byte(text)))
+		if err != nil {
+			t.Fatal(name, err)
+		}
+		if got := len(cfg.General.Tun.Inet6Address); got != c.want {
+			t.Errorf("%s: %d IPv6 addresses on the adapter, want %d", name, got, c.want)
+		}
 	}
 }
 
