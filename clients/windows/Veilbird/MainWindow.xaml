@@ -32,7 +32,10 @@
           <ScrollViewer x:Name="Scroller" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False"><StackPanel x:Name="ContentPanel" Margin="16,8,16,16"/></ScrollViewer>
           <Grid x:Name="FullPanel" Grid.Row="2" Visibility="Collapsed"/>
           <Border x:Name="Toast" Grid.Row="2" VerticalAlignment="Bottom" Margin="16,0,16,16" Padding="14,10" CornerRadius="3" Background="{DynamicResource Raised}" BorderBrush="#66E98578" BorderThickness="1" Visibility="Collapsed" Cursor="Hand">
-            <TextBlock x:Name="ToastText" FontSize="13"/>
+            <DockPanel>
+              <Button x:Name="ToastContact" DockPanel.Dock="Right" Style="{StaticResource Bare}" Margin="14,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+              <TextBlock x:Name="ToastText" FontSize="13"/>
+            </DockPanel>
           </Border>
         </Grid>
         <ContentControl x:Name="ActivityHost" Grid.Column="1" Focusable="False" Visibility="Collapsed"/>

@@ -11,6 +11,7 @@ import { errorText } from "../../shared/i18n-errors";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { api } from "./api";
+import { ContactLink } from "./contact-link";
 import { QrSignIn } from "./qr-sign-in";
 import "./styles.css";
 
@@ -27,6 +28,8 @@ type User = {
   role: string;
   status: string;
   rejectionReason?: string | null;
+  /** Waiting for approval: the Controller will send a mail about it. */
+  mail?: boolean;
 };
 
 type AuthMode = "login" | "register" | "forgot";
@@ -70,16 +73,16 @@ function Auth({ mode, onMode, onUser, notice }: {
       }
       if (mode === "register") {
         // Registration never says whether the email already exists, so show the review screen for this address.
-        await api<{ status: string }>("/api/v1/auth/register", { method: "POST", body: JSON.stringify(form) });
-        onUser({ id: "", email: form.email.trim().toLowerCase(), displayName: form.displayName, role: "user", status: "pending" });
+        const { mail } = await api<{ status: string; mail?: boolean }>("/api/v1/auth/register", { method: "POST", body: JSON.stringify(form) });
+        onUser({ id: "", email: form.email.trim().toLowerCase(), displayName: form.displayName, role: "user", status: "pending", mail });
         return;
       }
       const result = await api<{ user: User; message?: string }>("/api/v1/auth/web-login", { method: "POST", body: JSON.stringify(form) });
       if (!result.user?.id) throw new Error(t("登录接口返回异常，请检查 Portal 的 /api/ 反向代理。"));
       onUser(result.user);
     } catch (caught) {
-      const requestError = caught as Error & { body?: { user?: User } };
-      if (requestError.body?.user) onUser(requestError.body.user);
+      const requestError = caught as Error & { body?: { user?: User; mail?: boolean } };
+      if (requestError.body?.user) onUser({ ...requestError.body.user, mail: requestError.body.mail });
       else setError(requestError.message);
     } finally {
       setBusy(false);
@@ -113,6 +116,7 @@ function Auth({ mode, onMode, onUser, notice }: {
       </div>}
       {error && <p className="inline-error" role="alert">{errorText(error, t)}</p>}
       {askEmail && <button className="primary large wide" disabled={busy}>{busy ? t("处理中…") : mode === "login" ? t("登录") : mode === "register" ? t("提交申请") : t("发送重置链接")}</button>}
+      {mode === "forgot" && resetByEmail === false && <ContactLink className="primary large wide" />}
       {mode === "forgot" ? <button type="button" className={`${askEmail ? "ghost" : "secondary"} wide`} onClick={() => switchMode("login")}>{t("返回登录")}</button>
         : <button type="button" className="ghost wide" onClick={() => switchMode(mode === "login" ? "register" : "login")}>{mode === "login" ? t("还没有账号？申请使用") : t("已有账号？返回登录")}</button>}
       {mode === "login" && wide && <QrSignIn<User> onUser={onUser} />}
@@ -153,15 +157,18 @@ function ResetPassword({ token, onDone }: { token: string; onDone: (changed: boo
   </form></main>;
 }
 
+/** An account that cannot sign in: waiting for approval, declined or disabled. */
 function Pending({ user, onLogout }: { user: User; onLogout: () => void }) {
   const { t } = useI18n();
+  const waiting = user.status === "pending";
   return <main className="center-page"><Brand /><div className="status-card">
     <span className="status-icon">…</span>
-    <h1>{t("等待管理员审核")}</h1>
-    <p>{t("账号")} <b>{user.email}</b> {t("已提交。审核通过后即可登录使用。")}</p>
+    <h1>{waiting ? t("等待管理员审核") : user.status === "rejected" ? t("申请未通过") : t("账号已停用")}</h1>
+    <p>{t("账号")} <b>{user.email}</b> {waiting && (user.mail ? t("已提交。审核通过后会发邮件通知你。") : t("已提交。审核通过后即可登录使用。"))}</p>
     {!user.id && <p className="muted">{t("如果这个邮箱之前已经注册过，请直接返回登录。")}</p>}
-    {user.status === "rejected" && <p className="inline-error">{t("申请未通过：")}{user.rejectionReason || t("请联系管理员")}</p>}
+    {!waiting && <p className="inline-error">{user.rejectionReason || t("请联系管理员")}</p>}
     <button className="secondary" onClick={onLogout}>{t("返回")}</button>
+    <ContactLink className="ghost" />
   </div></main>;
 }
 

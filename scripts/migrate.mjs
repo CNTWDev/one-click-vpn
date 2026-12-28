@@ -667,6 +667,8 @@ const migrations = [
     CREATE INDEX IF NOT EXISTS qr_logins_expiry ON qr_logins(expires_at);
     CREATE INDEX IF NOT EXISTS qr_logins_address ON qr_logins(created_address_hash, created_at);
   `)],
+  // How a user reaches the administrator, as typed in Console → Sites (server/sites.ts contactLink); empty shows nothing.
+  ["017-site-contact", async (db) => db.query("ALTER TABLE sites ADD COLUMN IF NOT EXISTS contact TEXT NOT NULL DEFAULT ''")],
 ];
 
 const client = await pool.connect();

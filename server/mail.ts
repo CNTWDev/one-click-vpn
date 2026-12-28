@@ -1,6 +1,8 @@
 import nodemailer, { type Transporter } from "nodemailer";
 import { dbExec, dbQuery } from "./db";
+import { publicOrigin } from "./config";
 import { decryptSecret, encryptSecret } from "./crypto";
+import { contactLink, defaultSite } from "./sites";
 import { PRODUCT_NAME } from "../shared/brand-name";
 
 // Outgoing mail is configured in Console → Controller (one row, password encrypted with the master key).
@@ -63,6 +65,12 @@ export async function sendMail(input: { to: string; subject: string; text: strin
   if (!row || !transport) throw new Error("Email delivery is not configured");
   const name = (input.fromName || row.from_name).replace(/["\r\n]/g, "").trim();
   await transport.sendMail({ from: name ? `"${name}" <${row.username}>` : row.username, to: input.to, subject: input.subject, text: input.text });
+}
+
+/** The text of a mail about an account: the message in every language, how to reach the administrator, the Portal. */
+export async function accountMail(message: string[]): Promise<string> {
+  const contact = contactLink((await defaultSite()).contact).replace(/^mailto:/, "");
+  return [...message, ...(contact ? [`管理员 · Administrator · Администратор: ${contact}`] : []), "", publicOrigin()].join("\n\n");
 }
 
 const resetMail = {

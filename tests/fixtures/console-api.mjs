@@ -94,8 +94,8 @@ const logs = [
 ];
 
 const sites = [
-  { id: "default", name: "TrackNothing", portalDomain: "app.tracknothing.com", consoleDomain: "console.tracknothing.com", apiDomain: "api.tracknothing.com", logoSvg: "", mailFromName: "", isDefault: true },
-  { id: "site_b", name: "Northern Lights Secure Access", portalDomain: "portal.very-long-brand-name.example.net", consoleDomain: "admin.very-long-brand-name.example.net", apiDomain: "subscriptions.very-long-brand-name.example.net", mailFromName: "Northern Lights", isDefault: false,
+  { id: "default", name: "TrackNothing", portalDomain: "app.tracknothing.com", consoleDomain: "console.tracknothing.com", apiDomain: "api.tracknothing.com", logoSvg: "", mailFromName: "", contact: "", isDefault: true },
+  { id: "site_b", name: "Northern Lights Secure Access", portalDomain: "portal.very-long-brand-name.example.net", consoleDomain: "admin.very-long-brand-name.example.net", apiDomain: "subscriptions.very-long-brand-name.example.net", mailFromName: "Northern Lights", contact: "support@very-long-brand-name.example.net", isDefault: false,
     logoSvg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#6f90ff"/></svg>' },
 ];
 const release = (id, platform, channel, version, build, extra = {}) => ({ id, platform, arch: "universal", channel, version, build, status: "published", distribution: "direct", url: `https://downloads.example.com/veilbird/${platform}/${version}/Veilbird-${version}-${platform}-universal-release.bin`, sha256: "a".repeat(64), sizeBytes: 48234567, minOs: platform === "android" ? "Android 8.0" : platform === "windows" ? "Windows 10 1809" : "13.0", notes: "Fixes reconnect after network change.", publishedAt: "2026-10-06T00:00:00Z", createdAt: "2026-10-06T00:00:00Z", createdBy: "release-token", rolloutPercent: channel === "beta" ? 20 : 100, ...extra });

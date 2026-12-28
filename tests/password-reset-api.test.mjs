@@ -1,33 +1,9 @@
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
-import net from "node:net";
 import { promisify } from "node:util";
 import pg from "pg";
 import test from "node:test";
-
-// Minimal SMTP sink: accepts any message and keeps its raw text.
-function smtpSink() {
-  const messages = [];
-  const server = net.createServer((socket) => {
-    let data = false, buffer = "", body = "";
-    socket.write("220 sink\r\n");
-    socket.on("data", (chunk) => {
-      buffer += chunk.toString("utf8");
-      let index;
-      while ((index = buffer.indexOf("\r\n")) >= 0) {
-        const line = buffer.slice(0, index); buffer = buffer.slice(index + 2);
-        if (data) {
-          if (line === ".") { data = false; messages.push(body); body = ""; socket.write("250 ok\r\n"); } else body += line + "\n";
-        } else if (/^(EHLO|HELO)/i.test(line)) socket.write("250-sink\r\n250 AUTH PLAIN\r\n");
-        else if (/^AUTH/i.test(line)) socket.write("235 ok\r\n");
-        else if (/^DATA/i.test(line)) { data = true; socket.write("354 go\r\n"); }
-        else if (/^QUIT/i.test(line)) { socket.write("221 bye\r\n"); socket.end(); }
-        else socket.write("250 ok\r\n");
-      }
-    });
-  });
-  return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve({ server, messages, port: server.address().port })));
-}
+import { mailText, smtpSink } from "./fixtures/smtp-sink.mjs";
 
 test("Password reset: admin link and email link set a new password once and sign the account out", { skip: !process.env.VEILBIRD_TEST_DATABASE_URL }, async () => {
   const databaseUrl = process.env.VEILBIRD_TEST_DATABASE_URL;
@@ -89,10 +65,8 @@ test("Password reset: admin link and email link set a new password once and sign
     assert.equal((await post("/api/v1/auth/password-reset", { email, language: "ru" })).status, 202);
     for (let attempt = 0; attempt < 50 && !sink.messages.length; attempt++) await new Promise((resolve) => setTimeout(resolve, 100));
     assert.equal(sink.messages.length, 1);
-    const mail = sink.messages[0].replace(/=\r?\n/g, "");
-    assert.match(mail, new RegExp(`To: ${email}`));
-    const encoded = /\r?\n\r?\n([\s\S]+)$/.exec(mail)[1];
-    const text = /Content-Transfer-Encoding: base64/i.test(mail) ? Buffer.from(encoded, "base64").toString("utf8") : encoded.replace(/=3D/g, "=");
+    assert.match(sink.messages[0], new RegExp(`To: ${email}`));
+    const text = mailText(sink.messages[0]);
     assert.match(text, /1 час/);
     const mailed = /#reset=([\w.-]+)/.exec(text)[1];
     assert.equal((await post("/api/v1/auth/password-reset/confirm", { token: mailed, password: "third-password-3" })).status, 200);

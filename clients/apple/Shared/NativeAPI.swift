@@ -7,6 +7,11 @@ import TunnelCore
 
 enum AccessFailure: LocalizedError {
     case code(String)
+    /// Only the administrator can end it: the app then also offers to write to them.
+    var forAdministrator:Bool {
+        guard case .code(let code) = self else { return false }
+        return ["DEVICE_REVOKED","MEMBERSHIP_EXPIRED","QUOTA_EXHAUSTED","ACCOUNT_UNAVAILABLE","MANAGED_ACCESS_REQUIRED","CLIENT_ACCESS_NOT_ENABLED","PASSWORD_RESET_UNAVAILABLE"].contains(code)
+    }
     var errorDescription: String? {
         guard case .code(let code) = self else { return nil }
         return ["DEVICE_LIMIT_REACHED":L10n.text("device_limit_reached_account_hint"),

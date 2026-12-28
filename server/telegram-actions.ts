@@ -1,3 +1,4 @@
+import { mailApproval } from "./approval-mail";
 import { addAudit, dbExec, dbQuery, deleteSessionsForUser, findUserById, updateUserStatus } from "./db";
 import { revokeApiSessionsForUser } from "./control-db";
 import { reconcileUserAccess } from "./credential-access";
@@ -23,7 +24,8 @@ registerApproval("signup", {
     if (!approve) await Promise.all([deleteSessionsForUser(userId), revokeApiSessionsForUser(userId), dbExec("DELETE FROM native_sessions WHERE user_id=$1", [userId])]);
     await reconcileUserAccess(userId);
     await addAudit({ action: `user.${status}`, targetType: "user", targetId: userId, metadata: { via: "telegram", telegramUser: by.telegramId, telegramName: by.name } });
-    return approve ? "✅ 已通过" : "✖️ 已拒绝";
+    if (!approve) return "✖️ 已拒绝";
+    return await mailApproval(user) ? "✅ 已通过，正在发邮件通知" : "✅ 已通过。还没有设置邮件发送，请自己告诉对方";
   },
 });
 

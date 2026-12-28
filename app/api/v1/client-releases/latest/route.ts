@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { clientArchitectures, clientPlatforms, type ClientArch, type ClientPlatform } from "../../../../../shared/client-releases";
 import { downloadPath, updateCheck, validInstallation } from "../../../../../server/client-releases";
+import { siteBrand, siteForRequest } from "../../../../../server/sites";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const LAST_SANDBOXED_MAC_BUILD = 37;
 
-/** Update check for installed clients: GET ?platform=android&arch=universal&build=12&channel=stable&installation=<random id> */
+/** Update check for installed clients, with the announcement and the contact link (`contactUrl`) they show: GET ?platform=android&arch=universal&build=12&channel=stable&installation=<random id> */
 export async function GET(request: Request) {
   const query = new URL(request.url).searchParams, headers = { "Cache-Control": "no-store" };
   const platform = query.get("platform") as ClientPlatform, arch = (query.get("arch") || undefined) as ClientArch | undefined;
@@ -23,7 +24,8 @@ export async function GET(request: Request) {
     const latest = platform === "macos" && build !== null && build <= LAST_SANDBOXED_MAC_BUILD && decision.latest
       ? (({ sha256: _sha, sizeBytes: _size, ...rest }) => rest)(decision.latest as Record<string, unknown> & { sha256?: string; sizeBytes?: number })
       : decision.latest;
-    return NextResponse.json({ ...decision, latest, downloadPath: downloadPath(platform, decision.latest?.arch) }, { headers });
+    const { contactUrl } = siteBrand(await siteForRequest(request));
+    return NextResponse.json({ ...decision, latest, downloadPath: downloadPath(platform, decision.latest?.arch), contactUrl }, { headers });
   } catch {
     return NextResponse.json({ code: "CLIENT_RELEASES_UNAVAILABLE" }, { status: 503, headers });
   }

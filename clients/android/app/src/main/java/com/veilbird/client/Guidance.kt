@@ -71,8 +71,12 @@ object Guidance {
         }
     }
 
-    /** The cause of the last failure. [automatic]: the location is left to the app. Actions: retry, devices, automatic, nodes, signin, settings, account, update. */
-    fun trouble(automatic: Boolean): Trouble {
+    /**
+     * The cause of the last failure. [automatic]: the location is left to the app; [reachable]: the site has a contact for
+     * its administrator. Actions: retry, devices, automatic, nodes, signin, settings, account, update, contact.
+     */
+    fun trouble(automatic: Boolean, reachable: Boolean): Trouble {
+        val contact = if (reachable) R.string.contact_action else null
         val node = ConnectionStateStore.node
         val code = ConnectionStateStore.errorCode
         // The network explains a network failure first: a Wi-Fi sign-in page, or no network at all.
@@ -88,17 +92,17 @@ object Guidance {
             "NODE_UNAVAILABLE", "NODE_FULL" ->
                 if (automatic) Trouble(L10n.text(R.string.error_node_title, node), L10n.text(R.string.error_node_auto_detail), R.string.retry_action, "retry", R.string.change_location_action, "nodes")
                 else Trouble(L10n.text(R.string.error_node_title, node), L10n.text(R.string.error_node_detail), R.string.use_automatic_action, "automatic", R.string.change_location_action, "nodes")
-            "MEMBERSHIP_EXPIRED", "ACCESS_EXPIRED" -> Trouble(L10n.text(R.string.error_expired_title), L10n.text(R.string.error_expired_detail), R.string.retry_action, "retry")
-            "QUOTA_EXHAUSTED" -> Trouble(L10n.text(R.string.error_quota_title), L10n.text(R.string.error_quota_detail), R.string.retry_action, "retry")
+            "MEMBERSHIP_EXPIRED", "ACCESS_EXPIRED" -> Trouble(L10n.text(R.string.error_expired_title), L10n.text(R.string.error_expired_detail), R.string.retry_action, "retry", contact, "contact")
+            "QUOTA_EXHAUSTED" -> Trouble(L10n.text(R.string.error_quota_title), L10n.text(R.string.error_quota_detail), R.string.retry_action, "retry", contact, "contact")
             "AUTH_REQUIRED" -> Trouble(L10n.text(R.string.error_session_title), L10n.text(R.string.error_session_detail), R.string.sign_in_again_action, "signin")
             "VPN_PERMISSION_REQUIRED" -> Trouble(L10n.text(R.string.permission_needed_title), L10n.text(R.string.error_permission_detail), R.string.retry_action, "retry", R.string.open_settings_short, "settings")
-            "DEVICE_REVOKED" -> Trouble(L10n.text(R.string.error_revoked_title), L10n.text(R.string.error_revoked_detail), R.string.view_account_action, "account")
+            "DEVICE_REVOKED" -> Trouble(L10n.text(R.string.error_revoked_title), L10n.text(R.string.error_revoked_detail), R.string.view_account_action, "account", contact, "contact")
             "CLIENT_UPDATE_REQUIRED" -> Trouble(L10n.text(R.string.error_update_title), L10n.text(R.string.error_update_detail), R.string.update_now, "update")
             "LEASE_EXPIRED" -> Trouble(L10n.text(R.string.error_lease_title), L10n.text(R.string.error_lease_detail), R.string.connect_again_action, "retry")
             "ACCOUNT_UNAVAILABLE", "MANAGED_ACCESS_REQUIRED", "CLIENT_ACCESS_NOT_ENABLED" ->
-                Trouble(L10n.text(R.string.error_account_title), ConnectionStateStore.message, R.string.retry_action, "retry")
+                Trouble(L10n.text(R.string.error_account_title), ConnectionStateStore.message, R.string.retry_action, "retry", contact, "contact")
             "", "CONNECT_FAILED" -> Trouble(L10n.text(R.string.connect_failed_title), ConnectionStateStore.message, R.string.retry_action, "retry", R.string.send_check_action, "send")
-            else -> Trouble(L10n.text(R.string.error_service_title), L10n.text(R.string.error_service_detail), R.string.retry_action, "retry")
+            else -> Trouble(L10n.text(R.string.error_service_title), L10n.text(R.string.error_service_detail), R.string.retry_action, "retry", contact, "contact")
         }
     }
 }

@@ -18,6 +18,7 @@ const errorSources: Record<string, string> = {
   "This reset link is invalid or has expired": "重置链接无效或已过期，请重新获取。",
   "Email delivery is not configured": "未开启邮件找回，请联系管理员。",
   "Too many requests": "请求过于频繁，请稍后重试",
+  "Contact must be an email address, a Telegram name with @, or an https link": "联系方式要填邮箱、带 @ 的 Telegram 用户名或 https 链接。",
   "Profile has expired; create a replacement credential": "连接已到期，请换发后重新导入。",
 };
 export function errorText(message: string, t: Translator): string {

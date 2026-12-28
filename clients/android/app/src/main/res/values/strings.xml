@@ -42,6 +42,7 @@
   <string name="activity_title">Activity</string>
   <string name="activity_traffic">Traffic</string>
   <string name="add_program">Add a program…</string>
+  <string name="administrator">Administrator</string>
   <string name="advanced">Advanced</string>
   <string name="advanced_detail">Lock protocols by location and show protocol names in connection checks</string>
   <string name="all_locations">All locations</string>
@@ -133,6 +134,7 @@
   <string name="connection_rates">↓ %1$s  ↑ %2$s Mbps</string>
   <string name="connection_stats">%1$s  ·  ↓ %2$s  ↑ %3$s Mbps</string>
   <string name="connection_unavailable">Connection unavailable</string>
+  <string name="contact_action">Contact admin</string>
   <string name="continue_action">Continue</string>
   <string name="copied">Copied</string>
   <string name="copy_action">Copy</string>
@@ -583,7 +585,7 @@
   <string name="waiting_for_network">Waiting for network…</string>
   <string name="waiting_title">No network</string>
   <string name="whats_new">What\'s new</string>
-  <string name="whats_new_notes">Switching between Smart and Global now reconnects an active VPN automatically. If disconnected, the app saves your choice for next time.</string>
+  <string name="whats_new_notes">When only your administrator can help, one tap now opens their contact, from the failure message or the account page.\nWindows: an account that is still waiting for approval now says so instead of \&quot;unable to reach the service\&quot;.</string>
   <string name="whats_new_title">What\'s new in %1$s</string>
   <string name="where_would_you_like_to_connect">Where would you like to connect?</string>
   <string name="why_ai">AI service</string>

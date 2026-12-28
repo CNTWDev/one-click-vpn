@@ -1,7 +1,6 @@
 import { dbExec, dbQuery } from "./db";
 import { describe, refreshAccess, userGrants } from "./entitlements";
-import { mailConfigured, sendMail } from "./mail";
-import { publicOrigin } from "./config";
+import { accountMail, mailConfigured, sendMail } from "./mail";
 import { PRODUCT_NAME } from "../shared/brand-name";
 import { writeOperationalLog } from "./operational-logs";
 
@@ -61,8 +60,8 @@ async function sendReminders() {
       reasonEn: access.state === "exhausted" ? "traffic is used up" : "access has ended",
       reasonRu: access.state === "exhausted" ? "Трафик закончился" : "Срок доступа истёк",
     };
-    const text = [...copy[notice].body.map((line) => line.replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? "")), "", publicOrigin()].join("\n\n");
-    try { await sendMail({ to: user.email, subject: copy[notice].subject(PRODUCT_NAME), text }); }
+    const message = copy[notice].body.map((line) => line.replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? ""));
+    try { await sendMail({ to: user.email, subject: copy[notice].subject(PRODUCT_NAME), text: await accountMail(message) }); }
     catch (error) {
       await writeOperationalLog({ component: "controller", level: "warning", message: "account.reminder_failed", action: "account.reminder_failed",
         target: { type: "user", id: user.id }, fields: { notice, error: error instanceof Error ? error.message : String(error) } }).catch(() => undefined);

@@ -49,12 +49,20 @@ class Updater(private val context: Context, private val api: NativeApi) {
         get() = prefs.getLong("update_checked_at", 0)
         private set(value) { prefs.edit().putLong("update_checked_at", value).apply() }
 
-    /** Newest build for this install (staged rollouts included) plus the operator's announcement. */
+    /** The administrator's contact (Console → Sites), a mailto: or https: link; empty without one. Kept for when the server is out of reach. */
+    var contact: String
+        get() = prefs.getString("contact", "")!!
+        private set(value) { prefs.edit().putString("contact", value.takeIf { it.startsWith("mailto:") || it.startsWith("https://") }.orEmpty()).apply() }
+    /** The contact as people read it: the address, or the link without https://. */
+    val contactText get() = contact.removePrefix("mailto:").removePrefix("https://")
+
+    /** Newest build for this install (staged rollouts included) plus the operator's announcement and contact. */
     fun check(): ReleaseStatus? {
         if (api.origin.isEmpty()) return null
         val query = "platform=android&arch=$arch&build=${BuildConfig.VERSION_CODE}&installation=${URLEncoder.encode(installation, "UTF-8")}"
         val data = api.get("/api/v1/client-releases/latest?$query")
         checkedAt = System.currentTimeMillis()
+        contact = data.optString("contactUrl")
         val latest = data.optJSONObject("latest")
         val update = if (BuildConfig.SELF_UPDATE && latest != null && data.optBoolean("updateAvailable") && latest.optString("distribution") == "direct") {
             // Servers before the download mirror send only the release URL.

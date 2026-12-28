@@ -3,6 +3,7 @@ import { addAudit, dbExec, deleteSessionsForUser, findUserById, updateUserStatus
 import { revokeApiSessionsForUser } from "../../../../../../../server/control-db";
 import { reconcileUserAccess } from "../../../../../../../server/credential-access";
 import { publicUser } from "../../../../../../../server/device-auth";
+import { mailApproval } from "../../../../../../../server/approval-mail";
 import { requestAdmin } from "../../../../../../../server/request-auth";
 import { settleSignup } from "../../../../../../../server/telegram-actions";
 import { cleanText, jsonError, readJson } from "../../../../../../../server/http";
@@ -30,8 +31,10 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     }
     const sync = await reconcileUserAccess(id);
     if (target.status === "pending") void settleSignup(id, status);
+    // Approved: whether the applicant gets a mail about it, or the administrator has to tell them.
+    const mailed = target.status === "pending" && status === "active" ? await mailApproval(user) : undefined;
     await addAudit({ actorUserId: admin.id, action: `user.${status}`, targetType: "user", targetId: id, metadata: reason ? { reason } : {} });
-    return NextResponse.json({ user: publicUser(user), sync });
+    return NextResponse.json({ user: publicUser(user), sync, mailed });
   } catch (error) {
     return jsonError(error instanceof Error ? error.message : "Unable to update user");
   }

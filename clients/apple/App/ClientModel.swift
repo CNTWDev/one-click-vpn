@@ -15,7 +15,9 @@ import ServiceManagement
     /// The public address the service sees, read once while not connected (afterwards it would be the location's).
     @Published var visitorIP:String?
     @Published var busy=false
-    @Published var message=""
+    /// The note at the bottom of the window, and whether it also offers to write to the administrator (see work).
+    @Published var message="" {didSet {if messageContact {messageContact=false}}}
+    @Published private(set) var messageContact=false
     /// A system permission the connection waits on; the connect page keeps a note about it until it is granted.
     enum Permission {case systemExtension,vpnConfiguration}
     @Published var permission:Permission?
@@ -78,6 +80,14 @@ import ServiceManagement
     private var downloader:UpdateDownloader?
     private var updateTicker:AnyCancellable?
     @Published var announcement=""
+    /// The administrator's contact (Console → Sites), a mailto: or https: link. Kept for when the server is out of reach.
+    @Published private(set) var contact=ClientModel.contactLink(UserDefaults.standard.string(forKey:"contact"))
+    private static func contactLink(_ text:String?)->URL? {
+        guard let url=URL(string:text ?? ""),["mailto","https"].contains(url.scheme) else {return nil}
+        return url
+    }
+    /// The contact as people read it: the address, or the link without https://.
+    var contactText:String {(contact?.absoluteString ?? "").replacingOccurrences(of:"mailto:",with:"").replacingOccurrences(of:"https://",with:"")}
     /// Set when a connection attempt ended without connecting; the ring then offers a retry.
     @Published var failed=false
     @Published var failure=""
@@ -148,7 +158,7 @@ import ServiceManagement
         default:return since != nil ? .connected:.connecting
         }
     }
-    var trouble:Trouble? {ringState == .failed ? Guidance.trouble(failureCode,node:nodeName.isEmpty ? selectedName:nodeName,automatic:selected.isEmpty,fallback:failure,network:networkState):nil}
+    var trouble:Trouble? {ringState == .failed ? Guidance.trouble(failureCode,node:nodeName.isEmpty ? selectedName:nodeName,automatic:selected.isEmpty,fallback:failure,network:networkState,contact:contact != nil):nil}
     /// The four-step check under a failure of the network (network, server, lines, tunnel), or nil.
     var checks:[Check]? {ringState == .failed ? Guidance.checks(failureCode,lines:lines,network:networkState):nil}
     /// Sends the check of the last failed attempt with that attempt's id, so an administrator finds its lines in 运行日志;
@@ -183,6 +193,7 @@ import ServiceManagement
         guard !busy else {return};busy=true;message=""
         Task {do {try await body()} catch {
             message=error.localizedDescription
+            messageContact=(error as? AccessFailure)?.forAdministrator == true
             if case AccessFailure.code("AUTH_REQUIRED")=error {signedIn=false}
             if case AccessFailure.code("CLIENT_UPDATE_REQUIRED")=error {await checkForUpdate()}
         };busy=false}
@@ -416,6 +427,9 @@ import ServiceManagement
         guard let client=try? api(),let data=try? await client.latestRelease(installation:installation) else {return}
         defaults.set(Date().timeIntervalSince1970,forKey:"updateCheckedAt")
         announcement=String((data["announcement"] as? String ?? "").prefix(500))
+        let link=data["contactUrl"] as? String
+        defaults.set(link,forKey:"contact")
+        if contact != Self.contactLink(link) {contact=Self.contactLink(link)}
         guard data["updateAvailable"] as? Bool == true,
               let latest=data["latest"] as? [String:Any],let version=latest["version"] as? String else {update=nil;return}
         let direct=latest["distribution"] as? String == "direct"

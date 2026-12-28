@@ -42,6 +42,7 @@
   <string name="activity_title">Активность</string>
   <string name="activity_traffic">Трафик</string>
   <string name="add_program">Добавить программу…</string>
+  <string name="administrator">Администратор</string>
   <string name="advanced">Расширенные функции</string>
   <string name="advanced_detail">Выбор протокола для локации и названия протоколов при проверке связи</string>
   <string name="all_locations">Все локации</string>
@@ -133,6 +134,7 @@
   <string name="connection_rates">↓ %1$s  ↑ %2$s Мбит/с</string>
   <string name="connection_stats">%1$s  ·  ↓ %2$s  ↑ %3$s Мбит/с</string>
   <string name="connection_unavailable">Подключение недоступно</string>
+  <string name="contact_action">Написать</string>
   <string name="continue_action">Далее</string>
   <string name="copied">Скопировано</string>
   <string name="copy_action">Копировать</string>
@@ -583,7 +585,7 @@
   <string name="waiting_for_network">Ожидание сети…</string>
   <string name="waiting_title">Нет сети</string>
   <string name="whats_new">Что нового</string>
-  <string name="whats_new_notes">При переключении между умным и глобальным режимами активное VPN-соединение автоматически перезапускается. Если VPN отключён, выбор сохраняется до следующего подключения.</string>
+  <string name="whats_new_notes">Когда помочь может только администратор, ему можно написать одним нажатием: из сообщения об ошибке или со страницы аккаунта.\nWindows: если аккаунт ещё не одобрен, приложение теперь так и пишет, а не сообщает о недоступности сервиса.</string>
   <string name="whats_new_title">Что нового в %1$s</string>
   <string name="where_would_you_like_to_connect">Откуда вы хотите подключиться?</string>
   <string name="why_ai">AI-сервис</string>

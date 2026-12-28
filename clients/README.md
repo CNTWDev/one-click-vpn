@@ -53,7 +53,7 @@ Controller 下载一次安装包，记录**实际**的 SHA-256 和大小，不�
 | 接口 | 用途 |
 | --- | --- |
 | `/download/{platform}[/{arch}]` | 固定下载链接，302 到最新已发布的正式版（`?channel=beta` 取测试版）；门户和 API 域名都可用 |
-| `GET /api/v1/client-releases/latest?platform=&arch=&build=&channel=&installation=` | 客户端更新检查：`latest`、`updateAvailable`、`mandatory`、`minBuild`、`announcement`（灰度按 `installation` 分桶） |
+| `GET /api/v1/client-releases/latest?platform=&arch=&build=&channel=&installation=` | 客户端更新检查：`latest`、`updateAvailable`、`mandatory`、`minBuild`、`announcement`、`contactUrl`（灰度按 `installation` 分桶；`contactUrl` 是控制台 → 站点里填的管理员联系方式，没填为空） |
 | `GET /api/v1/client-releases` | 门户下载列表 |
 | `POST /api/v1/admin/client-releases`、`…/uploads`、`…/{id}` | 登记草稿、申请上传 URL、publish / promote / rollout / withdraw / delete |
 | `PUT /api/v1/admin/client-policy` | 设置平台最低构建号和客户端公告 |

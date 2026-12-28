@@ -36,18 +36,21 @@ const history = [{ platform: "windows", arch: "x64", version: "1.1.3", build: 11
 
 const subscription = { id: "sub_1", token: "a".repeat(43), usable: true, lastFetchedAt: ago(4), lastFetchClient: "Shadowrocket" };
 
-/** A second brand with a long name and its own logo, to check the Portal on another site's domain. */
-export const otherSite = { id: "site_b", name: "Northern Lights Secure Access", isDefault: false, portalOrigin: "https://portal.northern.example", consoleOrigin: "", apiOrigin: "https://sub.northern.example",
+/** A second brand with a long name, its own logo and a contact, to check the Portal on another site's domain. */
+export const otherSite = { id: "site_b", name: "Northern Lights Secure Access", isDefault: false, portalOrigin: "https://portal.northern.example", consoleOrigin: "", apiOrigin: "https://sub.northern.example", contactUrl: "mailto:support@northern.example",
   logoSvg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#6f90ff"/></svg>' };
 
 const soon = new Date(Date.now() + 5 * 86400000).toISOString();
-export function portalApi({ signedIn = true, empty = false, site = null } = {}) {
+/** `refused` is the status of an account that cannot sign in: "pending", "rejected" or "suspended". */
+export function portalApi({ signedIn = true, empty = false, site = null, refused = "" } = {}) {
   let session = signedIn;
   return (pathname, method) => {
     if (pathname === "/api/v1/visitor") return [200, { ip: "203.0.113.48", place: { lat: 31.2, lon: 121.5, names: { en: "Shanghai", zh: "上海", ru: "Шанхай" }, source: "address" } }];
     if (pathname === "/api/v1/site") return site ? [200, site] : [404, { error: "Not found" }];
     if (pathname === "/api/v1/auth/me") return session ? [200, { user }] : [401, { error: "Authentication required" }];
+    if (pathname === "/api/v1/auth/web-login" && refused) return [403, { mail: true, user: { ...user, status: refused, rejectionReason: refused === "rejected" ? "Please apply again with your work email, so that we can see who invited you." : null } }];
     if (pathname === "/api/v1/auth/web-login") { session = true; return [200, { user }]; }
+    if (pathname === "/api/v1/auth/password-reset") return [200, { email: false }];
     if (pathname === "/api/v1/auth/register") return [202, { status: "received" }];
     if (pathname === "/api/v1/availability") return [200, { regions, nodes }];
     if (pathname === "/api/v1/credentials") return [200, method === "POST" ? { credential: credentials[1] } : { credentials: empty ? [] : credentials }];
