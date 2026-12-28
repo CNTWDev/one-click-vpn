@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createPendingUser, findUserByEmail, addAudit } from "../../../../../server/db";
 import { hashPasswordAsync } from "../../../../../server/password";
+import { mailConfigured } from "../../../../../server/mail";
 import { cleanText, jsonError, readJson } from "../../../../../server/http";
 import { allowRegistration } from "../../../../../server/rate-limit";
 import { grantWelcome } from "../../../../../server/entitlements";
@@ -30,7 +31,8 @@ export async function POST(request: Request) {
       await addAudit({ actorUserId: user.id, action: "auth.registered", targetType: "user", targetId: user.id });
       if (user.status === "pending") void siteForRequest(request).then((site) => askSignupApproval({ id: user.id, email: user.email, displayName: user.display_name }, site.name)).catch(() => undefined);
     }
-    return NextResponse.json({ status: "received", email, message: "Registration received. An administrator must approve the account before VPN access is available." }, { status: 202 });
+    // `mail`: the applicant hears about the approval by email (server/approval-mail.ts).
+    return NextResponse.json({ status: "received", email, mail: await mailConfigured(), message: "Registration received. An administrator must approve the account before VPN access is available." }, { status: 202 });
   } catch (error) {
     return jsonError(error instanceof Error ? error.message : "Unable to register");
   }

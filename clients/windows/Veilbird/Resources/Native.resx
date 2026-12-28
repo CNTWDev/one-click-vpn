@@ -44,6 +44,7 @@
   <data name="activity_title" xml:space="preserve"><value>Activity</value></data>
   <data name="activity_traffic" xml:space="preserve"><value>Traffic</value></data>
   <data name="add_program" xml:space="preserve"><value>Add a program…</value></data>
+  <data name="administrator" xml:space="preserve"><value>Administrator</value></data>
   <data name="advanced" xml:space="preserve"><value>Advanced</value></data>
   <data name="advanced_detail" xml:space="preserve"><value>Lock protocols by location and show protocol names in connection checks</value></data>
   <data name="all_locations" xml:space="preserve"><value>All locations</value></data>
@@ -135,6 +136,7 @@
   <data name="connection_rates" xml:space="preserve"><value>↓ {0}  ↑ {1} Mbps</value></data>
   <data name="connection_stats" xml:space="preserve"><value>{0}  ·  ↓ {1}  ↑ {2} Mbps</value></data>
   <data name="connection_unavailable" xml:space="preserve"><value>Connection unavailable</value></data>
+  <data name="contact_action" xml:space="preserve"><value>Contact admin</value></data>
   <data name="continue_action" xml:space="preserve"><value>Continue</value></data>
   <data name="copied" xml:space="preserve"><value>Copied</value></data>
   <data name="copy_action" xml:space="preserve"><value>Copy</value></data>
@@ -590,7 +592,8 @@ Valid until · </value></data>
   <data name="waiting_for_network" xml:space="preserve"><value>Waiting for network…</value></data>
   <data name="waiting_title" xml:space="preserve"><value>No network</value></data>
   <data name="whats_new" xml:space="preserve"><value>What's new</value></data>
-  <data name="whats_new_notes" xml:space="preserve"><value>Switching between Smart and Global now reconnects an active VPN automatically. If disconnected, the app saves your choice for next time.</value></data>
+  <data name="whats_new_notes" xml:space="preserve"><value>When only your administrator can help, one tap now opens their contact, from the failure message or the account page.
+Windows: an account that is still waiting for approval now says so instead of &quot;unable to reach the service&quot;.</value></data>
   <data name="whats_new_title" xml:space="preserve"><value>What's new in {0}</value></data>
   <data name="where_would_you_like_to_connect" xml:space="preserve"><value>Where would you like to connect?</value></data>
   <data name="why_ai" xml:space="preserve"><value>AI service</value></data>

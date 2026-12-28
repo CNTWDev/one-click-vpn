@@ -157,6 +157,9 @@ class NativeApi(context: Context) {
         return request(action, JSONObject().put("challengeId", challenge.getString("id")).put("signature", b64(raw)).put("request", input))
     }
 }
+/** Failures only the administrator can end: next to their text there is a button that writes to the administrator. */
+fun administratorOnly(error: Throwable) = (error as? ApiFailure)?.code in setOf("DEVICE_REVOKED", "MEMBERSHIP_EXPIRED", "QUOTA_EXHAUSTED", "ACCOUNT_UNAVAILABLE",
+    "MANAGED_ACCESS_REQUIRED", "CLIENT_ACCESS_NOT_ENABLED", "PASSWORD_RESET_UNAVAILABLE")
 fun friendly(error: Throwable): String = L10n.text(friendlyResource(error))
 fun friendlyResource(error: Throwable): Int = when ((error as? ApiFailure)?.code) {
     "DEVICE_LIMIT_REACHED" -> R.string.device_limit_reached_revoke_an_old_device_in_account

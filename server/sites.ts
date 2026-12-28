@@ -7,16 +7,16 @@ import { dbExec, dbQuery, withTransaction } from "./db";
 // (user portal, console, API/subscriptions). Accounts, nodes and the Agent's system domain are shared.
 export type Site = {
   id: string; name: string; portalDomain: string; consoleDomain: string; apiDomain: string;
-  logoSvg: string; mailFromName: string; isDefault: boolean; createdAt: string; updatedAt: string;
+  logoSvg: string; mailFromName: string; contact: string; isDefault: boolean; createdAt: string; updatedAt: string;
 };
-export type SiteInput = { name: string; portalDomain: string; consoleDomain: string; apiDomain: string; logoSvg: string; mailFromName: string };
+export type SiteInput = { name: string; portalDomain: string; consoleDomain: string; apiDomain: string; logoSvg: string; mailFromName: string; contact: string };
 /** What the Portal and Console need to brand themselves; safe to serve without authentication. */
-export type SiteBrand = { id: string; name: string; logoSvg: string; isDefault: boolean; portalOrigin: string; consoleOrigin: string; apiOrigin: string };
+export type SiteBrand = { id: string; name: string; logoSvg: string; isDefault: boolean; portalOrigin: string; consoleOrigin: string; apiOrigin: string; contactUrl: string };
 
-type Row = { id: string; name: string; portal_domain: string; console_domain: string; api_domain: string; logo_svg: string; mail_from_name: string; is_default: boolean; created_at: string; updated_at: string };
+type Row = { id: string; name: string; portal_domain: string; console_domain: string; api_domain: string; logo_svg: string; mail_from_name: string; contact: string; is_default: boolean; created_at: string; updated_at: string };
 
 const fromRow = (row: Row): Site => ({ id: row.id, name: row.name, portalDomain: row.portal_domain, consoleDomain: row.console_domain, apiDomain: row.api_domain,
-  logoSvg: row.logo_svg, mailFromName: row.mail_from_name, isDefault: row.is_default, createdAt: row.created_at, updatedAt: row.updated_at });
+  logoSvg: row.logo_svg, mailFromName: row.mail_from_name, contact: row.contact, isDefault: row.is_default, createdAt: row.created_at, updatedAt: row.updated_at });
 
 let cache: { sites: Site[]; at: number } | null = null;
 const CACHE_MS = 30_000;
@@ -34,7 +34,13 @@ const hostOf = (origin: string) => { try { return new URL(origin).hostname; } ca
 function builtInSite(): Site {
   const now = new Date(0).toISOString();
   return { id: "default", name: PRODUCT_NAME, portalDomain: hostOf(publicOrigin()), consoleDomain: "", apiDomain: hostOf(apiOrigin()),
-    logoSvg: "", mailFromName: "", isDefault: true, createdAt: now, updatedAt: now };
+    logoSvg: "", mailFromName: "", contact: "", isDefault: true, createdAt: now, updatedAt: now };
+}
+
+/** The site of the native apps and of the mails to users. */
+export async function defaultSite(): Promise<Site> {
+  const sites = await listSites();
+  return sites.find((site) => site.isDefault) || sites[0] || builtInSite();
 }
 
 /** The hostname the browser or client asked for; the frontends and Nginx both pass it through. */
@@ -47,8 +53,7 @@ export function requestHost(request: Request): string {
 export async function siteForRequest(request: Request): Promise<Site> {
   const host = requestHost(request);
   const sites = await listSites();
-  return sites.find((site) => host && [site.portalDomain, site.consoleDomain, site.apiDomain].includes(host))
-    || sites.find((site) => site.isDefault) || sites[0] || builtInSite();
+  return sites.find((site) => host && [site.portalDomain, site.consoleDomain, site.apiDomain].includes(host)) || defaultSite();
 }
 
 /** Sites are served over HTTPS; a hostname that is also a configured .env origin keeps that origin (scheme and port, as in development). */
@@ -60,7 +65,19 @@ const origin = (domain: string, fallback = "") => {
 
 export function siteBrand(site: Site): SiteBrand {
   const portal = origin(site.portalDomain, publicOrigin());
-  return { id: site.id, name: site.name, logoSvg: site.logoSvg, isDefault: site.isDefault, portalOrigin: portal, consoleOrigin: origin(site.consoleDomain), apiOrigin: origin(site.apiDomain, portal) };
+  return { id: site.id, name: site.name, logoSvg: site.logoSvg, isDefault: site.isDefault, portalOrigin: portal, consoleOrigin: origin(site.consoleDomain), apiOrigin: origin(site.apiDomain, portal),
+    contactUrl: contactLink(site.contact) };
+}
+
+/**
+ * How a user reaches the administrator, as a link the Portal and the apps can open: an email address, a Telegram name
+ * with its @, or an https link; "" for anything else. A name without the @ is refused on purpose: it may be a WeChat ID,
+ * and on Telegram the same name belongs to a stranger.
+ */
+export function contactLink(contact: string): string {
+  if (/^@[a-z]\w{3,31}$/i.test(contact)) return `https://t.me/${contact.slice(1)}`;
+  if (/^[^\s@<>"?&]+@[^\s@<>"?&]+\.[a-z]{2,}$/i.test(contact)) return `mailto:${contact}`;
+  try { const url = new URL(contact); return url.protocol === "https:" ? url.href : ""; } catch { return ""; }
 }
 
 /** Clash group names appear in rules as "MATCH,<name>", so commas and line breaks are not allowed. */
@@ -99,7 +116,9 @@ export function validateSiteInput(body: Record<string, unknown>): SiteInput {
   }
   const own = [portalDomain, consoleDomain, apiDomain].filter(Boolean);
   if (new Set(own).size !== own.length) throw new Error("Each domain can be used only once");
-  return { name, portalDomain, consoleDomain, apiDomain, logoSvg: cleanLogoSvg(body.logoSvg), mailFromName: String(body.mailFromName ?? "").replace(/["\r\n]/g, "").trim().slice(0, 80) };
+  const contact = String(body.contact ?? "").trim().slice(0, 200);
+  if (contact && !contactLink(contact)) throw new Error("Contact must be an email address, a Telegram name with @, or an https link");
+  return { name, portalDomain, consoleDomain, apiDomain, logoSvg: cleanLogoSvg(body.logoSvg), mailFromName: String(body.mailFromName ?? "").replace(/["\r\n]/g, "").trim().slice(0, 80), contact };
 }
 
 async function assertDomainsFree(input: SiteInput, exceptId?: string) {
@@ -115,16 +134,16 @@ export async function createSite(input: SiteInput): Promise<Site> {
   const now = new Date().toISOString();
   const id = `site_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
   const first = !(await dbQuery<{ id: string }>("SELECT id FROM sites LIMIT 1")).length;
-  await dbExec(`INSERT INTO sites (id, name, portal_domain, console_domain, api_domain, logo_svg, mail_from_name, is_default, created_at, updated_at)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9)`, [id, input.name, input.portalDomain, input.consoleDomain, input.apiDomain, input.logoSvg, input.mailFromName, first, now]);
+  await dbExec(`INSERT INTO sites (id, name, portal_domain, console_domain, api_domain, logo_svg, mail_from_name, contact, is_default, created_at, updated_at)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10)`, [id, input.name, input.portalDomain, input.consoleDomain, input.apiDomain, input.logoSvg, input.mailFromName, input.contact, first, now]);
   cache = null;
   return (await listSites()).find((site) => site.id === id)!;
 }
 
 export async function updateSite(id: string, input: SiteInput): Promise<Site | null> {
   await assertDomainsFree(input, id);
-  const changed = await dbExec(`UPDATE sites SET name = $2, portal_domain = $3, console_domain = $4, api_domain = $5, logo_svg = $6, mail_from_name = $7, updated_at = $8 WHERE id = $1`,
-    [id, input.name, input.portalDomain, input.consoleDomain, input.apiDomain, input.logoSvg, input.mailFromName, new Date().toISOString()]);
+  const changed = await dbExec(`UPDATE sites SET name = $2, portal_domain = $3, console_domain = $4, api_domain = $5, logo_svg = $6, mail_from_name = $7, contact = $8, updated_at = $9 WHERE id = $1`,
+    [id, input.name, input.portalDomain, input.consoleDomain, input.apiDomain, input.logoSvg, input.mailFromName, input.contact, new Date().toISOString()]);
   cache = null;
   return changed ? (await listSites()).find((site) => site.id === id) || null : null;
 }

@@ -2,14 +2,14 @@ import { useSyncExternalStore } from "react";
 import { PRODUCT_NAME } from "./brand-name";
 
 /** The brand of the hostname this page was opened on (GET /api/v1/site). Same shape as server/sites.ts SiteBrand. */
-export type SiteBrand = { id: string; name: string; logoSvg: string; isDefault: boolean; portalOrigin: string; consoleOrigin: string; apiOrigin: string };
+export type SiteBrand = { id: string; name: string; logoSvg: string; isDefault: boolean; portalOrigin: string; consoleOrigin: string; apiOrigin: string; contactUrl: string };
 
 let current: SiteBrand | null = null;
 const listeners = new Set<() => void>();
 
 /** Until the controller answers (or if it cannot), pages show the default product on their own origin. */
 export const fallbackSite = (): SiteBrand => ({ id: "default", name: PRODUCT_NAME, logoSvg: "", isDefault: true,
-  portalOrigin: window.location.origin, consoleOrigin: "", apiOrigin: window.location.origin });
+  portalOrigin: window.location.origin, consoleOrigin: "", apiOrigin: window.location.origin, contactUrl: "" });
 
 let request: Promise<SiteBrand> | null = null;
 /** Fetched once per page load; every caller shares the same request. */

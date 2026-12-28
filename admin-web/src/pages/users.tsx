@@ -87,13 +87,16 @@ export function UsersPage({ onChanged }: { onChanged: () => void }) {
     })) return;
     setBusy(user.id); setNotice(null);
     try {
-      await api(`/api/v1/admin/users/${user.id}/status`, { method: "POST", body: JSON.stringify({ status, reason }) });
-      toast(status === "active" ? t("{0} 已启用。", [user.email]) : status === "rejected" ? t("已拒绝 {0} 的申请。", [user.email]) : t("{0} 已停用。", [user.email]));
+      const { mailed } = await api<{ mailed?: boolean }>(`/api/v1/admin/users/${user.id}/status`, { method: "POST", body: JSON.stringify({ status, reason }) });
+      toast(status === "active" ? [t("{0} 已启用。", [user.email]), approvalNote(mailed)].join(" ").trim() : status === "rejected" ? t("已拒绝 {0} 的申请。", [user.email]) : t("{0} 已停用。", [user.email]));
       setSelected((current) => { const next = new Set(current); next.delete(user.id); return next; });
       reload();
     } catch (error) { setNotice({ tone: "error", message: (error as Error).message }); }
     finally { setBusy(""); }
   }
+
+  /** After an approval: whether the applicant gets a mail, or has to hear it from the administrator. */
+  const approvalNote = (mailed?: boolean) => mailed === undefined ? "" : mailed ? t("正在发邮件通知对方。") : t("还没有设置邮件发送，请自己告诉对方。");
 
   // Batch approve / reject loops over the existing per-account status endpoint.
   async function batchReview(status: "active" | "rejected") {
@@ -107,12 +110,13 @@ export function UsersPage({ onChanged }: { onChanged: () => void }) {
     } else if (!await confirm({ title: t("通过 {0} 个账号申请", [targets.length]), message: t("将启用：{0}。", [targets.map((user) => user.email).join("、")]), confirmLabel: t("批量通过") })) return;
     setBusy("batch"); setNotice(null);
     const failures: string[] = [];
+    let mailed: boolean | undefined;
     for (const user of targets) {
-      try { await api(`/api/v1/admin/users/${user.id}/status`, { method: "POST", body: JSON.stringify({ status, reason }) }); }
+      try { ({ mailed } = await api<{ mailed?: boolean }>(`/api/v1/admin/users/${user.id}/status`, { method: "POST", body: JSON.stringify({ status, reason }) })); }
       catch (error) { failures.push(`${user.email}：${(error as Error).message}`); }
     }
     if (failures.length) setNotice({ tone: "error", message: t("{0} 个账号处理失败：{1}", [failures.length, failures.join("；")]) });
-    if (targets.length > failures.length) toast(t("已{0} {1} 个账号申请。", [status === "active" ? t("通过") : t("拒绝"), targets.length - failures.length]));
+    if (targets.length > failures.length) toast([t("已{0} {1} 个账号申请。", [status === "active" ? t("通过") : t("拒绝"), targets.length - failures.length]), approvalNote(mailed)].join(" ").trim());
     setSelected(new Set()); setBusy(""); reload();
   }
 

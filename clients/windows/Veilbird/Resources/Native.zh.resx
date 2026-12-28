@@ -44,6 +44,7 @@
   <data name="activity_title" xml:space="preserve"><value>活动</value></data>
   <data name="activity_traffic" xml:space="preserve"><value>流量</value></data>
   <data name="add_program" xml:space="preserve"><value>添加程序…</value></data>
+  <data name="administrator" xml:space="preserve"><value>管理员</value></data>
   <data name="advanced" xml:space="preserve"><value>高级功能</value></data>
   <data name="advanced_detail" xml:space="preserve"><value>为位置锁定协议，在连接检查里显示协议名</value></data>
   <data name="all_locations" xml:space="preserve"><value>全部节点</value></data>
@@ -135,6 +136,7 @@
   <data name="connection_rates" xml:space="preserve"><value>↓ {0}  ↑ {1} Mbps</value></data>
   <data name="connection_stats" xml:space="preserve"><value>{0} · ↓ {1} ↑ {2} Mbps</value></data>
   <data name="connection_unavailable" xml:space="preserve"><value>连接尚不可用</value></data>
+  <data name="contact_action" xml:space="preserve"><value>联系管理员</value></data>
   <data name="continue_action" xml:space="preserve"><value>下一步</value></data>
   <data name="copied" xml:space="preserve"><value>已复制</value></data>
   <data name="copy_action" xml:space="preserve"><value>复制</value></data>
@@ -590,7 +592,8 @@ macOS 同时会弹出一个提示框，点里面的「好」只是关掉它，�
   <data name="waiting_for_network" xml:space="preserve"><value>等待网络恢复…</value></data>
   <data name="waiting_title" xml:space="preserve"><value>等待网络</value></data>
   <data name="whats_new" xml:space="preserve"><value>本版更新</value></data>
-  <data name="whats_new_notes" xml:space="preserve"><value>切换智能分流和全局模式时，已连接的 VPN 会自动重连。未连接时只保存选择。</value></data>
+  <data name="whats_new_notes" xml:space="preserve"><value>需要找管理员时，可以直接点「联系管理员」：连接失败的提示里有，账号页里也有。
+Windows：账号还在等审核时，现在会直接说明，不再提示连不上服务。</value></data>
   <data name="whats_new_title" xml:space="preserve"><value>{0} 更新内容</value></data>
   <data name="where_would_you_like_to_connect" xml:space="preserve"><value>你想从哪里连接？</value></data>
   <data name="why_ai" xml:space="preserve"><value>AI 服务</value></data>

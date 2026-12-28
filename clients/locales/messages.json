@@ -214,6 +214,11 @@
     "en": "Authorized devices",
     "ru": "Авторизованные устройства"
   },
+  "administrator": {
+    "zh": "管理员",
+    "en": "Administrator",
+    "ru": "Администратор"
+  },
   "revoking_access_the_slot_is_usually_released_within_about": {
     "zh": "解除中，通常最多约 5 分钟后释放额度。",
     "en": "Revoking access. The slot is usually released within about 5 minutes.",
@@ -1988,6 +1993,11 @@
     "zh": "查看账号",
     "en": "Account",
     "ru": "Аккаунт"
+  },
+  "contact_action": {
+    "zh": "联系管理员",
+    "en": "Contact admin",
+    "ru": "Написать"
   },
   "error_update_title": {
     "zh": "需要更新",

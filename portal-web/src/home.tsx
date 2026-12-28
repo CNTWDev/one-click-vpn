@@ -7,6 +7,7 @@ import { useSite } from "../../shared/site";
 import { useActionDialog } from "./action-dialog";
 import { api, isUnauthorized } from "./api";
 import { Brand } from "./brand";
+import { ContactLink } from "./contact-link";
 import { formatBytes } from "./format";
 import { PortalLanguagePicker } from "./language";
 import { QuotaBlocks, UsageCard, type Usage } from "./usage-card";
@@ -105,9 +106,9 @@ export function Home({ user, onLogout, onManual }: { user: User; onLogout: () =>
   return <main className="dashboard home">
     {dialog}{toasts}
     <Topbar user={user} onLogout={onLogout} />
-    {paused && <p className="callout warning home-access-notice" role="status">{access.state === "exhausted" ? t("流量已用完，暂时无法连接。请联系管理员增加流量。") : access.state === "expired" ? t("账号已到期，暂时无法连接。请联系管理员续期。") : t("账号暂未开通使用权限，请联系管理员。")}</p>}
+    {paused && <p className="callout warning home-access-notice" role="status">{access.state === "exhausted" ? t("流量已用完，暂时无法连接。请联系管理员增加流量。") : access.state === "expired" ? t("账号已到期，暂时无法连接。请联系管理员续期。") : t("账号暂未开通使用权限，请联系管理员。")}<ContactLink /></p>}
     {!paused && tight ? <p className="callout warning home-access-notice" role="status">{runsOut !== null ? t("流量还剩 {0}%，按最近 7 天的用量大约 {1} 天后用完。", [share, runsOut]) : t("流量还剩 {0}%。", [share])}</p>
-      : !paused && ending && <p className="callout warning home-access-notice" role="status">{t("账号还剩 {0} 天到期，到期后无法连接。请联系管理员续期。", [left ?? 0])}</p>}
+      : !paused && ending && <p className="callout warning home-access-notice" role="status">{t("账号还剩 {0} 天到期，到期后无法连接。请联系管理员续期。", [left ?? 0])}<ContactLink /></p>}
     {over && <div className="callout warning account-alert" role="status">
       <span>{t("设备已超限（{0}/{1}），仅最早的 {1} 个可用。", [account.deviceCount, account.deviceLimit!])}</span>
       <button type="button" className="ghost small" onClick={() => document.getElementById("devices-title")?.focus()}>{t("管理设备与配置")}</button>

@@ -11,10 +11,20 @@ import { auditLayout, installWideFont } from "./fixtures/layout-audit.mjs";
 // VEILBIRD_TEST_PLAYWRIGHT=<playwright-core entry> [VEILBIRD_TEST_BROWSER=<chromium>] [VEILBIRD_LAYOUT_SHOTS=<dir>]
 const locales = ["zh-CN", "en-US", "ru-RU"];
 const widths = [1440, 1100, 820, 390, 320];
+const signIn = async (page) => {
+  await page.locator(".auth-panel input[type=email]").fill("aleksandra.konstantinopolskaya@very-long-company-domain.example");
+  await page.locator("#auth-password").fill("a-long-password");
+  await page.locator(".auth-panel .primary").click();
+  await page.locator(".status-card a").waitFor();
+};
 const views = [
   { name: "login", api: { signedIn: false }, ready: ".auth-panel" },
   { name: "register", api: { signedIn: false }, ready: ".auth-panel", open: (page) => page.locator(".auth-panel button.ghost.wide").click() },
   { name: "login-other-site", api: { signedIn: false, site: otherSite }, ready: ".auth-panel" },
+  // The site with a contact: next to every text that sends the user to the administrator there is a link to them.
+  { name: "forgot-contact", api: { signedIn: false, site: otherSite }, ready: ".auth-panel", open: async (page) => { await page.locator(".auth-panel .ghost.compact").click(); await page.locator(".auth-panel a.primary").waitFor(); } },
+  ...["pending", "rejected", "suspended"].map((refused) => ({ name: `${refused}-contact`, api: { signedIn: false, site: otherSite, refused }, ready: ".auth-panel", open: signIn })),
+  { name: "home-paused-contact", api: { empty: true, site: otherSite }, ready: ".home-access-notice a" },
   { name: "home", ready: ".home .import-app" },
   { name: "home-empty", api: { empty: true }, ready: ".home .home-empty" },
   // The visitor's own platform comes first in the app downloads; the import tiles are the same everywhere.

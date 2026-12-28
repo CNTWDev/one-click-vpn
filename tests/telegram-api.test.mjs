@@ -110,7 +110,7 @@ test("Telegram: connect a bot, add a chat found by /start, and approve a sign-up
     assert.equal((await pool.query("SELECT status FROM users WHERE id=$1", [userId])).rows[0].status, "active");
     const edited = telegram.calls.find((item) => item.method === "editMessageText" && item.body.text.includes(email));
     assert.ok(edited, "the message is rewritten with the outcome");
-    assert.match(edited.body.text, /已通过 · Tuan · \d\d:\d\d<\/b>$/);
+    assert.match(edited.body.text, /已通过.+ · Tuan · \d\d:\d\d<\/b>$/);
     assert.equal(edited.body.reply_markup, undefined, "buttons are gone");
 
     press({ id: 111, first_name: "Tuan", username: "tuan" }, reject.callback_data);

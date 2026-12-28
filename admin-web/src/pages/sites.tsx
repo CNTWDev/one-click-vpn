@@ -8,11 +8,11 @@ import { AgentDomainPanel } from "./agent-domain";
 import { BackupApiPanel } from "./api-origins";
 import { Empty, InlineNotice, Menu, type Notice, PageHeader, Pill, StateDot } from "./shared";
 
-type Site = { id: string; name: string; portalDomain: string; consoleDomain: string; apiDomain: string; logoSvg: string; mailFromName: string; isDefault: boolean };
+type Site = { id: string; name: string; portalDomain: string; consoleDomain: string; apiDomain: string; logoSvg: string; mailFromName: string; contact: string; isDefault: boolean };
 type Role = "portal" | "console" | "api";
 type DomainCheck = { role: Role; domain: string; status: "ok" | "other-site" | "unreachable"; detail: string };
 
-const empty = { name: "", portalDomain: "", apiDomain: "", consoleDomain: "", mailFromName: "", logoSvg: "" };
+const empty = { name: "", portalDomain: "", apiDomain: "", consoleDomain: "", mailFromName: "", contact: "", logoSvg: "" };
 const roles: Array<{ role: Role; key: "portalDomain" | "apiDomain" | "consoleDomain"; label: string; port: number }> = [
   { role: "portal", key: "portalDomain", label: "用户访问", port: 3100 },
   { role: "api", key: "apiDomain", label: "订阅 / API", port: 3000 },
@@ -38,7 +38,7 @@ export function SitesPage() {
 
   function edit(site: Site) {
     setEditing(site);
-    setForm({ name: site.name, portalDomain: site.portalDomain, apiDomain: site.apiDomain, consoleDomain: site.consoleDomain, mailFromName: site.mailFromName, logoSvg: site.logoSvg });
+    setForm({ name: site.name, portalDomain: site.portalDomain, apiDomain: site.apiDomain, consoleDomain: site.consoleDomain, mailFromName: site.mailFromName, contact: site.contact, logoSvg: site.logoSvg });
   }
   function clear() { setEditing(null); setForm(empty); }
 
@@ -127,6 +127,7 @@ export function SitesPage() {
           <label>{t("订阅 / API 域名")}<input required value={form.apiDomain} onChange={(event) => setForm({ ...form, apiDomain: event.target.value })} placeholder="api.example.com" /><small>{t("订阅链接使用这个域名。")}</small></label>
           <label>{t("管理后台域名")}<input value={form.consoleDomain} onChange={(event) => setForm({ ...form, consoleDomain: event.target.value })} placeholder="console.example.com" /></label>
           <label>{t("邮件发件人名称")}<input maxLength={80} value={form.mailFromName} onChange={(event) => setForm({ ...form, mailFromName: event.target.value })} placeholder={form.name || t("留空则用邮件设置里的名称")} /></label>
+          <label>{t("管理员联系方式")}<input maxLength={200} value={form.contact} onChange={(event) => setForm({ ...form, contact: event.target.value })} placeholder="admin@example.com" /><small>{t("邮箱、@Telegram 用户名或 https 链接，所有人可见。Telegram 在中国大陆不连 VPN 打不开，建议填邮箱。")}</small></label>
           <div className="site-logo-field"><span className="site-mark large"><BrandMark size={36} logoSvg={form.logoSvg} /></span><div className="grow"><b>{t("Logo")}</b><small>{form.logoSvg ? t("自定义 SVG") : t("默认图标")}</small></div>
             <div className="site-logo-actions"><label className="button ghost">{t("上传 SVG")}<input type="file" accept=".svg,image/svg+xml" hidden onChange={(event) => void chooseLogo(event)} /></label>
               {form.logoSvg && <button type="button" className="text-button" onClick={() => setForm({ ...form, logoSvg: "" })}>{t("移除")}</button>}</div>

@@ -1843,6 +1843,14 @@
     "{0} enabled.",
     "{0}: включено."
   ],
+  "正在发邮件通知对方。": [
+    "An email is on its way to them.",
+    "Письмо пользователю отправляется."
+  ],
+  "还没有设置邮件发送，请自己告诉对方。": [
+    "Email delivery isn't set up, so let them know yourself.",
+    "Отправка писем не настроена, сообщите пользователю сами."
+  ],
   "已拒绝 {0} 的申请。": [
     "Request from {0} declined.",
     "Заявка от {0} отклонена."
@@ -2886,6 +2894,14 @@
   "留空则用邮件设置里的名称": [
     "Empty uses the mail settings name",
     "Пусто — имя из настроек почты"
+  ],
+  "管理员联系方式": [
+    "Administrator contact",
+    "Контакт администратора"
+  ],
+  "邮箱、@Telegram 用户名或 https 链接，所有人可见。Telegram 在中国大陆不连 VPN 打不开，建议填邮箱。": [
+    "An email, a @Telegram name or an https link, visible to anyone. In mainland China Telegram needs a VPN, so an email is safer.",
+    "Почта, имя @Telegram или ссылка https, видны всем. В материковом Китае Telegram не открывается без VPN, поэтому лучше указать почту."
   ],
   "Logo": [
     "Logo",
@@ -4362,5 +4378,9 @@
   "进度更新失败，正在重试。": [
     "Could not refresh progress. Retrying…",
     "Не удалось обновить ход выполнения. Повторяем…"
+  ],
+  "联系方式要填邮箱、带 @ 的 Telegram 用户名或 https 链接。": [
+    "Enter an email, a Telegram name with its @, or an https link.",
+    "Укажите почту, имя Telegram с @ или ссылку https."
   ]
 }

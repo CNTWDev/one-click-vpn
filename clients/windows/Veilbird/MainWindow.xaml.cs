@@ -107,6 +107,7 @@ public partial class MainWindow : Window {
         refresh.Tick+=(_,_)=>{SampleRates();if(Seen) UpdateLive();RefreshActivity();HiddenTime.Tick(TrayConnected);};refresh.Start();
         toastTimer.Tick+=(_,_)=>{toastTimer.Stop();Toast.Visibility=Visibility.Collapsed;};
         Toast.MouseLeftButtonUp+=(_,_)=>{toastTimer.Stop();Toast.Visibility=Visibility.Collapsed;};
+        ToastContact.Click+=(_,_)=>ContactAdministrator();
         SourceInitialized+=(_,_)=>DarkFrame();
         IsVisibleChanged+=(_,_)=>OnScreenChanged();StateChanged+=(_,_)=>OnScreenChanged();
         trimTimer.Tick+=(_,_)=>{trimTimer.Stop();if(!Seen) Trim();};
@@ -564,15 +565,26 @@ public partial class MainWindow : Window {
             case "automatic":Select("","",showConnect:false);Toggle();break;
             case "update":ShowFromTray();CheckForUpdate(true);break;
             case "send":_=SendCheck();break;
+            case "contact":ContactAdministrator();break;
             case "wifi":try {System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:network") {UseShellExecute=true});} catch {/* no Settings app */}break;
             case "signin":connection.ClearError();Work(async()=>{await api.Logout();accountData=null;page="connect";Render();});break;
             default:Toggle();break;
         }
     }
+    /// The administrator's contact (Console → Sites), kept for when the server is out of reach; "" without one.
+    private static string Contact=>Settings.Get("contact");
+    /// The contact as people read it: the address, or the link without https://.
+    private static string ContactText=>Contact.Replace("mailto:","").Replace("https://","");
+    /// Writes to the administrator: opens the mail app or the link. On a PC without an app for it the address is copied.
+    private void ContactAdministrator() {
+        try {Process.Start(new ProcessStartInfo(Contact) {UseShellExecute=true});}
+        catch {try {Clipboard.SetText(ContactText);Notify(L10n.Text("copied")+": "+ContactText);} catch {Notify(ContactText);/* clipboard busy */}}
+    }
     private void CheckForUpdate(bool announce)=>_=CheckForUpdateAsync(announce);
     private async Task CheckForUpdateAsync(bool announce) {
         try {
             if(await api.LatestRelease() is not { } found) {if(announce) Notify(L10n.Text("unable_to_reach_the_service_check_your_network_and"));return;}
+            if(found.Contact!=Contact) Settings.Set("contact",found.Contact);
             if(found.Update?.Build!=update?.Build||found.Announcement!=announcement) {
                 if(downloading&&found.Update?.Build!=update?.Build) await Task.Run(core.CancelDownload);
                 update=found.Update;announcement=found.Announcement;downloadError="";if(!busy) Render();
@@ -702,13 +714,16 @@ public partial class MainWindow : Window {
         catch(Exception error) {
             if(error is AccessFailure {Code:"AUTH_REQUIRED"}) {await api.Logout().ContinueWith(_=>{});Render();}
             if(error is AccessFailure {Code:"CLIENT_UPDATE_REQUIRED"}) CheckForUpdate(false);
-            Notify(error is AccessFailure?error.Message:L10n.Text("unable_to_reach_the_service_check_your_network_and"));
+            Notify(error is AccessFailure?error.Message:L10n.Text("unable_to_reach_the_service_check_your_network_and"),error is AccessFailure {ForAdministrator:true});
         }
         finally {busy=false;NavigationPanel.IsEnabled=true;if(!measuring) BusyBar.Visibility=Visibility.Hidden;UpdateLive();}
     }
-    /// A short note at the bottom of the window that goes away by itself.
-    private void Notify(string message) {
-        ToastText.Text=message;Toast.Visibility=Visibility.Visible;toastTimer.Stop();toastTimer.Start();
+    /// A short note at the bottom of the window that goes away by itself. [contact]: it also offers to write to the
+    /// administrator, and stays long enough to reach the button.
+    private void Notify(string message,bool contact=false) {
+        contact&=Contact.Length>0;
+        ToastContact.Content=contact?Single(L10n.Text("contact_action"),13,Look.Accent,strong:true):null;ToastContact.Visibility=contact?Visibility.Visible:Visibility.Collapsed;
+        ToastText.Text=message;Toast.Visibility=Visibility.Visible;toastTimer.Stop();toastTimer.Interval=TimeSpan.FromSeconds(contact?12:5);toastTimer.Start();
         if(!IsVisible) tray.ShowBalloonTip(3000,"TrackNothing",message,Forms.ToolTipIcon.None);
     }
     /// Called with each newer location list loaded in the background, and as measurements arrive (false) and finish
@@ -1407,7 +1422,7 @@ public partial class MainWindow : Window {
     private Trouble? CurrentTrouble() {
         if(connection.Active||connection.ErrorCode is not { Length: >0 } code) return null;
         var node=connection.NodeName.Length>0?connection.NodeName:nodeName.Length>0?nodeName:L10n.Text("location");
-        return Guidance.For(code,node,nodeId.Length==0,new AccessFailure(code).Message,connection.NetworkState);
+        return Guidance.For(code,node,nodeId.Length==0,new AccessFailure(code).Message,connection.NetworkState,Contact.Length>0);
     }
     private string StatusTitle(LinkState state)=>state switch {
         LinkState.Connected=>L10n.Text("sealed_status"),
@@ -1811,6 +1826,7 @@ public partial class MainWindow : Window {
         if(showMeText.Children[1] is TextBlock showMeDetail) {showMeDetail.TextWrapping=TextWrapping.Wrap;showMeDetail.TextTrimming=TextTrimming.None;}
         var showMeRow=new Border {MinHeight=56,Padding=new Thickness(14,8,14,8),Child=Columns(new FrameworkElement(),showMeText,showMe)};
         var rows=new List<FrameworkElement>{devices,password,language,startupRow,guardRow,apps,showMeRow,SettingRow(L10n.Text("rules_title"),RulesValue(),_=>{page="rules";Render();})};
+        if(Contact.Length>0) rows.Add(SettingRow(L10n.Text("administrator"),ContactText,_=>ContactAdministrator()));
         rows.Add(updates);rows.Add(whatsNew);
         Add(Card(rows,14));
 
@@ -1830,7 +1846,7 @@ public partial class MainWindow : Window {
     }
     private Button SettingRow(string title,string value,Action<FrameworkElement> onClick) {
         var right=new StackPanel {Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};
-        right.Children.Add(Single(value,13,Look.Secondary));
+        var text=Single(value,13,Look.Secondary);text.MaxWidth=190;right.Children.Add(text);
         var chevron=Look.Icon("",10,Look.Faint);chevron.Margin=new Thickness(8,0,0,0);right.Children.Add(chevron);
         var row=new Button {Height=44,Content=Columns(new FrameworkElement(),Single(title,14),right)};
         AutomationProperties.SetName(row,value.Length==0?title:title+": "+value);

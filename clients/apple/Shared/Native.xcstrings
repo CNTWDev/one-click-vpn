@@ -944,6 +944,29 @@
         }
       }
     },
+    "administrator": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrator"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理员"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Администратор"
+          }
+        }
+      }
+    },
     "advanced": {
       "extractionState": "manual",
       "localizations": {
@@ -3033,6 +3056,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Подключение недоступно"
+          }
+        }
+      }
+    },
+    "contact_action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact admin"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "联系管理员"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Написать"
           }
         }
       }
@@ -13393,19 +13439,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Switching between Smart and Global now reconnects an active VPN automatically. If disconnected, the app saves your choice for next time."
+            "value": "When only your administrator can help, one tap now opens their contact, from the failure message or the account page.\nWindows: an account that is still waiting for approval now says so instead of \"unable to reach the service\"."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "切换智能分流和全局模式时，已连接的 VPN 会自动重连。未连接时只保存选择。"
+            "value": "需要找管理员时，可以直接点「联系管理员」：连接失败的提示里有，账号页里也有。\nWindows：账号还在等审核时，现在会直接说明，不再提示连不上服务。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "При переключении между умным и глобальным режимами активное VPN-соединение автоматически перезапускается. Если VPN отключён, выбор сохраняется до следующего подключения."
+            "value": "Когда помочь может только администратор, ему можно написать одним нажатием: из сообщения об ошибке или со страницы аккаунта.\nWindows: если аккаунт ещё не одобрен, приложение теперь так и пишет, а не сообщает о недоступности сервиса."
           }
         }
       }

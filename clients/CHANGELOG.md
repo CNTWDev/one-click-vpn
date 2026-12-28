@@ -4,6 +4,20 @@
 发布时（CI 或 `npm run release:client`）这一节自动成为「更新说明」；客户端按自己的语言显示，更新横幅显示第一条，点开看全部。
 格式固定：`## 版本号`，下面 `### zh` / `### en` / `### ru`，每条以 `- ` 开头。
 
+## 1.0.60
+
+### zh
+- 需要找管理员时，可以直接点「联系管理员」：连接失败的提示里有，账号页里也有。
+- Windows：账号还在等审核时，现在会直接说明，不再提示连不上服务。
+
+### en
+- When only your administrator can help, one tap now opens their contact, from the failure message or the account page.
+- Windows: an account that is still waiting for approval now says so instead of "unable to reach the service".
+
+### ru
+- Когда помочь может только администратор, ему можно написать одним нажатием: из сообщения об ошибке или со страницы аккаунта.
+- Windows: если аккаунт ещё не одобрен, приложение теперь так и пишет, а не сообщает о недоступности сервиса.
+
 ## 1.0.58
 
 ### zh

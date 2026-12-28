@@ -44,6 +44,7 @@
   <data name="activity_title" xml:space="preserve"><value>Активность</value></data>
   <data name="activity_traffic" xml:space="preserve"><value>Трафик</value></data>
   <data name="add_program" xml:space="preserve"><value>Добавить программу…</value></data>
+  <data name="administrator" xml:space="preserve"><value>Администратор</value></data>
   <data name="advanced" xml:space="preserve"><value>Расширенные функции</value></data>
   <data name="advanced_detail" xml:space="preserve"><value>Выбор протокола для локации и названия протоколов при проверке связи</value></data>
   <data name="all_locations" xml:space="preserve"><value>Все локации</value></data>
@@ -135,6 +136,7 @@
   <data name="connection_rates" xml:space="preserve"><value>↓ {0}  ↑ {1} Мбит/с</value></data>
   <data name="connection_stats" xml:space="preserve"><value>{0}  ·  ↓ {1}  ↑ {2} Мбит/с</value></data>
   <data name="connection_unavailable" xml:space="preserve"><value>Подключение недоступно</value></data>
+  <data name="contact_action" xml:space="preserve"><value>Написать</value></data>
   <data name="continue_action" xml:space="preserve"><value>Далее</value></data>
   <data name="copied" xml:space="preserve"><value>Скопировано</value></data>
   <data name="copy_action" xml:space="preserve"><value>Копировать</value></data>
@@ -590,7 +592,8 @@ macOS также покажет окно; кнопка OK в нём только
   <data name="waiting_for_network" xml:space="preserve"><value>Ожидание сети…</value></data>
   <data name="waiting_title" xml:space="preserve"><value>Нет сети</value></data>
   <data name="whats_new" xml:space="preserve"><value>Что нового</value></data>
-  <data name="whats_new_notes" xml:space="preserve"><value>При переключении между умным и глобальным режимами активное VPN-соединение автоматически перезапускается. Если VPN отключён, выбор сохраняется до следующего подключения.</value></data>
+  <data name="whats_new_notes" xml:space="preserve"><value>Когда помочь может только администратор, ему можно написать одним нажатием: из сообщения об ошибке или со страницы аккаунта.
+Windows: если аккаунт ещё не одобрен, приложение теперь так и пишет, а не сообщает о недоступности сервиса.</value></data>
   <data name="whats_new_title" xml:space="preserve"><value>Что нового в {0}</value></data>
   <data name="where_would_you_like_to_connect" xml:space="preserve"><value>Откуда вы хотите подключиться?</value></data>
   <data name="why_ai" xml:space="preserve"><value>AI-сервис</value></data>

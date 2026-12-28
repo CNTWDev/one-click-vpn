@@ -21,10 +21,11 @@ public static class Guidance {
     public static int Countdown(Connection c)=>c.RetryAt is { } at?Math.Max(0,(int)Math.Ceiling((at-DateTime.UtcNow).TotalSeconds)):0;
     public static string Phase(Connection c)=>L10n.Text(c.Phase switch {0=>"phase_route",1=>"phase_tunnel",_=>"phase_confirm"});
 
-    /// The cause of the last failure. [automatic]: the location is left to the app; [fallback]: the error's own text.
-    /// Actions: retry, devices, automatic, nodes, signin, account, update.
-    public static Trouble For(string code,string node,bool automatic,string fallback,string network="ok") {
-        var retry=L10n.Text("retry_action");var send=L10n.Text("send_check_action");
+    /// The cause of the last failure. [automatic]: the location is left to the app; [fallback]: the error's own text;
+    /// [contact]: the site has a contact for its administrator.
+    /// Actions: retry, devices, automatic, nodes, signin, account, update, contact.
+    public static Trouble For(string code,string node,bool automatic,string fallback,string network="ok",bool contact=false) {
+        var retry=L10n.Text("retry_action");var send=L10n.Text("send_check_action");var ask=contact?L10n.Text("contact_action"):null;
         // The network explains a network failure first: no network at all outside the VPN.
         if(OfNetwork.Contains(code)&&network=="offline") return new(L10n.Text("error_no_internet_title"),L10n.Text("error_no_internet_detail"),L10n.Text("open_network_settings"),"wifi",retry,"retry");
         return code switch {
@@ -36,15 +37,15 @@ public static class Guidance {
             "NODE_UNAVAILABLE" or "NODE_FULL"=>automatic
                 ?new(L10n.Text("error_node_title",node),L10n.Text("error_node_auto_detail"),retry,"retry",L10n.Text("change_location_action"),"nodes")
                 :new(L10n.Text("error_node_title",node),L10n.Text("error_node_detail"),L10n.Text("use_automatic_action"),"automatic",L10n.Text("change_location_action"),"nodes"),
-            "MEMBERSHIP_EXPIRED"=>new(L10n.Text("error_expired_title"),L10n.Text("error_expired_detail"),retry,"retry"),
-            "QUOTA_EXHAUSTED"=>new(L10n.Text("error_quota_title"),L10n.Text("error_quota_detail"),retry,"retry"),
+            "MEMBERSHIP_EXPIRED"=>new(L10n.Text("error_expired_title"),L10n.Text("error_expired_detail"),retry,"retry",ask,"contact"),
+            "QUOTA_EXHAUSTED"=>new(L10n.Text("error_quota_title"),L10n.Text("error_quota_detail"),retry,"retry",ask,"contact"),
             "AUTH_REQUIRED"=>new(L10n.Text("error_session_title"),L10n.Text("error_session_detail"),L10n.Text("sign_in_again_action"),"signin"),
-            "DEVICE_REVOKED"=>new(L10n.Text("error_revoked_title"),L10n.Text("error_revoked_detail"),L10n.Text("view_account_action"),"account"),
+            "DEVICE_REVOKED"=>new(L10n.Text("error_revoked_title"),L10n.Text("error_revoked_detail"),L10n.Text("view_account_action"),"account",ask,"contact"),
             "CLIENT_UPDATE_REQUIRED"=>new(L10n.Text("error_update_title"),L10n.Text("error_update_detail"),L10n.Text("update_now"),"update"),
             "ACCESS_EXPIRED" or "LEASE_RENEWAL_FAILED"=>new(L10n.Text("error_lease_title"),L10n.Text("error_lease_detail"),L10n.Text("connect_again_action"),"retry"),
-            "ACCOUNT_UNAVAILABLE" or "MANAGED_ACCESS_REQUIRED" or "CLIENT_ACCESS_NOT_ENABLED"=>new(L10n.Text("error_account_title"),fallback,retry,"retry"),
+            "ACCOUNT_UNAVAILABLE" or "MANAGED_ACCESS_REQUIRED" or "CLIENT_ACCESS_NOT_ENABLED"=>new(L10n.Text("error_account_title"),fallback,retry,"retry",ask,"contact"),
             "CONNECT_FAILED" or "TUNNEL_ERROR"=>new(L10n.Text("connect_failed_title"),fallback,retry,"retry",send,"send"),
-            _=>new(L10n.Text("error_service_title"),L10n.Text("error_service_detail_desktop"),retry,"retry")
+            _=>new(L10n.Text("error_service_title"),L10n.Text("error_service_detail_desktop"),retry,"retry",ask,"contact")
         };
     }
     /// Failures the network itself can cause (no network then explains them better).

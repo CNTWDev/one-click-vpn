@@ -266,7 +266,7 @@ class MainActivity : Activity() {
     private fun chevron() = icon(R.drawable.ic_chevron_right, Palette.secondary, 16)
     private fun settingRow(title: String, value: String, onClick: () -> Unit) = row().apply {
         addView(text(title, 15f).apply { maxLines = 1 }, LinearLayout.LayoutParams(0, -2, 1f))
-        addView(text(value, 14f, Palette.secondary).apply { maxLines = 1 }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = 8.dp })
+        addView(text(value, 14f, Palette.secondary).apply { maxLines = 1; maxWidth = 160.dp; ellipsize = TextUtils.TruncateAt.END }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = 8.dp })
         addView(chevron()); contentDescription = if (value.isEmpty()) title else "$title: $value"
         setOnClickListener { if (!busy) onClick() }
     }
@@ -1078,7 +1078,7 @@ class MainActivity : Activity() {
         val connected = state == LinkState.CONNECTED
         // Up but not plainly carrying traffic (switching lines, reconnecting, offline): the quieter "on" look still.
         val on = active && state != LinkState.CONNECTING
-        val trouble = if (state == LinkState.FAILED) Guidance.trouble(selectedId.isEmpty()) else null
+        val trouble = if (state == LinkState.FAILED) Guidance.trouble(selectedId.isEmpty(), updater.contact.isNotEmpty()) else null
         space.lit = !active
         if (state != shownState || trouble != shownTrouble) {
             action?.apply {
@@ -1221,6 +1221,15 @@ class MainActivity : Activity() {
         Thread { api.attempt = request.ifEmpty { null }; api.report("CONNECT_CHECK", node, summary) }.start()
         Toast.makeText(this, L10n.text(R.string.check_sent, request.take(6).uppercase().ifEmpty { "—" }), Toast.LENGTH_LONG).show()
     }
+    /** Writes to the administrator: opens the mail app or the link. On a phone without an app for it the address is copied. */
+    private fun contactAdministrator() {
+        val link = updater.contact
+        try { startActivity(Intent(if (link.startsWith("mailto:")) Intent.ACTION_SENDTO else Intent.ACTION_VIEW, android.net.Uri.parse(link))) }
+        catch (_: Exception) {
+            getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("TrackNothing", updater.contactText))
+            Toast.makeText(this, L10n.text(R.string.copied) + ": " + updater.contactText, Toast.LENGTH_LONG).show()
+        }
+    }
     /** What a failure's button does: try again, or go where the cause is fixed. */
     private fun trouble(what: String?) {
         when (what) {
@@ -1233,6 +1242,7 @@ class MainActivity : Activity() {
             "settings" -> try { startActivity(Intent(android.provider.Settings.ACTION_VPN_SETTINGS)) } catch (_: Exception) { }
             "wifi" -> try { startActivity(Intent(android.provider.Settings.ACTION_WIFI_SETTINGS)) } catch (_: Exception) { }
             "send" -> sendCheck()
+            "contact" -> contactAdministrator()
             "update" -> update?.let { installUpdate(it) } ?: checkForUpdate(announce = true)
             "signin" -> {
                 // The chosen location stays; only the session goes.
@@ -1789,7 +1799,8 @@ class MainActivity : Activity() {
                 },
                 settingRow(L10n.text(R.string.per_app_routing), appsValue()) { page = "apps"; render() },
                 settingRow(L10n.text(R.string.rules_title), rulesValue()) { page = "rules"; render() },
-            ) + listOf(
+            ) + listOfNotNull(
+                if (updater.contact.isEmpty()) null else settingRow(L10n.text(R.string.administrator), updater.contactText) { contactAdministrator() },
                 settingRow(L10n.text(R.string.check_for_updates), "") { update?.let { if (!downloading) startDownload(it) } ?: checkForUpdate(announce = true) }
                     .also { updateRowValue = it.getChildAt(1) as TextView },
                 // This build's improvements, from clients/CHANGELOG.md (generated into the string resources).
@@ -2346,7 +2357,7 @@ class MainActivity : Activity() {
         progress?.visibility = View.VISIBLE
         executor.execute {
             try { val result = task(); runOnUiThread { busy = false; if (!measuring) progress?.visibility = View.INVISIBLE; if (!isDestroyed) success(result) } }
-            catch (e: Exception) { runOnUiThread { busy = false; if (!measuring) progress?.visibility = View.INVISIBLE; if (!isDestroyed) { if ((e as? ApiFailure)?.code == "AUTH_REQUIRED") { api.saveSecret("token", null); render() }; if ((e as? ApiFailure)?.code == "CLIENT_UPDATE_REQUIRED") checkForUpdate(); alert(friendly(e)) } } }
+            catch (e: Exception) { runOnUiThread { busy = false; if (!measuring) progress?.visibility = View.INVISIBLE; if (!isDestroyed) { if ((e as? ApiFailure)?.code == "AUTH_REQUIRED") { api.saveSecret("token", null); render() }; if ((e as? ApiFailure)?.code == "CLIENT_UPDATE_REQUIRED") checkForUpdate(); alert(e) } } }
         }
     }
     /** Background check; failures are silent (the next launch checks again) unless someone asked from the account page. */
@@ -2493,7 +2504,11 @@ class MainActivity : Activity() {
         // A package for another app is deleted by install(); the banner then offers the download again.
         work({ updater.install(available, reconnect = ConnectionStateStore.active) }) {}
     }
-    private fun alert(message: String) { AlertDialog.Builder(this).setTitle("TrackNothing").setMessage(message).setPositiveButton(L10n.text(R.string.got_it), null).show() }
+    private fun alert(message: String, contact: Boolean = false) {
+        AlertDialog.Builder(this).setTitle("TrackNothing").setMessage(message).setPositiveButton(L10n.text(R.string.got_it), null)
+            .apply { if (contact && updater.contact.isNotEmpty()) setNegativeButton(L10n.text(R.string.contact_action)) { _, _ -> contactAdministrator() } }.show()
+    }
+    private fun alert(error: Exception) = alert(friendly(error), administratorOnly(error))
     private fun startConnection() { startForegroundService(Intent(this, ConnectionService::class.java).putExtra("nodeId", selectedId)) }
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent); intent.data?.let { qrFromLink(it) }
@@ -2522,7 +2537,7 @@ class MainActivity : Activity() {
         when ((e as? ApiFailure)?.code) {
             "QR_EXPIRED" -> alert(L10n.text(R.string.qr_expired))
             "QR_INVALID" -> alert(L10n.text(R.string.qr_invalid))
-            else -> alert(friendly(e))
+            else -> alert(e)
         }
     }
     private fun confirmComputer(code: String, info: JSONObject) {

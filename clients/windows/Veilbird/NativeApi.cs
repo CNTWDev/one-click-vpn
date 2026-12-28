@@ -6,6 +6,8 @@ using System.Text.Json.Nodes;
 namespace Veilbird;
 public sealed class AccessFailure(string code) : Exception(code) {
     public string Code {get;}=code;
+    /// Only the administrator can end it: the app then also offers to write to them.
+    public bool ForAdministrator=>Code is "DEVICE_REVOKED" or "MEMBERSHIP_EXPIRED" or "QUOTA_EXHAUSTED" or "ACCOUNT_UNAVAILABLE" or "MANAGED_ACCESS_REQUIRED" or "CLIENT_ACCESS_NOT_ENABLED" or "PASSWORD_RESET_UNAVAILABLE";
     public override string Message => Code switch {
         "DEVICE_LIMIT_REACHED" => L10n.Text("device_limit_reached_revoke_an_old_device_and_try"),
         "DEVICE_REVOKED" => L10n.Text("access_for_this_device_has_been_revoked_contact_your"),
@@ -13,6 +15,7 @@ public sealed class AccessFailure(string code) : Exception(code) {
         "INVALID_CREDENTIALS" => L10n.Text("incorrect_email_or_password"),
         "CLIENT_ACCESS_NOT_ENABLED" => L10n.Text("client_access_is_not_enabled_on_the_server"),
         "MANAGED_ACCESS_REQUIRED" => L10n.Text("ask_your_administrator_to_enable_veilbird_client_access"),
+        "ACCOUNT_UNAVAILABLE" => L10n.Text("your_account_is_not_active"),
         "CLIENT_UPDATE_REQUIRED" => L10n.Text("client_update_required"),
         "NODE_UNAVAILABLE" => L10n.Text("this_location_is_unavailable_try_another"),
         "MEMBERSHIP_EXPIRED" => L10n.Text("membership_expired_hint"),
@@ -110,8 +113,9 @@ public sealed class NativeApi : IDisposable {
         if(json?["place"] is JsonObject place&&place["lat"] is JsonValue&&place["lon"] is JsonValue) Settings.Set("visitorPlace",place.ToJsonString());
         return json?["ip"]?.GetValue<string>() ?? "—";
     }
-    /// Public release catalog: the operator's announcement, and a newer build for this install if one is published.
-    public async Task<(string Announcement,ReleaseUpdate? Update)?> LatestRelease() {
+    /// Public release catalog: the operator's announcement and contact (a mailto: or https: link, or ""), and a newer
+    /// build for this install if one is published.
+    public async Task<(string Announcement,string Contact,ReleaseUpdate? Update)?> LatestRelease() {
         if(!ValidOrigin(Entered+"/")) return null;
         var origin=new Uri(Entered+"/");
         var installation=Read("installation") is { } saved?Encoding.UTF8.GetString(saved):Guid.NewGuid().ToString();Save("installation",Encoding.UTF8.GetBytes(installation));
@@ -121,13 +125,14 @@ public sealed class NativeApi : IDisposable {
         var json=JsonNode.Parse(body) as JsonObject;
         if(json is null) return null;
         var announcement=json["announcement"]?.GetValue<string>() is { } text?text[..Math.Min(text.Length,500)]:"";
-        if(json["updateAvailable"]?.GetValue<bool>()!=true||json["latest"] is not JsonObject latest||latest["version"]?.GetValue<string>() is not { } version) return (announcement,null);
+        var contact=json["contactUrl"]?.GetValue<string>() is { } link&&(link.StartsWith("mailto:",StringComparison.Ordinal)||link.StartsWith("https://",StringComparison.Ordinal))?link:"";
+        if(json["updateAvailable"]?.GetValue<bool>()!=true||json["latest"] is not JsonObject latest||latest["version"]?.GetValue<string>() is not { } version) return (announcement,contact,null);
         // The permanent link always resolves to the current stable installer (the browser fallback).
         var page=new Uri(origin,json["downloadPath"]?.GetValue<string>()??"/download/windows");
         var downloads=json["downloads"] as JsonObject;
         string[] urls=downloads?["urls"] is JsonArray list?list.Select(u=>u?.GetValue<string>()??"").Where(u=>u.StartsWith("https://",StringComparison.Ordinal)).ToArray()
             :latest["url"]?.GetValue<string>() is { } url?[url]:[];
-        return (announcement,new ReleaseUpdate(version,latest["build"]?.GetValue<int>()??0,json["mandatory"]?.GetValue<bool>()==true,page,
+        return (announcement,contact,new ReleaseUpdate(version,latest["build"]?.GetValue<int>()??0,json["mandatory"]?.GetValue<bool>()==true,page,
             latest["distribution"]?.GetValue<string>()=="direct"?latest["sha256"]?.GetValue<string>()??"":"",latest["sizeBytes"]?.GetValue<long>()??0,
             latest["notes"]?.GetValue<string>() is { } notes?notes[..Math.Min(notes.Length,400)]:"",urls,downloads?["path"]?.GetValue<string>()??""));
     }

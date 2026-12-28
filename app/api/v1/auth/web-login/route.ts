@@ -3,6 +3,7 @@ import { addAudit, findUserByEmail } from "../../../../../server/db";
 import { createLoginSession, portalSessionCookie } from "../../../../../server/auth";
 import { publicUser } from "../../../../../server/device-auth";
 import { verifyPassword } from "../../../../../server/password";
+import { mailConfigured } from "../../../../../server/mail";
 import { cleanText, jsonError, readJson } from "../../../../../server/http";
 import { allowLoginAttempt, recordAuthFailure } from "../../../../../server/rate-limit";
 
@@ -20,7 +21,7 @@ export async function POST(request: Request) {
       await addAudit({ action: "portal.auth.login.failed", metadata: { email } });
       return jsonError("Invalid email or password", 401);
     }
-    if (user.status !== "active") return NextResponse.json({ user: publicUser(user), error: `Account is ${user.status}`, code: `USER_${user.status.toUpperCase()}` }, { status: 403 });
+    if (user.status !== "active") return NextResponse.json({ user: publicUser(user), mail: await mailConfigured(), error: `Account is ${user.status}`, code: `USER_${user.status.toUpperCase()}` }, { status: 403 });
     const session = await createLoginSession(user.id, "portal");
     await addAudit({ actorUserId: user.id, action: "portal.auth.login.succeeded" });
     const response = NextResponse.json({ user: publicUser(user) });

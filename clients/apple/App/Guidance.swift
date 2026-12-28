@@ -23,9 +23,11 @@ struct Check:Equatable,Hashable {
 
 enum Guidance {
     /// [code]: why the last connection ended (an API code, HANDSHAKE_TIMEOUT, VPN_CONFIGURATION, SYSTEM_EXTENSION…).
-    /// Actions: retry, devices, automatic, nodes, signin, settings, account, update.
-    static func trouble(_ code:String,node:String,automatic:Bool,fallback:String,network:String="ok")->Trouble {
+    /// [contact]: the site has a contact for its administrator.
+    /// Actions: retry, devices, automatic, nodes, signin, settings, account, update, contact.
+    static func trouble(_ code:String,node:String,automatic:Bool,fallback:String,network:String="ok",contact:Bool=false)->Trouble {
         let retry=L10n.text("retry_action")
+        let ask=contact ? L10n.text("contact_action"):nil
         // The network explains a network failure first: no network at all outside the VPN.
         if failuresOfNetwork.contains(code) && network == "offline" {
             return Trouble(title:L10n.text("error_no_internet_title"),detail:L10n.text("error_no_internet_detail"),primary:L10n.text("open_network_settings"),primaryDo:"wifi",secondary:retry,secondaryDo:"retry")
@@ -45,9 +47,9 @@ enum Guidance {
                 ? Trouble(title:title,detail:L10n.text("error_node_auto_detail"),primary:retry,primaryDo:"retry",secondary:L10n.text("change_location_action"),secondaryDo:"nodes")
                 : Trouble(title:title,detail:L10n.text("error_node_detail"),primary:L10n.text("use_automatic_action"),primaryDo:"automatic",secondary:L10n.text("change_location_action"),secondaryDo:"nodes")
         case "MEMBERSHIP_EXPIRED":
-            return Trouble(title:L10n.text("error_expired_title"),detail:L10n.text("error_expired_detail"),primary:retry,primaryDo:"retry")
+            return Trouble(title:L10n.text("error_expired_title"),detail:L10n.text("error_expired_detail"),primary:retry,primaryDo:"retry",secondary:ask,secondaryDo:"contact")
         case "QUOTA_EXHAUSTED":
-            return Trouble(title:L10n.text("error_quota_title"),detail:L10n.text("error_quota_detail"),primary:retry,primaryDo:"retry")
+            return Trouble(title:L10n.text("error_quota_title"),detail:L10n.text("error_quota_detail"),primary:retry,primaryDo:"retry",secondary:ask,secondaryDo:"contact")
         case "AUTH_REQUIRED":
             return Trouble(title:L10n.text("error_session_title"),detail:L10n.text("error_session_detail"),primary:L10n.text("sign_in_again_action"),primaryDo:"signin")
         case "VPN_CONFIGURATION":
@@ -55,13 +57,13 @@ enum Guidance {
         case "SYSTEM_EXTENSION":
             return Trouble(title:L10n.text("error_extension_title"),detail:L10n.text("error_extension_detail"),primary:L10n.text("open_system_settings"),primaryDo:"settings")
         case "DEVICE_REVOKED":
-            return Trouble(title:L10n.text("error_revoked_title"),detail:L10n.text("error_revoked_detail"),primary:L10n.text("view_account_action"),primaryDo:"account")
+            return Trouble(title:L10n.text("error_revoked_title"),detail:L10n.text("error_revoked_detail"),primary:L10n.text("view_account_action"),primaryDo:"account",secondary:ask,secondaryDo:"contact")
         case "CLIENT_UPDATE_REQUIRED":
             return Trouble(title:L10n.text("error_update_title"),detail:L10n.text("error_update_detail"),primary:L10n.text("update_now"),primaryDo:"update")
         case "ACCESS_EXPIRED","LEASE_RENEWAL_FAILED":
             return Trouble(title:L10n.text("error_lease_title"),detail:L10n.text("error_lease_detail"),primary:L10n.text("connect_again_action"),primaryDo:"retry")
         case "ACCOUNT_UNAVAILABLE","MANAGED_ACCESS_REQUIRED","CLIENT_ACCESS_NOT_ENABLED":
-            return Trouble(title:L10n.text("error_account_title"),detail:fallback,primary:retry,primaryDo:"retry")
+            return Trouble(title:L10n.text("error_account_title"),detail:fallback,primary:retry,primaryDo:"retry",secondary:ask,secondaryDo:"contact")
         case "","CONNECT_FAILED":
             return Trouble(title:L10n.text("connect_failed_title"),detail:fallback,primary:retry,primaryDo:"retry",secondary:send,secondaryDo:"send")
         default:
@@ -70,7 +72,7 @@ enum Guidance {
             #else
             let detail=L10n.text("error_service_detail")
             #endif
-            return Trouble(title:L10n.text("error_service_title"),detail:detail,primary:retry,primaryDo:"retry")
+            return Trouble(title:L10n.text("error_service_title"),detail:detail,primary:retry,primaryDo:"retry",secondary:ask,secondaryDo:"contact")
         }
     }
     /// Failures the network itself can cause (no network then explains them better).

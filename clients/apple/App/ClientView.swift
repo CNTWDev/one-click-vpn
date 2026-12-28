@@ -207,7 +207,7 @@ struct ClientView:View {
     private func settingRow(_ title:String,_ value:String,action:@escaping ()->Void)->some View {
         Button(action:action) {
             HStack(spacing:8) {
-                Text(title).font(.system(size:VeilbirdStyle.body)).lineLimit(1)
+                Text(title).font(.system(size:VeilbirdStyle.body)).lineLimit(1).layoutPriority(1)
                 Spacer(minLength:8)
                 Text(value).font(.system(size:VeilbirdStyle.body)).foregroundStyle(VeilbirdStyle.secondary).lineLimit(1)
                 Image(systemName:"chevron.right").font(.system(size:mac ? 10:13,weight:.semibold)).foregroundStyle(VeilbirdStyle.faint)
@@ -216,12 +216,23 @@ struct ClientView:View {
     }
     @ViewBuilder private var messageBanner:some View {
         if !model.message.isEmpty {
-            Text(model.message).font(.system(size:VeilbirdStyle.detail)).foregroundStyle(VeilbirdStyle.text).textSelection(.enabled)
+            HStack(spacing:14) {
+                Text(model.message).font(.system(size:VeilbirdStyle.detail)).foregroundStyle(VeilbirdStyle.text).textSelection(.enabled)
+                if model.messageContact,let contact=model.contact {
+                    Spacer(minLength:0)
+                    Button {openURL(contact)} label:{Text(L10n.text("contact_action")).font(.system(size:VeilbirdStyle.detail,weight:.semibold)).foregroundStyle(VeilbirdStyle.accent).fixedSize().contentShape(Rectangle())}
+                        .buttonStyle(.plain)
+                }
+            }
                 .padding(.horizontal,16).padding(.vertical,12).frame(maxWidth:520,alignment:.leading)
                 .background(VeilbirdStyle.raised,in:RoundedRectangle(cornerRadius:VeilbirdStyle.radius))
                 .padding(.horizontal,16).padding(.bottom,mac ? 16:96)
                 .onTapGesture {model.message=""}
-                .task(id:model.message) {try? await Task.sleep(nanoseconds:5_000_000_000);model.message=""}
+                .task(id:model.message) {
+                    // With a button in it the note stays long enough to reach it. A newer note ends this wait without clearing that note.
+                    guard (try? await Task.sleep(nanoseconds:model.messageContact ? 12_000_000_000:5_000_000_000)) != nil else {return}
+                    model.message=""
+                }
         }
     }
     /// Update and announcement notes: one compact card each, only when there is something to say.
@@ -405,6 +416,7 @@ struct ClientView:View {
         case "update":Task {await model.checkForUpdate()}
         case "signin":model.work {try SecureStorage.write("token",nil);model.failed=false;model.failureCode="";model.signedIn=false}
         case "send":Task {await model.sendCheck()}
+        case "contact":if let contact=model.contact {openURL(contact)}
         case "wifi":
             #if os(macOS)
             if let url=URL(string:"x-apple.systempreferences:com.apple.Network-Settings.extension") {NSWorkspace.shared.open(url)}
@@ -1089,6 +1101,10 @@ struct ClientView:View {
                         .toggleStyle(.switch).controlSize(.small).tint(VeilbirdStyle.accent).padding(.horizontal,16).frame(minHeight:40)
                     #endif
                     Hairline()
+                    if let contact=model.contact {
+                        settingRow(L10n.text("administrator"),model.contactText) {openURL(contact)}
+                        Hairline()
+                    }
                     settingRow(L10n.text("check_for_updates"),updateValue) {
                         if let update=model.update {model.startUpdate(update) {openURL($0)}} else {Task {await model.checkForUpdate();if model.update == nil {model.message=L10n.text("up_to_date")}}}
                     }

@@ -302,6 +302,7 @@ struct MenuBarView:View {
         case "devices","account","nodes","update":openMain()
         // The window shows the check and, once sent, its reference.
         case "send":Task {await model.sendCheck()};openMain()
+        case "contact":if let contact=model.contact {NSWorkspace.shared.open(contact)}
         case "wifi":if let url=URL(string:"x-apple.systempreferences:com.apple.Network-Settings.extension") {NSWorkspace.shared.open(url)}
         default:toggle()
         }
