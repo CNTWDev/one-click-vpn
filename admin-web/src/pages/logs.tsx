@@ -76,7 +76,7 @@ export function LogsPage({ nodes }: { nodes: NodeRecord[] }) {
     } catch (error) { setNotice({ tone: "error", message: (error as Error).message }); }
   }
 
-  // Search runs in Loki (it also matches users, IPs and ids); the page only renders what came back.
+  // Search runs in Loki (it also matches users, networks and ids); the page only renders what came back.
   const shown = logs;
   const nodeName = (id?: string) => !id || id === "controller" ? "Controller" : nodes.find((node) => node.id === id)?.name || id;
   const follow = (id: string) => { setSearch(id); setLevel("all"); setSource("all"); setNodeId(""); };
@@ -86,7 +86,7 @@ export function LogsPage({ nodes }: { nodes: NodeRecord[] }) {
     <InlineNotice notice={notice} onRetry={notice?.tone === "error" ? () => void refresh() : undefined} />
     {!available && <InlineNotice notice={{ tone: "info", message: t("日志服务（Loki）当前不可用。在服务器上运行 sudo ./one-click-update.sh 可自动修复；节点恢复操作不受影响。") }} />}
     <section ref={panel} className="panel flush table-panel log-panel">
-      <TableToolbar search={search} onSearch={setSearch} placeholder={t("搜索消息、用户、IP 或请求 ID")} chips={[["all", t("全部")], ["info", t("信息")], ["warning", t("警告")], ["error", t("错误")]].map(([value, label]) => ({ value, label, count: total(value) }))} chip={level} onChip={setLevel}>
+      <TableToolbar search={search} onSearch={setSearch} placeholder={t("搜索消息、用户、网络或请求 ID")} chips={[["all", t("全部")], ["info", t("信息")], ["warning", t("警告")], ["error", t("错误")]].map(([value, label]) => ({ value, label, count: total(value) }))} chip={level} onChip={setLevel}>
         <div className="log-filters"><select className="toolbar-select" aria-label={t("来源")} value={source} onChange={(event) => setSource(event.target.value)}><option value="all">{t("全部来源")}</option><option value="user">{t("用户操作")}</option><option value="system">{t("系统事件")}</option></select>
         <select className="toolbar-select" aria-label={t("节点")} value={nodeId} onChange={(event) => setNodeId(event.target.value)}><option value="">{t("全部节点 / Controller")}</option>{nodes.map((node) => <option key={node.id} value={node.id}>{node.name}</option>)}</select>
         <select className="toolbar-select" aria-label={t("时间范围")} value={hours} onChange={(event) => setHours(event.target.value)}><option value="1">{t("最近 1 小时")}</option><option value="6">{t("最近 6 小时")}</option><option value="24">{t("最近 24 小时")}</option><option value="168">{t("最近 7 天")}</option><option value="720">{t("最近 30 天")}</option></select></div>
@@ -120,9 +120,9 @@ function LogEntry({ log, nodeName, onFollow }: { log: OperationalLogLine; nodeNa
     <span className="log-source">{nodeName(log.labels.node)}<small>{t(componentLabels[component] || component)}</small></span>
     <div className="log-body">
       <p>{log.message}</p>
-      {(user || log.ip || target || log.request || log.traceId || log.actionId) && <div className="log-meta">
+      {(user || log.ip || log.network || target || log.request || log.traceId || log.actionId) && <div className="log-meta">
         {user && <span className="log-actor">{user}</span>}
-        {log.ip && <span>{log.ip}</span>}
+        {(log.ip || log.network) && <span>{log.ip || log.network}</span>}
         {target && <span>{target}</span>}
         {log.request && <span className="mono">{log.request}</span>}
         {log.traceId && <button type="button" className="log-ref" title={t("查看同一请求的全部日志")} onClick={() => onFollow(log.traceId!)}>{t("请求")} {log.traceId}</button>}

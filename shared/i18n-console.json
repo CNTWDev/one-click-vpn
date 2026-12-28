@@ -2539,9 +2539,9 @@
     "The log service (Loki) is unavailable. Run sudo ./one-click-update.sh on the server to repair it; node recovery is not affected.",
     "Служба журналов (Loki) недоступна. Запустите на сервере sudo ./one-click-update.sh для восстановления; восстановление узлов это не блокирует."
   ],
-  "搜索消息、用户、IP 或请求 ID": [
-    "Search text, user, IP or ID",
-    "Текст, пользователь, IP, ID"
+  "搜索消息、用户、网络或请求 ID": [
+    "Search text, user, network or ID",
+    "Текст, пользователь, сеть, ID"
   ],
   "来源": [
     "Source",

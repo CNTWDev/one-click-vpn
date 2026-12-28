@@ -1,6 +1,7 @@
 # TrackNothing has three independently deployable HTTP surfaces:
 #   controller-api :3000, portal-web :3100, admin-web :3200
 # Replace the hostnames and certificate paths before enabling.
+# Access logs are off: they hold every visitor's address, and the Portal says addresses are not kept.
 
 upstream veilbird_controller { server 127.0.0.1:3000; keepalive 32; }
 upstream veilbird_portal { server 127.0.0.1:3100; keepalive 16; }
@@ -10,6 +11,7 @@ server {
     listen 80;
     listen [::]:80;
     server_name app.example.com console.example.com api.example.com;
+    access_log off;
     return 301 https://$host$request_uri;
 }
 
@@ -17,6 +19,7 @@ server {
     listen 443 ssl;
     listen [::]:443 ssl;
     server_name app.example.com;
+    access_log off;
 
     ssl_certificate     /etc/nginx/ssl/app.example.com/fullchain.pem;
     ssl_certificate_key /etc/nginx/ssl/app.example.com/privkey.pem;
@@ -33,6 +36,7 @@ server {
     listen 443 ssl;
     listen [::]:443 ssl;
     server_name console.example.com;
+    access_log off;
 
     ssl_certificate     /etc/nginx/ssl/console.example.com/fullchain.pem;
     ssl_certificate_key /etc/nginx/ssl/console.example.com/privkey.pem;
@@ -48,6 +52,7 @@ server {
     listen 443 ssl;
     listen [::]:443 ssl;
     server_name api.example.com;
+    access_log off;
     location = /api/subscription { access_log off; proxy_pass http://veilbird_controller; include /etc/nginx/snippets/veilbird-proxy.conf; }
 
     ssl_certificate     /etc/nginx/ssl/api.example.com/fullchain.pem;

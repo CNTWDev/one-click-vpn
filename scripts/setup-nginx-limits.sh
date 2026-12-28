@@ -53,6 +53,26 @@ compose exec -T db psql -U northstar -d northstar -Atc \
 host_lines=$(tr 'A-Z' 'a-z' <"$hosts" | tr -d '\r' | sed 's#^https\?://##; s#[/:].*$##' | grep -E '^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$' | grep -v 'example\.com$' | sort -u || true)
 if [ -z "$host_lines" ]; then echo "Nginx request limits: skipped (no hostnames configured yet)."; exit 0; fi
 
+# Our hostnames whose requests still go to an access log: Nginx writes one unless the server block says "access_log off".
+logged=$(awk -v hosts="$(printf '%s' "$host_lines" | tr '\n' ' ')" '
+  BEGIN { count = split(hosts, list, " "); for (i = 1; i <= count; i++) ours[list[i]] = 1 }
+  { sub(/(^|[ \t])#.*/, ""); gsub(/[{};]/, " & ")
+    for (i = 1; i <= NF; i++) {
+      if ($i == "{") { depth++; if (words == " server") { server = depth; off = all; names = "" } words = "" }
+      else if ($i == "}") {
+        if (server && depth == server) { count = split(names, list, " "); for (j = 1; j <= count; j++) if (!off && list[j] in ours) print list[j]; server = 0 }
+        depth--; words = ""
+      } else if ($i == ";") {
+        if (words ~ /^ access_log /) { if (!server) all = (words == " access_log off"); else if (depth == server) off = (words == " access_log off") }
+        if (server && depth == server && words ~ /^ server_name /) names = names " " substr(words, 13)
+        words = ""
+      } else words = words " " $i
+    } }' "$active" | sort -u | tr '\n' ' ')
+if [ -n "$logged" ]; then
+  echo "Note: Nginx keeps an access log with visitor addresses for: $logged" >&2
+  echo "      The Portal tells users that their address is not kept. Set \"access_log off;\" in these server blocks (README, Nginx)." >&2
+fi
+
 target="$config_dir/veilbird-limits.conf"
 backup=""
 if [ -f "$target" ]; then backup=$(mktemp); cp "$target" "$backup"; fi

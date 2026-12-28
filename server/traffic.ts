@@ -50,6 +50,9 @@ const LAST_SEEN_REFRESH_MS = 2 * 60_000;
 
 const MAX_SNAPSHOTS = 10000;
 
+/** Agents before 2.22 end the key with the client's address ("<since>:<client id>:<address>"); it is not kept. */
+const openvpnSession = (key: string) => key.trim().replace(/^(\d+:\d+):.*$/, "$1").slice(0, 512);
+
 function counterKey(protocol: string, identityKey: string, sessionKey: string): string {
   return `${protocol}\u0000${identityKey}\u0000${sessionKey}`;
 }
@@ -59,7 +62,7 @@ export async function recordTrafficSnapshots(nodeId: string, snapshots: UsageSna
   const valid = snapshots.slice(0, MAX_SNAPSHOTS).flatMap((snapshot) => {
     const identityKey = typeof snapshot.identityKey === "string" ? snapshot.identityKey.trim().slice(0, 512) : "";
     if (!identityKey || !["wireguard", "openvpn", "vless", "stealth"].includes(snapshot.protocol)) return [];
-    const sessionKey = snapshot.protocol === "openvpn" && typeof snapshot.sessionKey === "string" ? snapshot.sessionKey.trim().slice(0, 512) : "";
+    const sessionKey = snapshot.protocol === "openvpn" && typeof snapshot.sessionKey === "string" ? openvpnSession(snapshot.sessionKey) : "";
     return [{ snapshot, identityKey, sessionKey }];
   });
 

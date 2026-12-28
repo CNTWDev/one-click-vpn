@@ -244,7 +244,7 @@ export type OperationalLogLine = {
   timestamp: string; labels: Record<string, string>; message: string;
   traceId?: string; actionId?: string; action?: string;
   actor?: { id: string; email?: string; role?: string }; target?: { type?: string; id?: string };
-  ip?: string; request?: string; details?: Record<string, unknown>;
+  ip?: string; network?: string; request?: string; details?: Record<string, unknown>;
 };
 
 /** Accounts per status, sent with every user list. */
