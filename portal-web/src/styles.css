@@ -186,7 +186,7 @@ button.wide { white-space: normal; text-align: center; padding-block: 8px; }
 
 .center-page .auth-panel { margin: 0; color: var(--text); }
 .center-page { min-height: 100vh; display: grid; place-items: center; align-content: center; gap: 24px; padding: 16px; color: var(--text-2); }
-.status-card { width: min(520px, 100%); padding: 40px 32px; display: grid; gap: 12px; justify-items: center; background: transparent; border: 1px solid var(--border); border-radius: var(--radius-lg); text-align: center; box-shadow: var(--shadow); }
+.status-card { width: min(520px, 100%); padding: 40px clamp(16px, 7vw, 32px); display: grid; gap: 12px; justify-items: center; background: transparent; border: 1px solid var(--border); border-radius: var(--radius-lg); text-align: center; box-shadow: var(--shadow); }
 .status-card h1 { font-size: 24px; }
 .status-card p { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
 .status-icon { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 26px; }
