@@ -9,7 +9,6 @@ import { randomBytes } from "node:crypto";
 export type TraceContext = {
   traceId: string;
   ip?: string;
-  userAgent?: string;
   method?: string;
   path?: string;
   /** Set for queued work that outlives its request: such lines are "system", not user actions. */
@@ -45,7 +44,6 @@ export async function currentTrace(): Promise<TraceContext | null> {
     return {
       traceId,
       ip: list.get("x-real-ip") || forwarded || undefined,
-      userAgent: list.get("user-agent")?.slice(0, 200) || undefined,
       method: list.get("x-veilbird-method") || undefined,
       path: list.get("x-veilbird-path") || undefined,
     };

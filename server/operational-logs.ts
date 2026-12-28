@@ -40,6 +40,21 @@ function labels(input: OperationalLogInput, source: "user" | "system"): Record<s
   };
 }
 
+/**
+ * Where a request came from. The address itself is written only for something an administrator did (and for a
+ * blocked address, below); every other line gets the country and the network's name, e.g. "CN · China Telecom",
+ * from the geo files when they are loaded, and nothing when they are not.
+ */
+async function origin(ip: string | undefined, actor: OperationalLogInput["actor"]): Promise<{ ip?: string; network?: string }> {
+  if (!ip) return {};
+  if (actor?.role === "owner" || actor?.role === "admin") return { ip };
+  // Imported lazily: geo -> operational-logs would otherwise be a cycle.
+  const geo = await import("./geo").catch(() => null);
+  if (!geo) return {};
+  geo.warmGeo();
+  return { network: [geo.cohortOf(ip)?.country, geo.networkOf(ip)].filter(Boolean).join(" · ") || undefined };
+}
+
 /** Best-effort by design: an unavailable log store must never block node recovery. */
 export async function writeOperationalLog(input: OperationalLogInput): Promise<void> {
   const url = lokiUrl();
@@ -51,6 +66,7 @@ export async function writeOperationalLog(input: OperationalLogInput): Promise<v
   }
   const source = input.source || (input.actor && trace && !trace.background ? "user" : "system");
   const at = new Date(input.timestamp || Date.now());
+  const { ip, network } = await origin(trace?.ip, input.actor);
   const line = JSON.stringify({
     ...(input.fields || {}),
     time: at.toISOString(),
@@ -60,8 +76,8 @@ export async function writeOperationalLog(input: OperationalLogInput): Promise<v
     action: input.action,
     actor: input.actor || undefined,
     target: input.target?.type || input.target?.id ? input.target : undefined,
-    ip: trace?.ip,
-    userAgent: trace?.userAgent,
+    ip,
+    network,
     request: trace?.method ? `${trace.method} ${trace.path || ""}`.trim() : undefined,
   });
   try {
@@ -90,7 +106,9 @@ export type OperationalLogLine = {
   action?: string;
   actor?: { id: string; email?: string; role?: string };
   target?: { type?: string; id?: string };
+  /** Only on an administrator's own actions; every other request has `network` (country and carrier) instead. */
   ip?: string;
+  network?: string;
   request?: string;
   details?: Record<string, unknown>;
 };
@@ -118,7 +136,8 @@ function windowHours(input: LogFilter): number {
   return Math.min(Math.max(Math.trunc(input.hours || 24), 1), 24 * 31);
 }
 
-const KNOWN_KEYS = new Set(["time", "message", "traceId", "actionId", "action", "actor", "target", "ip", "userAgent", "request"]);
+// userAgent: only on lines written before it was dropped; they age out with the 14-day retention.
+const KNOWN_KEYS = new Set(["time", "message", "traceId", "actionId", "action", "actor", "target", "ip", "network", "userAgent", "request"]);
 
 function labelValue(value: string): string {
   return value.replaceAll("\\", "").replaceAll('"', "");
@@ -159,7 +178,7 @@ export async function queryOperationalLogs(input: LogFilter & { limit?: number; 
         traceId: text("traceId"), actionId: text("actionId"), action: text("action"),
         actor: parsed.actor && typeof parsed.actor === "object" ? parsed.actor as OperationalLogLine["actor"] : undefined,
         target: parsed.target && typeof parsed.target === "object" ? parsed.target as OperationalLogLine["target"] : undefined,
-        ip: text("ip"), request: text("request"),
+        ip: text("ip"), network: text("network"), request: text("request"),
         details: Object.keys(details).length ? details : undefined,
       } };
     }));

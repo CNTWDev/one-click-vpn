@@ -90,6 +90,11 @@ sudo systemctl reload nginx
 Docker binds only to `127.0.0.1`; do not expose ports `3000`, `3100`, or `3200`
 directly to the Internet.
 
+Keep `access_log off;` in these server blocks. An access log holds every visitor's
+address, while the Portal's privacy note says addresses are not kept. BaoTa writes one
+for each website by default: replace the `access_log` line in the website's
+configuration file. Every deploy names the hostnames that still have one.
+
 Nginx sends all `app.example.com` traffic to Portal and all `console.example.com`
 traffic to Admin. Their `/api` requests stay on the Docker network. The separate
 `api.example.com` host is only for native clients and remote Edge Agents.

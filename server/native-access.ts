@@ -212,6 +212,8 @@ export async function nativeConnect(session:Session,body:Record<string,unknown>)
     await client.query("SELECT pg_advisory_xact_lock(hashtext($1))",[`native-pool:${node.id}`]);
     if ((await client.query("SELECT id FROM native_leases WHERE public_key=$1 AND enrollment_id<>$2 UNION ALL SELECT id FROM access_credentials WHERE identity_key=$1 LIMIT 1",[input.publicKey,enrollment.id])).rowCount) throw new NativeError("KEY_ALREADY_REGISTERED",409);
     let lease=(await client.query("SELECT * FROM native_leases WHERE enrollment_id=$1 AND node_id=$2",[enrollment.id,node.id])).rows[0];
+    // The apps renew by asking again with the key they already use here.
+    const renewed=!!lease && lease.public_key===input.publicKey && new Date(lease.expires_at).getTime()>Date.now();
     if(!lease) {
       const deviceId=`ndev_${randomUUID()}`,stamp=new Date().toISOString();
       await client.query("INSERT INTO devices (id,user_id,display_name,platform,app_version,public_key,status,created_at,updated_at) VALUES ($1,$2,$3,$4,'native-1',$5,'active',$6,$6)",[deviceId,session.user_id,session.device_name,session.platform,input.publicKey,stamp]);
@@ -233,7 +235,7 @@ export async function nativeConnect(session:Session,body:Record<string,unknown>)
       ON CONFLICT(enrollment_id,node_id) DO UPDATE SET public_key=excluded.public_key,expires_at=excluded.expires_at,required_revision=NULL`,[lease.id,enrollment.id,node.id,lease.device_id,input.publicKey,lease.address,expiresAt]);
     await client.query("UPDATE devices SET public_key=$2 WHERE id=$1",[lease.device_id,input.publicKey]);
     const old=(await client.query("UPDATE native_leases SET expires_at=now() WHERE enrollment_id=$1 AND node_id<>$2 AND expires_at>now() RETURNING node_id",[enrollment.id,node.id])).rows.map(r=>r.node_id as string);
-    return {id:lease.id,enrollmentId:enrollment.id,address:lease.address,expiresAt,old};
+    return {id:lease.id,enrollmentId:enrollment.id,address:lease.address,expiresAt,old,renewed};
   });
   const desired=await rebuildDesiredState(node.id,"wireguard");
   // Bind readiness to this lease, not the ever-moving latest node revision.
@@ -244,10 +246,11 @@ export async function nativeConnect(session:Session,body:Record<string,unknown>)
   const applied=(await dbQuery<{applied_revision:number}>("SELECT applied_revision FROM observed_configs WHERE node_id=$1 AND protocol='wireguard' AND status IN ('applied','succeeded')",[node.id]))[0];
   const ready=!!applied && applied.applied_revision>=desired.revision;
   const fallback=await fallbackProxies(node,result.enrollmentId);
-  // One line per connect, under the request id the app sends for the whole attempt (Console → 运行日志).
-  void writeOperationalLog({component:"api",nodeId:node.id,actor:{id:session.user_id},action:"native.connect",level:fallback.reason?"warning":"info",
+  // One line per new connection, under the request id the app sends for the whole attempt (Console → 运行日志). It names
+  // neither the account nor the device, and a renewal (every few minutes while connected) writes nothing.
+  if(!result.renewed) void writeOperationalLog({component:"api",nodeId:node.id,action:"native.connect",level:fallback.reason?"warning":"info",
     message:`App ${session.platform} connect: node ${node.name}, WireGuard ${ready?"ready":`pending (revision ${desired.revision})`}, transports ${["wireguard",...fallback.proxies.map(p=>String(p.name))].join(" > ")}${fallback.reason?`; ${fallback.reason}`:""}`,
-    fields:{leaseId:result.id,revision:desired.revision}});
+    fields:{revision:desired.revision}});
   return {leaseId:result.id,enrollmentId:result.enrollmentId,expiresAt:result.expiresAt,nodeId:node.id,nodeName:node.name,revision:desired.revision,ready,
     wireguard:{address:result.address,serverPublicKey:node.server_public_key,endpoint:`${node.public_endpoint||node.ip}:${service.listen_port}`,dns:service.dns,allowedIps:["0.0.0.0/0","::/0"],mtu:1280},
     // Fallback transports for networks that block WireGuard, as mihomo proxies (Android 1.1+ races them).
@@ -284,7 +287,8 @@ export async function nativeEnd(session:Session,action:"disconnect"|"revoke",bod
     return (await client.query("UPDATE native_leases SET expires_at=now() WHERE enrollment_id=$1 RETURNING node_id",[enrollment.id])).rows.map(r=>r.node_id as string);
   });
   for(const nodeId of affected) await rebuildDesiredState(nodeId,"wireguard").catch(()=>undefined);
-  await addAudit({actorUserId:session.user_id,action:`native.${action}`,targetType:"native_enrollment",targetId:String(input.enrollmentId||session.identity_thumbprint)});
+  // Signing a device out is kept; when somebody turned the VPN off is not.
+  if(action==="revoke") await addAudit({actorUserId:session.user_id,action:"native.revoke",targetType:"native_enrollment",targetId:String(input.enrollmentId||session.identity_thumbprint)});
   return {ok:true};
 }
 export async function nativeLogout(session:Session) { await dbExec("DELETE FROM native_sessions WHERE id=$1",[session.id]);return {ok:true}; }

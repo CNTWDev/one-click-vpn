@@ -56,6 +56,7 @@ HOP_STATE = STEALTH_DIR / "hop.json"
 STEALTH_API = "127.0.0.1:10086"
 STEALTH_API_SECRET = STEALTH_DIR / "api.secret"
 AGENT_DIR = Path("/opt/northstar-agent")
+JOURNAL_CONF = Path("/run/systemd/journald.conf.d/60-northstar.conf")
 VLESS_RESTART_DUE = STATE_DIR / "vless-restart-due"
 # Default REALITY target pool: large TLS 1.3 + HTTP/2 sites. Each node probes them and the
 # Controller picks a fast one per node, so nodes do not share one fingerprintable target.
@@ -776,7 +777,9 @@ def openvpn_sync_config(desired):
         f"ca {OPENVPN_DIR / 'ca.crt'}", f"cert {OPENVPN_DIR / 'server.crt'}", f"key {OPENVPN_DIR / 'server.key'}",
         f"crl-verify {OPENVPN_REVOKED_DIR} dir", f"tls-crypt {OPENVPN_DIR / 'tls-crypt.key'}", "dh none", "ecdh-curve prime256v1",
         "auth SHA256", "data-ciphers AES-256-GCM:CHACHA20-POLY1305", "data-ciphers-fallback AES-256-GCM", "keepalive 10 120",
-        "persist-key", "persist-tun", "duplicate-cn", "explicit-exit-notify 1", f"status {OPENVPN_STATUS} 30", "status-version 3", "verb 3", *push_lines, "",
+        "persist-key", "persist-tun", "duplicate-cn", "explicit-exit-notify 1", f"status {OPENVPN_STATUS} 30", "status-version 3",
+        # From verb 1 on, OpenVPN prints the address of everyone who connects.
+        "verb 0", *push_lines, "",
     ]
     previous_config = OPENVPN_CONFIG.read_text() if OPENVPN_CONFIG.exists() else None
     atomic_write(OPENVPN_CONFIG, "\n".join(config_lines))
@@ -1291,7 +1294,8 @@ def stealth_config(desired, server, reality, users, target, api_secret=None):
         raise ValueError("invalid stealth API secret")
     api = {"external-controller": STEALTH_API, "secret": api_secret} if api_secret else {}
     return {
-        "log-level": "warning", "ipv6": True, "mode": "rule", "find-process-mode": "off", **api,
+        # At "warning" mihomo prints who asked for what (source and destination) whenever a dial fails.
+        "log-level": "error", "ipv6": True, "mode": "rule", "find-process-mode": "off", **api,
         "listeners": [
             {"name": "hysteria2", "type": "hysteria2", "listen": "0.0.0.0", "port": port,
              "users": {user["email"]: user["id"] for user in users},
@@ -2185,12 +2189,11 @@ def openvpn_usage_snapshots():
             continue
         connected_since = values.get("Connected Since (time_t)", "") or values.get("Connected Since", "")
         client_id = values.get("Client ID", "")
-        real_address = values.get("Real Address", "")
-        session_key = f"{connected_since}:{client_id}:{real_address}"[:512]
         snapshots.append({
             "protocol": "openvpn",
             "identityKey": common_name,
-            "sessionKey": session_key,
+            # Start time and client id name the session; the client's address stays on the node.
+            "sessionKey": f"{connected_since}:{client_id}"[:512],
             "rxBytes": received,
             "txBytes": transmitted,
             "lastHandshakeAt": observed_at,
@@ -2284,7 +2287,7 @@ def heartbeat():
         "nodeId": NODE_ID,
         "token": TOKEN,
         "hostname": socket.gethostname(),
-        "version": "agent 2.21.0",
+        "version": "agent 2.22.0",
         "serverPublicKey": wireguard_public_key(),
         "capabilities": capabilities(),
         "metrics": metrics(),
@@ -2324,7 +2327,7 @@ def adopt_controller_origin(target):
     CONTROLLER = target
     try:
         request_json("/api/v1/agent/heartbeat", {"nodeId": NODE_ID, "token": TOKEN, "hostname": socket.gethostname(),
-                                                 "version": "agent 2.21.0", "capabilities": capabilities()})
+                                                 "version": "agent 2.22.0", "capabilities": capabilities()})
         lines = CONFIG_ENV.read_text().splitlines()
         lines = [f"NORTHSTAR_CONTROLLER_URL={target}" if line.startswith("NORTHSTAR_CONTROLLER_URL=") else line for line in lines]
         if f"NORTHSTAR_CONTROLLER_URL={target}" not in lines:
@@ -2485,6 +2488,28 @@ def restore_openvpn():
         run_fixed(["systemctl", "start", "northstar-openvpn"])
 
 
+def quiet_service_logs():
+    """Agents before 2.22 ran OpenVPN and mihomo at log levels that print client addresses: change their files once."""
+    for path, old, new, unit in ((OPENVPN_CONFIG, "\nverb 3\n", "\nverb 0\n", "northstar-openvpn"),
+                                 (STEALTH_CONFIG, '"log-level": "warning"', '"log-level": "error"', "northstar-stealth")):
+        text = path.read_text() if path.exists() else ""
+        if old not in text:
+            continue
+        atomic_write(path, text.replace(old, new, 1))
+        if command_succeeds(["systemctl", "is-active", "--quiet", unit]):
+            run_fixed(["systemctl", "restart", unit])
+
+
+def limit_journal():
+    """The node's system log keeps a week. The file is under /run, which the Agent's unit may write, so each boot sets it again."""
+    text = "# Written by the Northstar Agent.\n[Journal]\nMaxRetentionSec=7day\nMaxFileSec=1day\n"
+    if JOURNAL_CONF.exists() and JOURNAL_CONF.read_text() == text:
+        return
+    JOURNAL_CONF.parent.mkdir(parents=True, exist_ok=True)
+    atomic_write(JOURNAL_CONF, text, 0o644)
+    run_optional(["systemctl", "restart", "systemd-journald"])
+
+
 def main():
     STATE_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
     try:
@@ -2503,6 +2528,14 @@ def main():
         enable_vless_online_stats()
     except Exception as error:
         log_failure("VLESS online stats", error)
+    try:
+        quiet_service_logs()
+    except Exception as error:
+        log_failure("service log levels", command_failure_detail(error))
+    try:
+        limit_journal()
+    except Exception as error:
+        log_failure("system log limit", error)
     threading.Thread(target=lambda: _safe(first_network_tuning, "network tuning"), name="network-tuning", daemon=True).start()
     last_tuning_check = time.time()
     last_heartbeat_attempt = 0

@@ -667,6 +667,15 @@ const migrations = [
     CREATE INDEX IF NOT EXISTS qr_logins_expiry ON qr_logins(expires_at);
     CREATE INDEX IF NOT EXISTS qr_logins_address ON qr_logins(created_address_hash, created_at);
   `)],
+  ["016-openvpn-session-address", async (db) => db.query(`
+    -- OpenVPN session keys ended with the client's address ("<since>:<client id>:<address>", server/traffic.ts).
+    -- A client that changed networks left one row per address: keep the newest, so its traffic goes on from there.
+    DELETE FROM traffic_counters WHERE ctid IN (SELECT id FROM (SELECT ctid AS id, row_number() OVER (
+        PARTITION BY node_id, identity_key, substring(session_key from '^[0-9]+:[0-9]+') ORDER BY observed_at DESC) AS place
+      FROM traffic_counters WHERE protocol = 'openvpn' AND session_key ~ '^[0-9]+:[0-9]+(:|$)') sessions WHERE place > 1);
+    UPDATE traffic_counters SET session_key = substring(session_key from '^[0-9]+:[0-9]+')
+      WHERE protocol = 'openvpn' AND session_key ~ '^[0-9]+:[0-9]+:';
+  `)],
 ];
 
 const client = await pool.connect();

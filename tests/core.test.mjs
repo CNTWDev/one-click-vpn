@@ -158,7 +158,7 @@ test("user access is credential-first and shared OpenVPN sessions remain separat
   assert.match(credentialRoute, /createAccessCredential/);
   assert.match(portal, /单个节点配置/);
   assert.match(agent, /"duplicate-cn"/);
-  assert.match(agent, /"sessionKey": session_key/);
+  assert.match(agent, /"sessionKey": f"\{connected_since\}:\{client_id\}"/);
   assert.match(traffic, /export async function credentialAccessOverview/);
   assert.match(traffic, /last_traffic_at/);
   assert.match(traffic, /telemetry-delayed/);
@@ -531,19 +531,22 @@ test("agent heartbeats attribute traffic deltas to the owning credential", integ
   try {
     await pool.query(`INSERT INTO nodes (id,name,place,ip,ssh_user,credential_type,credential_ciphertext,credential_iv,credential_tag,created_at,updated_at,agent_token_hash)
       VALUES ($1,'Traffic','Test','127.0.0.2','root','password','','','',$2,$2,$3)`, [nodeId, timestamp, createHash("sha256").update(agentToken).digest("hex")]);
-    const beat = (rxBytes, txBytes) => fetch(`${base}/api/v1/agent/heartbeat`, { method: "POST", headers: json, body: JSON.stringify({
+    const beat = (rxBytes, txBytes, address) => fetch(`${base}/api/v1/agent/heartbeat`, { method: "POST", headers: json, body: JSON.stringify({
       nodeId, token: agentToken, version: "agent test",
       usageSnapshots: [
         { protocol: "wireguard", identityKey, rxBytes, txBytes, lastHandshakeAt: new Date().toISOString(), counterEpoch: "boot-1" },
         { protocol: "wireguard", identityKey: "unknown-peer", rxBytes: 5, txBytes: 5, counterEpoch: "boot-1" },
+        // Agents before 2.22 end an OpenVPN session's key with the client's address.
+        { protocol: "openvpn", identityKey: "unknown-client", sessionKey: `1766900000:7:${address}`, rxBytes, txBytes, counterEpoch: "boot-1" },
       ],
     }) });
-    assert.equal((await beat(100, 1000)).status, 200);
-    assert.equal((await beat(250, 1600)).status, 200);
+    assert.equal((await beat(100, 1000, "203.0.113.7:51234")).status, 200);
+    assert.equal((await beat(250, 1600, "198.51.100.9:40000")).status, 200);
     const daily = (await pool.query("SELECT upload_bytes::text, download_bytes::text FROM traffic_daily WHERE credential_id = $1 AND node_id = $2", [credentialId, nodeId])).rows;
     assert.deepEqual(daily, [{ upload_bytes: "250", download_bytes: "1600" }]);
-    const counters = (await pool.query("SELECT identity_key, credential_id FROM traffic_counters WHERE node_id = $1 ORDER BY identity_key", [nodeId])).rows;
-    assert.equal(counters.length, 2);
+    const counters = (await pool.query("SELECT identity_key, session_key, credential_id FROM traffic_counters WHERE node_id = $1 ORDER BY identity_key", [nodeId])).rows;
+    assert.equal(counters.length, 3);
+    assert.equal(counters.find((row) => row.identity_key === "unknown-client").session_key, "1766900000:7", "one session, no address, also after a change of network");
     assert.equal(counters.find((row) => row.identity_key === identityKey).credential_id, credentialId);
     const seen = (await pool.query("SELECT last_seen_at FROM access_credentials WHERE id = $1", [credentialId])).rows[0];
     assert.ok(seen.last_seen_at);
